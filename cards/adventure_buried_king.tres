@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/adventure_buried_king.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 9
+attack = 3
+health = 22
+armor = 1
+artwork = ExtResource("2")
+collectible = false
+creature_type = 0
+faction = 7
+field_artwork_focus = Vector2(0.48, 0.25)
+lore = "A areia cobriu seu reino. O rei ainda espera que alguém lhe peça licença para partir."
+title = "Nádir, o Rei Sepultado"
+turn_summon_key = "crypt_zombie"

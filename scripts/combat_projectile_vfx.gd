@@ -1,5 +1,7 @@
 extends Control
 
+const SKULL=preload("res://assets/ui/necrotic-icon.svg")
+
 var kind := "cone"
 var origin := Vector2.ZERO
 var destination := Vector2.ZERO
@@ -36,9 +38,14 @@ func configure_arrow(source: Vector2,target: Vector2) -> void:
  kind="arrow";origin=source;destination=target
  mouse_filter=Control.MOUSE_FILTER_IGNORE
 
+func configure_bolt(source: Vector2,target: Vector2,style: String) -> void:
+ kind="bolt";origin=source;destination=target;palette=style
+ mouse_filter=Control.MOUSE_FILTER_IGNORE
+
 func _draw() -> void:
- if origin.is_equal_approx(destination):return
  if kind=="arrow":draw_arrow();return
+ if kind=="bolt":draw_bolt();return
+ if origin.is_equal_approx(destination):return
  var color:=Color("ff6b20") if palette=="fire" else Color("a5f239") if palette=="acid" else Color("58c887")
  var core:=Color("fff1aa") if palette=="fire" else Color("e3ff9b") if palette=="acid" else Color("bd86ed")
  var fade: float=sin(progress*PI)
@@ -65,7 +72,39 @@ func _draw() -> void:
    draw_circle(center,radius,Color(color,fade*0.25))
    draw_arc(center,radius,0,TAU,12,Color(core if i%3==0 else color,fade*0.65),1.5,true)
 
+func draw_bolt() -> void:
+ var radiant: bool=palette=="radiant"
+ var aura:=Color("fff0bf") if radiant else Color("64ed70")
+ var core:=Color.WHITE if radiant else Color("c5ffaf")
+ var travel:=clampf(progress/0.74,0.0,1.0)
+ var head:=origin.lerp(destination,travel*travel)
+ if progress>=0.74:
+  var burst: float=(progress-0.74)/0.26
+  var fade:=1.0-burst
+  draw_circle(destination,42.0*fade+5.0,Color(aura,fade*0.16))
+  draw_arc(destination,12.0+65.0*burst,0.0,TAU,40,Color(core,fade*0.83),3.0,true)
+  for index in range(8):
+   var ray:=Vector2.from_angle(TAU*index/8.0)
+   draw_line(destination+ray*(18.0+25.0*burst),destination+ray*(34.0+50.0*burst),Color(aura,fade*0.73),2.0,true)
+  return
+ for index in range(7,0,-1):
+  var time:=maxf(0.0,travel-float(index)*0.036)
+  var position:=origin.lerp(destination,time*time)
+  draw_circle(position,9.0+float(7-index)*2.0,Color(aura,0.045+float(7-index)*0.025))
+ for radius in [38.0,28.0,21.0]:
+  draw_circle(head,radius,Color(aura,0.09))
+ if radiant:
+  var direction: Vector2=(destination-origin).normalized()
+  if direction.is_zero_approx():direction=Vector2.RIGHT
+  var normal:=direction.orthogonal()
+  draw_colored_polygon(PackedVector2Array([head+direction*27.0,head+normal*11.0,head-direction*30.0,head-normal*11.0]),core)
+  draw_circle(head,9.0,core,true,-1.0,true)
+ else:
+  draw_circle(head,23.0,Color("0b2818"),true,-1.0,true)
+  draw_texture_rect(SKULL,Rect2(head-Vector2(36,39),Vector2(72,72)),false,Color(0.48,1.0,0.46))
+
 func draw_arrow() -> void:
+ if origin.is_equal_approx(destination):return
  var direction: Vector2=(destination-origin).normalized()
  var normal:=direction.orthogonal()
  var travel:=minf(1.0,progress/0.76)

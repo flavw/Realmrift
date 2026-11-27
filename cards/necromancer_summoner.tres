@@ -12,5 +12,6 @@ artwork = ExtResource("2")
 entry_effect = 6
 entry_summon_key = "summoned_ghoul"
 faction = 7
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Ela chama reforços que raramente reclamam das condições de trabalho."
 title = "Necromante do Véu"

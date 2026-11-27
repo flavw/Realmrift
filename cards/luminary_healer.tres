@@ -13,5 +13,6 @@ devotion = 1
 entry_effect = 10
 entry_value = 1
 faction = 4
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Cada pequena chama é uma promessa de amanhecer."
 title = "Guardiã da Chama Serena"

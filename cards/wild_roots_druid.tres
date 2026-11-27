@@ -10,6 +10,7 @@ attack = 2
 health = 3
 artwork = ExtResource("2")
 faction = 6
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Ele pede ajuda às raízes. Os invasores descobrem que elas escutam."
 root_power = true
 title = "Druida das Raízes"

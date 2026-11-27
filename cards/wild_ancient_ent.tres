@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/wild_ancient_ent.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 6
+attack = 4
+health = 8
+armor = 2
+artwork = ExtResource("2")
+block = 3
+creature_type = 7
+faction = 6
+field_artwork_focus = Vector2(0.5, 0.36)
+legendary = true
+lore = "Viu a primeira trilha nascer entre as árvores. Ainda se lembra de quem ousou abri-la."
+slow = true
+title = "Carvalho-Férreo, o Ancião"

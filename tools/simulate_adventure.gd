@@ -114,7 +114,7 @@ func combat(run,node: Dictionary) -> bool:
  var key: String=best_card(run.options,run)
  run.add_card_to_deck(key);report.append("  Recruta: %s; vida após recuperação: %d/%d; ouro: %d." % [Match.CARD_DATA[key].title,run.current_life,run.max_life(),run.gold])
  if run.extra_item_reward:
-  run.extra_item_reward=false;run.pending_item="";run.prepare_item();run.apply_item(best_card(run.options,run))
+  run.extra_item_reward=false;run.pending_item="";run.prepare_item();accept_item_reward(run)
  else:run.advance()
  return true
 func expedition(faction: int,seed_value: int) -> bool:
@@ -132,10 +132,12 @@ func expedition(faction: int,seed_value: int) -> bool:
   candidates.sort_custom(func(a,b):return route_score(run,run.route_rows[run.step][a])>route_score(run,run.route_rows[run.step][b]))
   var index: int=candidates[0]
   var node: Dictionary=run.route_rows[run.step][index]
-  run.chosen_routes[run.step]=index
+  if node.kind!="spell_clearing":run.chosen_routes[run.step]=index
   run.preparation_active=bool(node.get("preparation",false))
   report.append("Etapa %d · caminho %d · %s" % [run.step+1,index+1,node.kind])
   match node.kind:
+   "spell_clearing":
+    if run.visit_spell_clearing():run.recruit_clearing_spell(best_card(run.options,run))
    "combat","boss":
     if not combat(run,node):return false
    "healer":
@@ -143,7 +145,8 @@ func expedition(faction: int,seed_value: int) -> bool:
     run.visit_healer(paid);report.append("Cura %s; vida %d/%d, ouro %d." % ["total paga" if paid else "grátis",run.current_life,run.max_life(),run.gold]);run.advance()
    "power_event":pick_power(run);run.grant_vitality();run.advance()
    "item":
-    run.prepare_item();var key: String=best_card(run.options,run);report.append("Item %s em %s." % [State.Items.DEFINITIONS[run.pending_item].name,Match.CARD_DATA[key].title]);run.apply_item(key)
+    run.prepare_item()
+    accept_item_reward(run)
    "shop":
     run.generate_shop()
     if not run.shop_premium_key.is_empty() and run.gold>=run.market_price(run.shop_premium_key,true)+1:
@@ -161,7 +164,7 @@ func expedition(faction: int,seed_value: int) -> bool:
     run.phase="chest";var outcome: String=run.resolve_chest();report.append("Resultado do baú: "+outcome)
     if outcome=="mimic":
      if not combat(run,{"kind":"mimic","faction":2,"deck":run.enemy}):return false
-    elif outcome=="item":run.apply_item(best_card(run.options,run))
+    elif outcome=="item":accept_item_reward(run)
     else:run.advance()
    "bridge":
     run.phase="bridge"
@@ -178,7 +181,7 @@ func expedition(faction: int,seed_value: int) -> bool:
     if run.start_fortune_ambush():
      if not combat(run,{"kind":"fortune_ambush","faction":run.enemy_faction,"deck":run.enemy}):return false
     elif run.extra_item_reward:
-     run.extra_item_reward=false;run.pending_item="";run.prepare_item();run.apply_item(best_card(run.options,run))
+     run.extra_item_reward=false;run.pending_item="";run.prepare_item();accept_item_reward(run)
     else:run.advance()
    "farm":
     run.phase="farm";run.visit_farm_recruits()
@@ -192,11 +195,23 @@ func resolve_river(run) -> void:
  report.append("Travessia do rio: "+run.river_outcome+". "+run.event_message)
  if run.phase=="river_recruit":run.recruit_from_river(best_card(run.options,run))
  if run.extra_item_reward:
-  run.extra_item_reward=false;run.pending_item="";run.prepare_item();run.apply_item(best_card(run.options,run))
+  run.extra_item_reward=false;run.pending_item="";run.prepare_item();accept_item_reward(run)
  else:run.advance()
+
+func accept_item_reward(run) -> void:
+ if run.phase=="healing_potion":
+  var before: int=run.current_life
+  run.drink_healing_potion()
+  report.append("Poção de cura: +%d de vida." % (run.current_life-before))
+  return
+ var key: String=best_card(run.options,run)
+ report.append("Item %s em %s." % [State.Items.DEFINITIONS[run.pending_item].name,Match.CARD_DATA[key].title])
+ run.apply_item(key)
+
 func route_score(run,node: Dictionary) -> float:
  match node.kind:
   "healer":return 100 if run.current_life<run.max_life()*0.75 else 5
+  "spell_clearing":return 95
   "power_event":return 80
   "item":return 50
   "shop":return 55 if run.gold>=3 else 0

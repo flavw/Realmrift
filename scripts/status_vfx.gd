@@ -16,6 +16,11 @@ func _draw() -> void:
  var fade: float=sin(progress*PI)
  var center:=size*0.5
  var radius: float=minf(size.x,size.y)*0.38
+ if kind=="holy_impact":
+  draw_circle(center,radius,Color(1.0,0.77,0.26,fade*0.15),true,-1.0,true)
+  draw_arc(center,radius*(0.65+progress*0.5),0,TAU,48,Color(1.0,0.9,0.55,fade*0.85),3.0,true)
+  if amount>0:draw_string(ThemeDB.fallback_font,center+Vector2(-12,-progress*30),"−%d" % amount,HORIZONTAL_ALIGNMENT_LEFT,-1,28,Color(1.0,0.93,0.72,fade))
+  return
  if kind=="block":
   draw_rect(Rect2(Vector2.ZERO,size),Color(1.0,0.85,0.3,fade*0.22))
   draw_rect(Rect2(Vector2(2,2),size-Vector2(4,4)),Color(1.0,0.85,0.35,fade),false,6)

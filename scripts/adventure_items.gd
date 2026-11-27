@@ -1,11 +1,12 @@
 extends RefCounted
 const Match=preload("res://scripts/match.gd")
 const CREATURE_LOOT=["heart","sword","shield","boots","poison_dagger","ward_cloak","renewal_brooch"]
+const TRAINING_ITEMS={"creature_life":"training_health","creature_attack":"training_attack"}
 const DEFINITIONS={
  "boots":{"name":"Botas da Disparada","description":"Concede Disparada: pode atacar no turno de entrada. Se já tiver Disparada, recebe +1 de ataque.","icon":"res://assets/ui/item-boots.svg"},
  "boots_attack":{"name":"Botas da Disparada · ataque","description":"Esta criatura já tinha Disparada: recebeu +1 de ataque permanente em todas as cópias desta carta na expedição.","icon":"res://assets/ui/item-boots.svg"},
- "training_health":{"name":"Treino de resistência","description":"+1 de vida nesta cópia durante esta expedição (bônus de nível).","icon":"res://assets/ui/item-heart.svg"},
- "training_attack":{"name":"Treino de força","description":"+1 de ataque nesta cópia durante esta expedição (bônus de nível).","icon":"res://assets/ui/item-sword.svg"},
+ "training_health":{"name":"Treino de resistência","description":"+1 de vida em todas as cópias desta carta durante a expedição.","icon":"res://assets/ui/item-heart.svg"},
+ "training_attack":{"name":"Treino de força","description":"+1 de ataque em todas as cópias desta carta durante a expedição.","icon":"res://assets/ui/item-sword.svg"},
  "charm":{"name":"Talismã de mana","description":"Custo de mana reduzido em 1 em todas as cópias desta carta (mínimo 0).","icon":"res://assets/ui/item-charm.svg"},
  "heart":{"name":"Amuleto vital","description":"+2 de vida permanente em todas as cópias desta carta na expedição.","icon":"res://assets/ui/item-heart.svg"},
  "sword":{"name":"Lâmina afiada","description":"+1 de ataque permanente em todas as cópias desta carta na expedição.","icon":"res://assets/ui/item-sword.svg"},
@@ -48,7 +49,7 @@ static func entries(data: CardData) -> Array[Dictionary]:
  var result: Array[Dictionary]=[]
  for item in data.get_meta("adventure_items",[]):
   var spec: Dictionary=DEFINITIONS[item]
-  result.append({"name":spec.name,"description":spec.description,"runtime":true})
+  result.append({"name":GameLocale.text(spec.name),"description":GameLocale.text(spec.description),"runtime":true})
  return result
 static func decorate(host: Control,data: CardData) -> void:
  var canvas: Control=host.get_node_or_null("CardCanvas")

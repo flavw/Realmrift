@@ -60,6 +60,7 @@ func verify() -> void:
  await process_frame
  await process_frame
  var grid: GridContainer=view.find_child("MarketOffers",true,false)
+ assert(view.find_child("AbandonExpeditionIcon",true,false)==null)
  assert(grid.columns==4 and grid.get_child_count()==8)
  assert(grid.get_child(0).custom_minimum_size.x>228)
  for card in grid.get_children():

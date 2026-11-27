@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/dawn_goddess_statue.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 4
+attack = 0
+health = 5
+artwork = ExtResource("2")
+creature_type = 2
+faction = 4
+field_artwork_focus = Vector2(0.50, 0.15)
+lore = "Ao amanhecer, a deusa abre os olhos de mármore. Os feridos rezam para que ela os veja primeiro."
+title = "Estátua da Deusa da Aurora"
+turn_blessing = 2
+wall = true

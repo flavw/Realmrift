@@ -14,6 +14,7 @@ artwork_focus = Vector2(0.5, 0.47)
 artwork_zoom = 1.06
 envenom = 1
 faction = 3
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Se você a viu chegando, provavelmente já é tarde."
 swift = true
 title = "Ladina Relâmpago"

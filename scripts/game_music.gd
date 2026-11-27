@@ -9,7 +9,11 @@ var player: AudioStreamPlayer
 static var current: Node
 const MENU_TRACK="res://assets/audio/moonlit_tavern.ogg"
 const COMBAT_TRACK="res://assets/audio/chariots_of_war.ogg"
-var track: String=MENU_TRACK
+const ORIGINAL_TRACK="res://assets/audio/aldeia_ao_amanhecer.ogg"
+var track: String=menu_track()
+
+static func menu_track() -> String:
+ return ORIGINAL_TRACK if OS.has_feature("public_release") else MENU_TRACK
 
 static func ensure(tree: SceneTree) -> Node:
  var singleton=tree.root.get_node_or_null("GameMusic")
@@ -54,10 +58,10 @@ func set_track(value: String) -> void:
  if was_playing and not muted and DisplayServer.get_name()!="headless":player.play()
 
 func play_menu() -> void:
- set_track(MENU_TRACK)
+ set_track(menu_track())
 
 func play_combat() -> void:
- set_track(COMBAT_TRACK)
+ set_track(ORIGINAL_TRACK if OS.has_feature("public_release") else COMBAT_TRACK)
 
 func set_muted(value: bool) -> void:
  muted=value

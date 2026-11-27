@@ -10,6 +10,7 @@ health = 1
 artwork = ExtResource("2")
 creature_type = 1
 faction = 6
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "O ermo lhe ensinou a caçar. A alcateia lhe ensinou por quê."
 pack = 1
 title = "Lobo do Ermo"

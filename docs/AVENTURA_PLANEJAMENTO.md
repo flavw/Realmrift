@@ -20,7 +20,7 @@ Cada etapa de duelo também oferece ao menos dois adversários possíveis, mostr
 
 O jogador escolhe uma facção inicial e realiza 15 escolhas sucessivas entre três cartas aleatórias dessa facção ou aldeãs. Cada opção mostra custo, atributos e habilidade. As escolhas seguintes consideram a curva já escolhida, favorecendo custos baixos e médios sem impor uma escolha única. Meta inicial para 15 cartas: 2 de custo 1, 4 de custo 2, 4 de custo 3, 3 de custo 4 e 2 de custo 5 ou mais. Se uma faixa não tiver opções elegíveis suficientes, incluir custos próximos. As três opções devem ser distintas e respeitar os limites de cópias.
 
-Após cada vitória, oferecer três cartas distintas, incluindo pelo menos uma carta coletável da facção enfrentada. O jogador recruta uma delas. Cartas de qualquer facção podem coexistir no deck da aventura; restrições específicas de cartas continuam explícitas. A loja apresenta cartas de várias facções e usa ouro ganho em confrontos e eventos. Exibir preço e saldo antes da compra.
+Após cada vitória, oferecer três cartas distintas: uma da facção inicial, uma da facção complementar (Aldeia ou Ermos) e uma da facção enfrentada. O jogador recruta uma delas. Cartas de qualquer facção podem coexistir no deck da aventura; restrições específicas de cartas continuam explícitas. A loja apresenta cartas de várias facções e usa ouro ganho em confrontos e eventos. Exibir preço e saldo antes da compra.
 
 ## Encontros
 

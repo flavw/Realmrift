@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://caue7j85vsfrm"]
+
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cj7ceno0f21dq" path="res://assets/art/lia_dawn_voice.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 6
+health = 4
+artwork = ExtResource("2")
+death_summon_key = null
+entry_effect = 14
+entry_secondary = 2
+entry_value = 2
+faction = 4
+field_artwork_focus = Vector2(0.55, 0.2)
+legendary = true
+lore = "Lia ainda não entende por que a luz responde à sua voz. Quando os clérigos mandam cantar, ela canta."
+title = "Lia, Voz da Aurora"

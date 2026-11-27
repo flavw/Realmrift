@@ -25,14 +25,14 @@ func verify() -> void:
  var m=game(["all_trample","first_three_keywords"]);clear(m)
  var immediate=game(["starting_allies","bonus_spell"])
  assert(immediate.adventure_opening_applied and immediate.players[0].board.size()==2 and immediate.players[0].hand.size()==5)
- # Spawned companions don't consume the three cards played from hand.
+ # Spawned companions don't consume the two cards played from hand.
  var token=m.spawn_unit(0,"farmer");assert(token.trample and m.adventure_creatures_played==0)
  for i in range(4):
   m.players[0].hand=["squire"];m.players[0].mana=10
   assert(m.play(0,0))
   var unit: Dictionary=m.players[0].board.back()
   assert(unit.trample)
-  if i<3:
+  if i<2:
    assert(unit.has("adventure_keyword"))
    var keyword: String=unit.adventure_keyword
    var card: CardData=m.card_for_unit(unit)
@@ -42,7 +42,7 @@ func verify() -> void:
    elif keyword=="envenom":assert(unit.envenom==1 and card.envenom==1)
    else:assert(unit[keyword] and card.get(keyword))
   else:assert(not unit.has("adventure_keyword"))
- assert(m.adventure_creatures_played==3)
+ assert(m.adventure_creatures_played==2)
  assert(not m.spawn_unit(1,"squire").trample and not Match.CARD_DATA.squire.trample)
  m=game(["all_trample"]);clear(m)
  var collective=m.spawn_unit(0,"peasant_uprising");m.refresh_auras();assert(collective.trample and m.card_for_unit(collective).trample)
@@ -76,5 +76,5 @@ func verify() -> void:
  if DisplayServer.get_name()!="headless":root.get_texture().get_image().save_png("res://.local/adventure-opening-powers.png")
  for p in main.sounds.values():p.stop();p.stream=null
  main.queue_free();await process_frame;await process_frame
- print("OK: cinco poderes, abertura com/sem mulligan, três cartas da mão, bônus visíveis, Atropelar, armadura física/fadiga/magia, ícone de ouro e isolamento do duelo normal")
+ print("OK: cinco poderes, abertura com/sem mulligan, duas cartas da mão, bônus visíveis, Atropelar, armadura física/fadiga/magia, ícone de ouro e isolamento do duelo normal")
  quit()

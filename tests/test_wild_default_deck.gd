@@ -7,7 +7,7 @@ func verify():
  var deck=Match.default_deck(6)
  assert(deck.size()==22 and Match.valid_deck(deck) and Match.deck_faction(deck)==CardData.Faction.WILD)
  for key in ["wild_badger","wild_scout","wild_archer","wild_sprout_druid","wild_roots_druid","wild_guardian","wild_wolf","wild_wasp","wild_elf","wild_roots","wild_regeneration"]:assert(deck.has(key))
- assert(deck.count("wolf")==2 and Match.default_deck_name(6)=="Aliança da Floresta")
+ assert(deck.count("wild_badger")==2 and deck.count("wild_wolf")==1 and Match.default_deck_name(6)=="Aliança da Floresta")
  var ability=Match.CARD_DATA.wild_elf.ability_entries().filter(func(e):return e.name=="Alcance")
  assert(ability.size()==1 and ability[0].icon=="reach-icon" and CardSkinTest.texture("reach-icon")!=null)
  var path="user://test_wild_deck_migration.json"

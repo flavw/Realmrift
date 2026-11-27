@@ -1,6 +1,6 @@
 # Ermos
 
-Facção complementar de Ruína e Necrópole, identificador 8. Possui cor de pedra e terra, com símbolo de montanhas áridas (`assets/ui/faction-wastes.svg`). O nome em inglês é Wastes. A identidade permite Monstros, Mortos-vivos, Feras e alguns Humanos, sem confundir tipo de criatura com facção.
+Facção complementar de Ruína e Necrópole, identificador 8. Possui cor de pedra e terra, com símbolo de montanhas áridas (`assets/ui/faction-small-wastes.svg`). O nome em inglês é Wastes. A identidade permite Monstros, Mortos-vivos, Feras e alguns Humanos, sem confundir tipo de criatura com facção.
 
 ## Transferências
 

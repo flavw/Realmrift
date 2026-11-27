@@ -12,5 +12,6 @@ artwork = ExtResource("2")
 creature_type = 6
 end_turn_attack = 1
 faction = 0
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Cada martelada prepara a próxima vitória."
 title = "Ferreiro das Brasas"

@@ -1,0 +1,13 @@
+# Encontros dos Ermos
+
+## Caravana Soterrada
+
+Original widescreen 16:9 environmental story illustration for Realmrift, grounded dark medieval fantasy digital oil painting, painterly photorealism consistent with finely rendered collectible cards. Midday in the Ermos desert, sandstone ruins and wind-swept ochre dunes. A distressed caravan has been partly buried by the previous night's sandstorm. A handsome human female desert rescuer in practical tan and reddish desert wrappings waves from beside a tilted old wooden wagon wheel at the center, and a stocky jackal-headed caravan porter in dusty travel clothes digs crates from the sand. An upright camel behind them, half-buried trade luggage and small brass objects in foreground. Weathered authentic details, kind but tired expressions, nobody injured, no visible violence. Sunlight angles through residual dust, natural warm pigments, confident visual storytelling. Wide original composition with clear focal point that reads in cropped preview, no letters, text, border, or watermark.
+
+## Mei, a apostadora
+
+Original widescreen 16:9 Realmrift fantasy event painting. Attractive adult East Asian woman gambler in her late twenties, refined East Asian facial features, dark almond-shaped eyes, straight black hair in a loose half-up knot, a confident mischievous smile. She wears a practical burgundy and ivory desert adventurer outfit with a modest open neckline, dark leather accessories and a copper ear cuff. In a sandstone roadside gaming tent she leans over a wooden table, challenging the viewer with three ivory pipped bone dice presented in her hand. A broad dark red ceramic throwing bowl rests on the table. Character centered in upper middle, face clearly readable in circular map crop. Warm sunset, worn drapery, ochre dunes, realistic grounded textured digital oil painting in the style of richly rendered medieval fantasy collectible cards. No written text, logos or frames.
+
+## Tigela de Chinjorin
+
+Original game interface isolated sprite, an empty broad handmade medieval red ceramic dice throwing bowl viewed TOP DOWN with a slight perspective tilt, near circular from above (width about 1.25x its height). Generous open dark wine-red interior, no objects inside, enough negative space for three animated dice, narrow beveled terracotta rim with slight natural irregularity and dark red glazing. Moody photorealistic painterly texture matching medieval fantasy oil-painted cards. Centered bowl dominates frame evenly, fully visible, no text, no dice, no table or props, genuine transparent background all around. Wide landscape, horizontal bowl oval.

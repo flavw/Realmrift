@@ -31,13 +31,9 @@ func verify() -> void:
    view.pick_card(State.current.options[0]);wins+=1
   elif stage=="power_event":
    view.open_midpower();view.pick_power(State.current.options[0]);view.upgrade_life()
-  elif stage=="shop":
-   view.open_shop()
-   var count: int=State.current.deck.size()
-   State.current.gold=maxi(State.current.gold,3)
-   view.purchase(State.current.options[0])
-   assert(State.current.deck.size()==count+1)
-   view.finish_service_encounter()
+  elif stage=="healer":
+   view.choose_route(0)
+   view.heal_at_node(false)
   elif stage=="event":
    view.choose_route(0)
    view.bridge_choice("pay")
@@ -46,15 +42,11 @@ func verify() -> void:
    view.choose_route(0)
    view.leave_fortune()
   elif stage=="preparation":
-   if State.current.step==State.STAGES.size()-3:
-    view.choose_route(1)
-    view.heal_at_node(false)
-   else:
-    view.choose_route(0)
-    view.equip(State.current.options[0])
+   view.choose_route(0)
+   view.equip(State.current.options[0])
  assert(wins==7 and State.current.phase=="victory")
  assert(State.current.powers.size()==2 and State.current.equipment.size()==1)
- print("OK: montagem, entrada no duelo, 7 vitórias, eventos, loja, poderes e final")
+ print("OK: montagem, entrada no duelo, 7 vitórias, eventos, curandeira, poderes e final")
  quit()
 
 

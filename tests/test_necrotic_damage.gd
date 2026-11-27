@@ -103,7 +103,10 @@ func verify() -> void:
  await create_timer(0.8).timeout
  main.duel.players[0].hand=["sepulchral_tide"];main.duel.players[0].mana=10
  main.play(0);assert(main.duel.players[0].hand.is_empty() and victim.health==4 and artifact.health==5)
+ var tide=main.vfx_layer.find_child("SepulchralTideWave",true,false)
+ assert(tide!=null and tide.toward_enemy<0 and tide.crossing(tide.area.end.y)<tide.crossing(tide.area.position.y))
  await create_timer(1.3).timeout
+ assert(main.vfx_layer.find_child("SepulchralTideWave",true,false)==null)
  main.queue_free();await process_frame;await process_frame
  print("OK: dano necrótico, seis tipos, dois lados, Antimagia/imunidades, Amplificar, disparo/cura, IA, alvos e magia global na UI.")
  quit()

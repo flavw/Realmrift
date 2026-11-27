@@ -10,6 +10,7 @@ attack = 3
 health = 4
 artwork = ExtResource("2")
 faction = 6
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Sua flecha encontra o céu antes que a presa encontre uma sombra."
 reach = true
 title = "Arqueiro da Clareira"

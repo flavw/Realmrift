@@ -11,6 +11,7 @@ health = 5
 artwork = ExtResource("2")
 block = 3
 faction = 4
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Sua luz não afasta apenas as sombras, mas também o medo."
 title = "Guardião da Aurora"
 vigor = true

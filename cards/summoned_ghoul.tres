@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 cost = 2
-attack = 2
+attack = 3
 ability_text = ""
 artwork = ExtResource("2")
 collectible = false

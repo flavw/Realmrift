@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.7")
 
 [autoload]
 
+LocaleBootstrap="*res://scripts/game_locale.gd"
 GameMusic="*res://scripts/game_music.gd"
 GameDisplay="*res://scripts/game_display.gd"
 DuelNetwork="*res://scripts/duel_network.gd"
@@ -25,9 +26,14 @@ DuelNetwork="*res://scripts/duel_network.gd"
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/mode=3
+window/size/mode.web=0
 window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
+
+[internationalization]
+
+locale/fallback="pt_BR"
 
 [rendering]
 

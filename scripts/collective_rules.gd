@@ -52,7 +52,7 @@ static func update_unit(m,unit: Dictionary,board: Array) -> void:
    auras.append({"aura_effect":source.aura_effect,"aura_value":source.aura_value,"aura_targets":source.aura_targets,"aura_includes_self":source.aura_includes_self})
  unit.inherited_auras=auras
  unit.inherited_ranks=ranks
- if unit.wall:unit.poison=0;unit.bleeding=0
+ if unit.wall:unit.poison=0;unit.persistent_poison=0;unit.bleeding=0
 
 static func display_card(m,unit: Dictionary) -> CardData:
  var base: CardData=m.CARD_DATA[unit.key]

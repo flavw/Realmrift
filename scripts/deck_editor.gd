@@ -34,7 +34,7 @@ var focused_card: String=""
 var pending_remove_key: String=""
 var pending_open_slot: int=-1
 var collection_tiles: Dictionary={}
-const FACTION_NAMES=preload("res://scripts/faction_names.gd").PT
+const FactionNames=preload("res://scripts/faction_names.gd")
 var collection_dialog: AcceptDialog
 var name_edit: LineEdit
 var collection_return_to_menu := false
@@ -47,7 +47,7 @@ func configure(value: DeckStore) -> void:
  load_slot(store.active)
  library_selected=store.active
  screen="library"
- message="%d espaços para jogar, criar e personalizar seus decks." % DeckStore.SLOT_COUNT
+ message=GameLocale.text("%d espaços para jogar, criar e personalizar seus decks.") % DeckStore.SLOT_COUNT
  render()
 
 func _ready() -> void:
@@ -70,7 +70,7 @@ func load_slot(index: int) -> void:
   draft_name=draft_cache[slot].name
   draft_cover=String(draft_cache[slot].get("cover",draft_cover))
   draft_base=int(draft_cache[slot].get("base_faction",draft_base))
- message = "Escolha a facção base deste deck." if draft_base<0 else "Coleção: adicionar. Lista: localizar; − remove uma cópia. Salve antes de sair."
+ message = GameLocale.text("Escolha a facção base deste deck.") if draft_base<0 else GameLocale.text("Coleção: adicionar. Lista: localizar; − remove uma cópia. Salve antes de sair.")
 
 func choose_slot(index: int) -> void:
  library_selected=index
@@ -135,10 +135,10 @@ func render() -> void:
   return
  var title := HBoxContainer.new()
  page.add_child(title)
- var heading := text_label("EDITAR CARTAS · DECK %d" % (slot+1), 30)
+ var heading := text_label(GameLocale.text("EDITAR CARTAS · DECK %d") % (slot+1), 30)
  heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  title.add_child(heading)
- title.add_child(action_button("Meus decks",show_library))
+ title.add_child(action_button(GameLocale.text("Meus decks"),show_library))
  var columns := HBoxContainer.new()
  columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
  columns.add_theme_constant_override("separation", 24)
@@ -147,7 +147,7 @@ func render() -> void:
  collection.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  columns.add_child(collection)
  var visible_keys: Array=collection_keys()
- collection.add_child(text_label("COLEÇÃO • %d de %d cartas" % [visible_keys.size(),Match.CARD_DATA.size()],19))
+ collection.add_child(text_label(GameLocale.text("COLEÇÃO • %d de %d cartas") % [visible_keys.size(),Match.CARD_DATA.size()],19))
  build_collection_filters(collection)
  collection_scroll = ScrollContainer.new()
  collection_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -186,7 +186,7 @@ func render() -> void:
   var quantity:=text_label("%d / %d" % [draft.count(key),Match.copy_limit(key)],16)
   quantity.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   tile.add_child(quantity)
-  var kind: String = FACTION_NAMES[Match.CARD_DATA[key].faction].to_upper()
+  var kind: String = FactionNames.name_for(Match.CARD_DATA[key].faction).to_upper()
   kind += " • "+Match.CARD_DATA[key].creature_type_name().to_upper()
   var faction_label := text_label(kind, 14)
   faction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -194,7 +194,7 @@ func render() -> void:
   tile.add_child(faction_label)
 
  if visible_keys.is_empty():
-  var empty:=text_label("Nenhuma carta encontrada. Altere os filtros ou a busca.",17)
+  var empty:=text_label(GameLocale.text("Nenhuma carta encontrada. Altere os filtros ou a busca."),17)
   empty.name="CollectionEmpty"
   grid.add_child(empty)
  collection_scroll.set_deferred("scroll_vertical", scroll_position)
@@ -204,7 +204,7 @@ func render() -> void:
  columns.add_child(deck_column)
  var deck_heading:=HBoxContainer.new()
  deck_column.add_child(deck_heading)
- var deck_title:=text_label("SEU DECK • %d / %d cartas" % [draft.size(),Match.DECK_SIZE],23)
+ var deck_title:=text_label(GameLocale.text("SEU DECK • %d / %d cartas") % [draft.size(),Match.DECK_SIZE],23)
  deck_title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  deck_heading.add_child(deck_title)
  deck_heading.add_child(faction_badge(draft,24,draft_base))
@@ -219,22 +219,22 @@ func render() -> void:
  progress.max_value=Match.DECK_SIZE;progress.value=draft.size();progress.show_percentage=false
  progress.custom_minimum_size.y=7
  deck_column.add_child(progress)
- var change:=action_button("Trocar facção base",begin_faction_choice,draft.is_empty())
+ var change:=action_button(GameLocale.text("Trocar facção base"),begin_faction_choice,draft.is_empty())
  change.name="ChangeDeckBase"
- change.tooltip_text="Esvazie o rascunho para trocar a facção." if not draft.is_empty() else "Escolher outra facção base"
+ change.tooltip_text=GameLocale.text("Esvazie o rascunho para trocar a facção.") if not draft.is_empty() else GameLocale.text("Escolher outra facção base")
  deck_column.add_child(change)
  if not DeckStore.accepts_base(draft_base,draft):
-  var hint:=text_label("Remova da lista as cartas fora da facção base.",15)
+  var hint:=text_label(GameLocale.text("Remova da lista as cartas fora da facção base."),15)
   hint.modulate=Color("ff8591");hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   deck_column.add_child(hint)
  name_edit = LineEdit.new()
  name_edit.text = draft_name
  name_edit.max_length = 24
- name_edit.placeholder_text = "Nome do deck"
+ name_edit.placeholder_text = GameLocale.text("Nome do deck")
  name_edit.custom_minimum_size.y = 42
  name_edit.text_changed.connect(func(value: String): draft_name = value)
  deck_column.add_child(name_edit)
- var cover_button:=action_button("Alterar capa",open_personalize.bind(slot))
+ var cover_button:=action_button(GameLocale.text("Alterar capa"),open_personalize.bind(slot))
  cover_button.name="ChangeDeckCover"
  deck_column.add_child(cover_button)
  deck_column.add_child(build_mana_curve())
@@ -263,7 +263,7 @@ func render() -> void:
   style.border_width_left=1 if row_faction==CardData.Faction.VILLAGER else 3
   if pending_remove_key==key:style.border_color=Color("e5c987")
   item.add_theme_stylebox_override("normal",style)
-  item.tooltip_text="Clique para localizar na coleção. Use − para remover uma cópia."
+  item.tooltip_text=GameLocale.text("Clique para localizar na coleção. Use − para remover uma cópia.")
   item.pressed.connect(select_deck_card.bind(key))
   item.gui_input.connect(deck_card_input.bind(key))
   list.add_child(item)
@@ -273,7 +273,7 @@ func render() -> void:
   content.mouse_filter=Control.MOUSE_FILTER_IGNORE
   item.add_child(content)
   content.add_child(mana_badge(Match.CARD_DATA[key].cost,Match.CARD_DATA[key].legendary))
-  var caption:=text_label("%s  ×%d" % [Match.CARD_DATA[key].title,count],16)
+  var caption:=text_label("%s  ×%d" % [Match.CARD_DATA[key].display_title(),count],16)
   caption.name="DeckCardCaption"
   caption.clip_text=true;caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
   caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -284,7 +284,7 @@ func render() -> void:
   var remove:=Button.new()
   remove.name="RemoveDeckCard_"+String(key)
   remove.text="−"
-  remove.tooltip_text="Remover uma cópia de %s" % Match.CARD_DATA[key].title
+  remove.tooltip_text=GameLocale.text("Remover uma cópia de %s") % Match.CARD_DATA[key].display_title()
   item.add_child(remove)
   remove.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
   remove.offset_left=-54;remove.offset_right=-2;remove.offset_top=0;remove.offset_bottom=0
@@ -296,14 +296,14 @@ func render() -> void:
   remove.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
   remove.pressed.connect(animate_removal.bind(key,item))
  if draft.is_empty():
-  list.add_child(text_label("Clique nas cartas da coleção para adicionar."))
+  list.add_child(text_label(GameLocale.text("Clique nas cartas da coleção para adicionar.")))
  var average := float(total_mana) / maxf(1, draft.size())
  var creatures: int=0
  for key in draft:
   if Match.CARD_DATA[key].card_type==CardData.CardType.CREATURE:creatures+=1
- deck_column.add_child(text_label("%d criaturas · %d magias · Mana média %.1f" % [creatures,draft.size()-creatures,average],15))
- deck_column.add_child(text_label("22 cartas • 2 cópias · Lendárias: 1", 14))
- deck_column.add_child(action_button("Limpar este rascunho", clear_draft))
+ deck_column.add_child(text_label(GameLocale.text("%d criaturas · %d magias · Mana média %.1f") % [creatures,draft.size()-creatures,average],15))
+ deck_column.add_child(text_label(GameLocale.text("22 cartas • 2 cópias · Lendárias: 1"), 14))
+ deck_column.add_child(action_button(GameLocale.text("Limpar este rascunho"), clear_draft))
  var footer := HBoxContainer.new()
  footer.add_theme_constant_override("separation", 14)
  page.add_child(footer)
@@ -312,12 +312,12 @@ func render() -> void:
  status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  footer.add_child(status)
  var valid := Match.valid_deck(draft) and DeckStore.accepts_base(draft_base,draft)
- footer.add_child(action_button("Salvar deck", save_deck, valid or draft.is_empty()))
- footer.add_child(action_button("Jogar com este deck", play_deck, valid))
+ footer.add_child(action_button(GameLocale.text("Salvar deck"), save_deck, valid or draft.is_empty()))
+ footer.add_child(action_button(GameLocale.text("Jogar com este deck"), play_deck, valid))
 
 func begin_faction_choice() -> void:
  if not draft.is_empty() and draft_base>=0:
-  message="Esvazie o rascunho para trocar a facção base.";render();return
+  message=GameLocale.text("Esvazie o rascunho para trocar a facção base.");render();return
  screen="choose_faction"
  render()
 
@@ -327,12 +327,12 @@ func select_base_faction(value: int) -> void:
  draft_base=value
  faction_filter=-1;type_filter=-1;mana_filter=-1;search_query="";focused_card=""
  screen="edit"
- message="Coleção: adicionar. Lista: localizar; − remove uma cópia."
+ message=GameLocale.text("Coleção: adicionar. Lista: localizar; − remove uma cópia.")
  reset_collection_scroll();render()
 
 func render_faction_choice(page: VBoxContainer) -> void:
- library_title(page,"FACÇÃO BASE · DECK %d" % (slot+1),"Meus decks",show_library)
- var intro:=text_label("Escolha a facção deste deck. A coleção mostrará apenas cartas compatíveis.",20)
+ library_title(page,GameLocale.text("FACÇÃO BASE · DECK %d") % (slot+1),GameLocale.text("Meus decks"),show_library)
+ var intro:=text_label(GameLocale.text("Escolha a facção deste deck. A coleção mostrará apenas cartas compatíveis."),20)
  intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  page.add_child(intro)
  var center:=CenterContainer.new()
@@ -360,19 +360,19 @@ func render_faction_choice(page: VBoxContainer) -> void:
   icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
   icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
   content.add_child(icon)
-  var title:=text_label("Aldeia" if value==CardData.Faction.VILLAGER else FACTION_NAMES[value],25)
+  var title:=text_label(GameLocale.text("Aldeia") if value==CardData.Faction.VILLAGER else FactionNames.name_for(value),25)
   title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;title.modulate=CardSkin.faction_color(value).lightened(0.2)
   title.mouse_filter=Control.MOUSE_FILTER_IGNORE;content.add_child(title)
   var note:=text_label(composition_rule(value),16)
   note.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;note.mouse_filter=Control.MOUSE_FILTER_IGNORE
   content.add_child(note)
- var hint:=text_label("A escolha só é gravada ao salvar o deck. Para trocar a base, esvazie o rascunho.",16)
+ var hint:=text_label(GameLocale.text("A escolha só é gravada ao salvar o deck. Para trocar a base, esvazie o rascunho."),16)
  hint.modulate=Color("9eb3c6");page.add_child(hint)
 
 func composition_rule(base: int) -> String:
  var complement: int=Match.complement_for(base)
- if complement<0 or complement==base:return "Somente %s" % FACTION_NAMES[maxi(0,base)]
- return "%s + %s" % [FACTION_NAMES[maxi(0,base)],FACTION_NAMES[complement]]
+ if complement<0 or complement==base:return GameLocale.text("Somente %s") % FactionNames.name_for(maxi(0,base))
+ return "%s + %s" % [FactionNames.name_for(maxi(0,base)),FactionNames.name_for(complement)]
 
 func collection_card_input(event: InputEvent,key: String) -> void:
  var clicked: bool=event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
@@ -423,7 +423,7 @@ func sorted_keys() -> Array:
  keys.sort_custom(func(a,b):
   var ca: CardData=Match.CARD_DATA[a]
   var cb: CardData=Match.CARD_DATA[b]
-  return ca.title.naturalnocasecmp_to(cb.title)<0 if ca.cost==cb.cost else ca.cost<cb.cost)
+  return ca.display_title().naturalnocasecmp_to(cb.display_title())<0 if ca.cost==cb.cost else ca.cost<cb.cost)
  return keys
 
 func searchable(value: String) -> String:
@@ -440,7 +440,7 @@ func matches_filters(key: String) -> bool:
  if type_filter in [0,1] and data.card_type!=type_filter:return false
  if type_filter>=2 and not data.has_creature_type(type_filter-2):return false
  if not search_query.strip_edges().is_empty():
-  var content: String=data.title+" "+data.creature_type_name()
+  var content: String=data.display_title()+" "+data.creature_type_name()
   for entry in data.ability_entries():content+=" "+entry.name+" "+String(entry.get("summary",""))
   if not searchable(content).contains(searchable(search_query.strip_edges())):return false
  return true
@@ -456,29 +456,29 @@ func build_collection_filters(parent: VBoxContainer) -> void:
  var complement: int=Match.complement_for(draft_base)
  if complement>=0 and complement!=draft_base:
   values=[-1,draft_base,complement]
-  labels=[composition_rule(draft_base),"Somente "+FACTION_NAMES[draft_base],"Somente "+FACTION_NAMES[complement]]
+  labels=[composition_rule(draft_base),GameLocale.text("Somente ")+FactionNames.name_for(draft_base),GameLocale.text("Somente ")+FactionNames.name_for(complement)]
  if screen=="collection":
   values=[-1,0,1,2,3,4,5,6,7,8]
-  var counts: Array[int]=[];counts.resize(FACTION_NAMES.size());counts.fill(0)
+  var counts: Array[int]=[];counts.resize(FactionNames.PT.size());counts.fill(0)
   var total:=0
   for data in Match.CARD_DATA.values():
    if not data.collectible:continue
    counts[int(data.faction)]+=1
    total+=1
-  labels=["Todas as facções (%d)" % total]
-  for faction in range(FACTION_NAMES.size()):
-   labels.append("%s (%d)" % [FACTION_NAMES[faction],counts[faction]])
+  labels=[GameLocale.text("Todas as facções (%d)") % total]
+  for faction in range(FactionNames.PT.size()):
+   labels.append("%s (%d)" % [FactionNames.name_for(faction),counts[faction]])
  for label in labels:picker.add_item(label)
  picker.select(maxi(0,values.find(faction_filter)))
  picker.item_selected.connect(func(index):faction_filter=values[index];reset_collection_scroll();render())
  row.add_child(picker)
  var types:=OptionButton.new();types.name="CollectionTypeFilter"
- for label in ["Todos os tipos","Criaturas","Magias","Humano","Fera","Artefato","Monstro","Morto-vivo","Elfo","Anão"]:types.add_item(label)
+ for label in ["Todos os tipos","Criaturas","Magias"]+CardData.CREATURE_TYPE_NAMES:types.add_item(GameLocale.text(label))
  types.select(type_filter+1)
  types.item_selected.connect(func(index):type_filter=index-1;reset_collection_scroll();render())
  row.add_child(types)
  var search_row:=HBoxContainer.new();parent.add_child(search_row)
- var search:=LineEdit.new();search.name="CollectionSearch";search.placeholder_text="Buscar nome, habilidade ou tipo…";search.text=search_query
+ var search:=LineEdit.new();search.name="CollectionSearch";search.placeholder_text=GameLocale.text("Buscar nome, habilidade ou tipo…");search.text=search_query
  search.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  search.text_changed.connect(func(value):
   var caret: int=search.caret_column
@@ -486,7 +486,7 @@ func build_collection_filters(parent: VBoxContainer) -> void:
   var replacement: LineEdit=find_child("CollectionSearch",true,false)
   replacement.grab_focus();replacement.caret_column=caret)
  search_row.add_child(search)
- search_row.add_child(action_button("Limpar filtros",clear_collection_filters))
+ search_row.add_child(action_button(GameLocale.text("Limpar filtros"),clear_collection_filters))
 
 func reset_collection_scroll() -> void:
  scroll_position=0
@@ -550,11 +550,11 @@ func handle_collection_drag(event: InputEvent) -> void:
 func locate_card(key: String) -> void:
  if not Match.CARD_DATA.has(key):return
  if not DeckStore.accepts_base(draft_base,[key]):
-  message="Carta fora da facção base. Use − na lista para remover.";render();return
+  message=GameLocale.text("Carta fora da facção base. Use − na lista para remover.");render();return
  if not matches_filters(key):
   faction_filter=-1;type_filter=-1;mana_filter=-1;search_query=""
  focused_card=key
- message="%s localizada na coleção." % Match.CARD_DATA[key].title
+ message=GameLocale.text("%s localizada na coleção.") % Match.CARD_DATA[key].display_title()
  render()
  reveal_card.call_deferred(key)
 
@@ -568,15 +568,15 @@ func reveal_card(key: String) -> void:
  scroll_position=collection_scroll.scroll_vertical
 
 func addition_reason(key: String) -> String:
- if not Match.CARD_DATA.has(key):return "Carta desconhecida."
- if draft_base<0:return "Escolha uma facção base primeiro."
- if not Match.CARD_DATA[key].collectible:return "Criatura invocada: não pode entrar no deck."
- if Match.CARD_DATA[key].faction==CardData.Faction.VILLAGER and not Match.villagers_allowed(draft_base):return "Aldeia não complementa a facção %s." % FACTION_NAMES[draft_base]
- if Match.neutral_monster_forbidden(draft_base,key):return "Monstros da Aldeia só entram em decks da Aldeia."
- if not DeckStore.accepts_base(draft_base,[key]):return "Esta carta não pertence à facção base nem ao seu complemento."
- if not Match.can_add_faction(draft,key):return "Use uma facção e seu complemento compatível."
- if draft.size()>=Match.DECK_SIZE:return "Deck completo: remova uma carta antes de adicionar."
- if draft.count(key)>=Match.copy_limit(key):return "Lendária: máximo de 1 cópia." if Match.CARD_DATA[key].legendary else "Máximo de 2 cópias desta carta."
+ if not Match.CARD_DATA.has(key):return GameLocale.text("Carta desconhecida.")
+ if draft_base<0:return GameLocale.text("Escolha uma facção base primeiro.")
+ if not Match.CARD_DATA[key].collectible:return GameLocale.text("Criatura invocada: não pode entrar no deck.")
+ if Match.CARD_DATA[key].faction==CardData.Faction.VILLAGER and not Match.villagers_allowed(draft_base):return GameLocale.text("Aldeia não complementa a facção %s.") % FactionNames.name_for(draft_base)
+ if Match.neutral_monster_forbidden(draft_base,key):return GameLocale.text("Monstros da Aldeia só entram em decks da Aldeia.")
+ if not DeckStore.accepts_base(draft_base,[key]):return GameLocale.text("Esta carta não pertence à facção base nem ao seu complemento.")
+ if not Match.can_add_faction(draft,key):return GameLocale.text("Use uma facção e seu complemento compatível.")
+ if draft.size()>=Match.DECK_SIZE:return GameLocale.text("Deck completo: remova uma carta antes de adicionar.")
+ if draft.count(key)>=Match.copy_limit(key):return GameLocale.text("Lendária: máximo de 1 cópia.") if Match.CARD_DATA[key].legendary else GameLocale.text("Máximo de 2 cópias desta carta.")
  return ""
 
 func add_card(key: String,animate: bool=false) -> bool:
@@ -585,7 +585,7 @@ func add_card(key: String,animate: bool=false) -> bool:
  if not reason.is_empty():
   message=reason
   render()
-  if reason in ["Deck completo: remova uma carta antes de adicionar.", "Lendária: máximo de 1 cópia.", "Máximo de 2 cópias desta carta."]:
+  if reason in [GameLocale.text("Deck completo: remova uma carta antes de adicionar."), GameLocale.text("Lendária: máximo de 1 cópia."), GameLocale.text("Máximo de 2 cópias desta carta.")]:
    dismiss_limit_notice(reason)
   return false
  var source:=Rect2()
@@ -593,7 +593,7 @@ func add_card(key: String,animate: bool=false) -> bool:
   var card: Control=find_child("CollectionView_"+key,true,false)
   if is_instance_valid(card):source=card.get_global_rect()
  draft.append(key)
- message = "Rascunho alterado • %d / 22 cartas." % draft.size()
+ message = GameLocale.text("Rascunho alterado • %d / 22 cartas.") % draft.size()
  render()
  if animate and source.size.x>0:animate_addition.call_deferred(key,source)
  return true
@@ -612,13 +612,13 @@ func remove_card(key: String) -> bool:
  if index < 0:
   return false
  draft.remove_at(index)
- message = "Rascunho alterado • %d / 22 cartas." % draft.size()
+ message = GameLocale.text("Rascunho alterado • %d / 22 cartas.") % draft.size()
  render()
  return true
 
 func clear_draft() -> void:
  draft.clear()
- message = "Rascunho vazio. O deck salvo continua guardado."
+ message = GameLocale.text("Rascunho vazio. O deck salvo continua guardado.")
  render()
 
 func save_deck() -> bool:
@@ -627,7 +627,7 @@ func save_deck() -> bool:
   draft_cache.erase(slot)
   library_selected=slot
   screen="library"
-  message="Deck salvo. Escolha outro deck para jogar, editar ou personalizar."
+  message=GameLocale.text("Deck salvo. Escolha outro deck para jogar, editar ou personalizar.")
  else:
   message=store.error_message
  render()
@@ -635,7 +635,7 @@ func save_deck() -> bool:
 
 func play_deck() -> void:
  if not Match.valid_deck(draft) or not DeckStore.accepts_base(draft_base,draft):
-  message="Complete um deck de 22 cartas de uma facção com complementos compatíveis antes de jogar."
+  message=GameLocale.text("Complete um deck de 22 cartas de uma facção com complementos compatíveis antes de jogar.")
   render()
   return
  if save_deck() and store.activate(slot):
@@ -648,7 +648,7 @@ func build_mana_curve() -> Control:
  var panel:=VBoxContainer.new()
  panel.name="ManaCurve"
  panel.add_theme_constant_override("separation",2)
- var heading:=text_label("CURVA DE MANA",14)
+ var heading:=text_label(GameLocale.text("CURVA DE MANA"),14)
  heading.modulate=Color("a3c7dd")
  panel.add_child(heading)
  var counts: Array[int]=[0,0,0,0,0,0,0,0]
@@ -664,7 +664,7 @@ func build_mana_curve() -> Control:
   button.name="ManaCurveFilter%d" % cost
   button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
   button.custom_minimum_size.y=72
-  button.tooltip_text="Filtrar cartas de custo %s" % ("7+" if cost==7 else str(cost))
+  button.tooltip_text=GameLocale.text("Filtrar cartas de custo %s") % ("7+" if cost==7 else str(cost))
   button.add_theme_stylebox_override("normal",UiTheme.panel(Color("263e54") if mana_filter==cost else Color("122336"),Color("79c7ed") if mana_filter==cost else Color("314558"),3))
   button.pressed.connect(filter_mana.bind(cost))
   bars.add_child(button)
@@ -744,7 +744,7 @@ func show_library() -> void:
    draft_cache[slot]={"cards":draft.duplicate(),"name":draft_name,"base_faction":draft_base,"cover":draft_cover}
   else:draft_cache.erase(slot)
  screen="library"
- message="Escolha um deck para jogar, editar cartas ou personalizar."
+ message=GameLocale.text("Escolha um deck para jogar, editar cartas ou personalizar.")
  render()
 
 func library_title(page: VBoxContainer,value: String,back_text: String,callback: Callable) -> void:
@@ -756,15 +756,15 @@ func library_title(page: VBoxContainer,value: String,back_text: String,callback:
  heading.add_child(action_button(back_text,callback))
 
 func deck_description(cards: Array) -> String:
- if cards.is_empty():return "Espaço vazio"
- return "%d/22 cartas%s" % [cards.size()," · Composição a corrigir" if Match.deck_faction(cards)==-2 or not Match.restrictions_met(cards) else ""]
+ if cards.is_empty():return GameLocale.text("Espaço vazio")
+ return GameLocale.text("%d/22 cartas%s") % [cards.size(),GameLocale.text(" · Composição a corrigir") if Match.deck_faction(cards)==-2 or not Match.restrictions_met(cards) else ""]
 
 func faction_badge(cards: Array,icon_size: int=22,base: int=-3) -> Control:
  if cards.is_empty() and base<0:return Control.new()
  var faction: int=Match.deck_faction(cards) if base==-3 else base
  if faction==-2:
   var error:=text_label("!",icon_size)
-  error.tooltip_text="Facções misturadas"
+  error.tooltip_text=GameLocale.text("Facções misturadas")
   error.modulate=Color("ff8591")
   return error
  var icon_faction: int=CardData.Faction.VILLAGER if faction==-1 else faction
@@ -777,7 +777,7 @@ func faction_badge(cards: Array,icon_size: int=22,base: int=-3) -> Control:
  icon.size=Vector2(icon_size,icon_size)
  icon.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  icon.mouse_filter=Control.MOUSE_FILTER_PASS
- icon.tooltip_text=FACTION_NAMES[icon_faction]
+ icon.tooltip_text=FactionNames.name_for(icon_faction)
  icon.set_meta("faction",icon_faction)
  return icon
 
@@ -787,7 +787,7 @@ func cover_art(key: String,dimensions: Vector2) -> Control:
  frame.add_theme_stylebox_override("panel",UiTheme.panel(Color("102337"),Color("35485d"),0))
  frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
  if key=="" or not Match.CARD_DATA.has(key) or not Match.CARD_DATA[key].artwork:
-  var empty:=text_label("+\nCRIE SEU DECK",24)
+  var empty:=text_label(GameLocale.text("+\nCRIE SEU DECK"),24)
   empty.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   empty.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
   empty.modulate=Color("879eb4")
@@ -810,11 +810,11 @@ func cover_art(key: String,dimensions: Vector2) -> Control:
  return frame
 
 func render_library(page: VBoxContainer) -> void:
- library_title(page,"MEUS DECKS",return_label,func():closed.emit())
- var collection_button:=action_button("Coleção",show_full_collection)
+ library_title(page,GameLocale.text("MEUS DECKS"),return_label,func():closed.emit())
+ var collection_button:=action_button(GameLocale.text("Coleção"),show_full_collection)
  collection_button.name="OpenFullCollection"
  page.get_child(0).add_child(collection_button)
- var intro:=text_label("Selecione um deck; clique novamente para abrir ou use as ações à direita.",17)
+ var intro:=text_label(GameLocale.text("Selecione um deck; clique novamente para abrir ou use as ações à direita."),17)
  intro.modulate=Color("9eb3c6")
  page.add_child(intro)
  var columns:=HBoxContainer.new()
@@ -881,14 +881,14 @@ func render_library(page: VBoxContainer) -> void:
    var symbol:=faction_badge(saved.cards,22,store.base_for(i))
    symbol.position=Vector2(204,8)
    overlay.add_child(symbol)
-  var name_label:=text_label(saved.name,18)
+  var name_label:=text_label(GameLocale.text(saved.name),18)
   name_label.name="DeckName"
   name_label.position=Vector2(10,263);name_label.size=Vector2(216,26)
   name_label.clip_text=true
   name_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
   name_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
   overlay.add_child(name_label)
-  var description:=text_label(deck_description(saved.cards)+( " · Rascunho" if draft_cache.has(i) else ""),13)
+  var description:=text_label(deck_description(saved.cards)+( GameLocale.text(" · Rascunho") if draft_cache.has(i) else ""),13)
   description.position=Vector2(10,291);description.size=Vector2(216,20)
   description.modulate=Color("a6bbce")
   description.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -909,10 +909,10 @@ func render_library_actions(parent: HBoxContainer) -> void:
  var content:=VBoxContainer.new()
  content.add_theme_constant_override("separation",16)
  panel.add_child(content)
- var caption:=text_label("DECK SELECIONADO",13)
+ var caption:=text_label(GameLocale.text("DECK SELECIONADO"),13)
  caption.modulate=Color("9eb1c4")
  content.add_child(caption)
- var title:=text_label(saved.name,27)
+ var title:=text_label(GameLocale.text(saved.name),27)
  title.name="SelectedDeckName"
  title.custom_minimum_size.x=260
  title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -925,21 +925,21 @@ func render_library_actions(parent: HBoxContainer) -> void:
  var spacer:=Control.new()
  spacer.custom_minimum_size.y=18
  content.add_child(spacer)
- var edit:=action_button("Criar deck" if saved.cards.is_empty() else "Editar cartas",choose_slot.bind(library_selected))
+ var edit:=action_button(GameLocale.text("Criar deck") if saved.cards.is_empty() else GameLocale.text("Editar cartas"),choose_slot.bind(library_selected))
  edit.name="DeckActionEdit"
  edit.custom_minimum_size.y=48
  content.add_child(edit)
- var play:=action_button("Jogar",play_saved.bind(library_selected),Match.valid_deck(saved.cards) and DeckStore.accepts_base(store.base_for(library_selected),saved.cards))
+ var play:=action_button(GameLocale.text("Jogar"),play_saved.bind(library_selected),Match.valid_deck(saved.cards) and DeckStore.accepts_base(store.base_for(library_selected),saved.cards))
  play.name="DeckActionPlay"
  play.custom_minimum_size.y=48
- play.tooltip_text="Jogar com a versão salva deste deck"
+ play.tooltip_text=GameLocale.text("Jogar com a versão salva deste deck")
  UiTheme.primary(play)
  content.add_child(play)
- var delete:=action_button("Excluir deck",confirm_delete_deck.bind(library_selected),not saved.cards.is_empty() or draft_cache.has(library_selected))
+ var delete:=action_button(GameLocale.text("Excluir deck"),confirm_delete_deck.bind(library_selected),not saved.cards.is_empty() or draft_cache.has(library_selected))
  delete.name="DeckActionDelete"
  delete.custom_minimum_size.y=48
  content.add_child(delete)
- var hint:=text_label("Comece adicionando cartas a este espaço." if saved.cards.is_empty() else ("Há um rascunho pendente. Jogar usa o deck salvo." if draft_cache.has(library_selected) else "Edite o deck para alterar a capa e o nome."),15)
+ var hint:=text_label(GameLocale.text("Comece adicionando cartas a este espaço.") if saved.cards.is_empty() else (GameLocale.text("Há um rascunho pendente. Jogar usa o deck salvo.") if draft_cache.has(library_selected) else GameLocale.text("Edite o deck para alterar a capa e o nome.")),15)
  hint.custom_minimum_size.x=260
  hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  hint.modulate=Color("8fa8bd")
@@ -949,17 +949,17 @@ func confirm_delete_deck(index: int) -> void:
  if index<0 or index>=DeckStore.SLOT_COUNT:return
  var dialog:=ConfirmationDialog.new()
  dialog.name="DeleteDeckConfirmation"
- dialog.title="Excluir deck"
- dialog.dialog_text="Excluir ‘%s’ e seu rascunho? Esta ação não pode ser desfeita." % store.slots[index].name
- dialog.ok_button_text="Excluir"
- dialog.cancel_button_text="Cancelar"
+ dialog.title=GameLocale.text("Excluir deck")
+ dialog.dialog_text=GameLocale.text("Excluir ‘%s’ e seu rascunho? Esta ação não pode ser desfeita.") % GameLocale.text(store.slots[index].name)
+ dialog.ok_button_text=GameLocale.text("Excluir")
+ dialog.cancel_button_text=GameLocale.text("Cancelar")
  add_child(dialog)
  dialog.confirmed.connect(func():
   if store.delete_slot(index):
    draft_cache.erase(index)
    if slot==index:load_slot(index)
    pending_open_slot=-1
-   message="Deck excluído. O espaço está disponível."
+   message=GameLocale.text("Deck excluído. O espaço está disponível.")
   else:message=store.error_message
   render()
  )
@@ -971,7 +971,7 @@ func confirm_delete_deck(index: int) -> void:
 func select_library_deck(index: int) -> void:
  if index<0 or index>=DeckStore.SLOT_COUNT:return
  library_selected=index
- message="Deck selecionado. Use as ações à direita."
+ message=GameLocale.text("Deck selecionado. Use as ações à direita.")
  render()
  var tile=find_child("DeckTile%d" % (index+1),true,false)
  if tile:tile.grab_focus()
@@ -1002,7 +1002,7 @@ func open_personalize(index: int) -> void:
  personal_name=draft_name
  personal_cover=draft_cover if draft_cover in draft else ""
  screen="personalize"
- message="Escolha uma carta do rascunho para a capa."
+ message=GameLocale.text("Escolha uma carta do rascunho para a capa.")
  render()
 
 func choose_cover(key: String) -> void:
@@ -1011,7 +1011,7 @@ func choose_cover(key: String) -> void:
  render()
 
 func render_personalize(page: VBoxContainer) -> void:
- library_title(page,"CAPA · DECK %d" % (personal_slot+1),"Voltar ao deck",return_to_edit)
+ library_title(page,GameLocale.text("CAPA · DECK %d") % (personal_slot+1),GameLocale.text("Voltar ao deck"),return_to_edit)
  var columns:=HBoxContainer.new()
  columns.size_flags_vertical=Control.SIZE_EXPAND_FILL
  columns.add_theme_constant_override("separation",28)
@@ -1043,8 +1043,8 @@ func render_personalize(page: VBoxContainer) -> void:
  fields.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  fields.add_theme_constant_override("separation",12)
  columns.add_child(fields)
- fields.add_child(text_label("CAPA · ESCOLHA UMA CARTA DO DECK",15))
- var automatic:=action_button("✓ Capa automática" if personal_cover=="" else "Usar capa automática",choose_cover.bind(""))
+ fields.add_child(text_label(GameLocale.text("CAPA · ESCOLHA UMA CARTA DO DECK"),15))
+ var automatic:=action_button(GameLocale.text("✓ Capa automática") if personal_cover=="" else GameLocale.text("Usar capa automática"),choose_cover.bind(""))
  fields.add_child(automatic)
  var scroll:=ScrollContainer.new()
  scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -1064,17 +1064,17 @@ func render_personalize(page: VBoxContainer) -> void:
   option.custom_minimum_size.x=158
   grid.add_child(option)
   option.add_child(cover_art(key,Vector2(158,150)))
-  var title:=text_label(Match.CARD_DATA[key].title,14)
+  var title:=text_label(Match.CARD_DATA[key].display_title(),14)
   title.custom_minimum_size.x=158
   title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   option.add_child(title)
-  var button:=action_button("✓ Selecionada" if key==personal_cover else "Escolher",choose_cover.bind(key))
+  var button:=action_button(GameLocale.text("✓ Selecionada") if key==personal_cover else GameLocale.text("Escolher"),choose_cover.bind(key))
   button.name="CoverChoice_"+String(key)
   if key==personal_cover:UiTheme.primary(button)
   option.add_child(button)
  if seen.is_empty():
-  var empty:=text_label("Adicione cartas ao deck para poder escolher uma arte de capa.",18)
+  var empty:=text_label(GameLocale.text("Adicione cartas ao deck para poder escolher uma arte de capa."),18)
   empty.custom_minimum_size.x=540
   empty.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   grid.add_child(empty)
@@ -1084,13 +1084,13 @@ func render_personalize(page: VBoxContainer) -> void:
  note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  footer.add_child(note)
- var save:=action_button("Confirmar capa",save_personalization)
+ var save:=action_button(GameLocale.text("Confirmar capa"),save_personalization)
  UiTheme.primary(save)
  footer.add_child(save)
 
 func return_to_edit() -> void:
  screen="edit"
- message="Continue editando o deck. Salve para confirmar as alterações."
+ message=GameLocale.text("Continue editando o deck. Salve para confirmar as alterações.")
  render()
 
 func save_personalization() -> bool:
@@ -1104,12 +1104,12 @@ func show_full_collection() -> void:
 
 func render_full_collection(page: VBoxContainer) -> void:
  if collection_return_to_menu:
-  library_title(page,"COLEÇÃO DE CARTAS","Voltar ao início",func():closed.emit())
+  library_title(page,GameLocale.text("COLEÇÃO DE CARTAS"),GameLocale.text("Voltar ao início"),func():closed.emit())
  else:
-  library_title(page,"COLEÇÃO DE CARTAS","Meus decks",show_library)
+  library_title(page,GameLocale.text("COLEÇÃO DE CARTAS"),GameLocale.text("Meus decks"),show_library)
  var keys:=collection_keys()
  var count:=Match.CARD_DATA.values().filter(func(data):return data.collectible).size()
- var note:=text_label("%d de %d cartas · Arraste para navegar; botão direito para ver a arte." % [keys.size(),count],17)
+ var note:=text_label(GameLocale.text("%d de %d cartas · Arraste para navegar; botão direito para ver a arte.") % [keys.size(),count],17)
  note.modulate=Color("9eb3c6")
  page.add_child(note)
  build_collection_filters(page)
@@ -1118,7 +1118,7 @@ func render_full_collection(page: VBoxContainer) -> void:
  page.add_child(costs)
  costs.add_child(text_label("Mana",16))
  for cost in range(-1,8):
-  var button:=action_button("Todos" if cost<0 else "7+" if cost==7 else str(cost),filter_mana.bind(cost))
+  var button:=action_button(GameLocale.text("Todos") if cost<0 else "7+" if cost==7 else str(cost),filter_mana.bind(cost))
   button.toggle_mode=true
   button.button_pressed=cost==mana_filter
   costs.add_child(button)
@@ -1151,14 +1151,14 @@ func render_full_collection(page: VBoxContainer) -> void:
     get_viewport().set_input_as_handled()
     show_collection_card(key))
   frame.add_child(card)
- if keys.is_empty():grid.add_child(text_label("Nenhuma carta encontrada. Altere os filtros ou a busca.",18))
+ if keys.is_empty():grid.add_child(text_label(GameLocale.text("Nenhuma carta encontrada. Altere os filtros ou a busca."),18))
  collection_scroll.set_deferred("scroll_vertical",scroll_position)
 
 func show_collection_card(key: String) -> void:
  if is_instance_valid(collection_dialog):collection_dialog.queue_free()
  collection_dialog=AcceptDialog.new()
  collection_dialog.name="CollectionCardDetails"
- collection_dialog.title=Match.CARD_DATA[key].title
+ collection_dialog.title=Match.CARD_DATA[key].display_title()
  var card=CardScene.instantiate()
  card.set_card(Match.CARD_DATA[key])
  card.custom_minimum_size=Vector2(390,520)

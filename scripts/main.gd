@@ -5,13 +5,16 @@ extends Control
 const MulliganView = preload("res://scripts/mulligan_view.gd")
 var mulligan_layer: CanvasLayer
 var mulligan_view: Control
+var discovery_layer: CanvasLayer
 
 const ArtViewer = preload("res://scripts/art_viewer.gd")
 var preview_ticket := 0
 var pending_preview_owner: Control
 const Match = preload("res://scripts/match.gd")
 const Adventure=preload("res://scripts/adventure_state.gd")
+const AdventureSave=preload("res://scripts/adventure_save.gd")
 const MatchSetup=preload("res://scripts/match_setup.gd")
+const BattleBoard=preload("res://scripts/board.gd")
 const DeckStoreScript = preload("res://scripts/deck_store.gd")
 const DeckEditorScene = preload("res://deck_editor.tscn")
 var enemy_deck_style := 1
@@ -64,7 +67,7 @@ func aimed_magic_damage(target_side: int=1,target_index: int=-2) -> int:
 	var amount: int=-1
 	if casting>=0 and casting<duel.players[0].hand.size():
 		var card: Dictionary=Match.CARDS[duel.players[0].hand[casting]]
-		if int(card.spell_effect) in [CardData.SpellEffect.ARCANE,CardData.SpellEffect.CONDUCTIVE,CardData.SpellEffect.AREA_ARCANE,CardData.SpellEffect.MAGIC_MISSILES]:
+		if int(card.spell_effect) in [CardData.SpellEffect.ARCANE,CardData.SpellEffect.CONDUCTIVE,CardData.SpellEffect.AREA_ARCANE,CardData.SpellEffect.MAGIC_MISSILES,CardData.SpellEffect.ROOTS]:
 			amount=duel.spell_damage(0,card,victim)
 	elif magic and not healing and selected>=0 and selected<duel.players[0].board.size():
 		var unit: Dictionary=duel.players[0].board[selected]
@@ -148,6 +151,7 @@ var sounds: Dictionary = {}
 const Music=preload("res://scripts/game_music.gd")
 var music: Node
 const StatusVfx=preload("res://scripts/status_vfx.gd")
+const HolyNovaVfx=preload("res://scripts/holy_nova_vfx.gd")
 var block_feedback_until: int=0
 var vfx_layer: CanvasLayer
 var muted := false
@@ -157,15 +161,19 @@ var result_overlay: Control
 var sound_counts: Dictionary = {}
 var rules_dialog: AcceptDialog
 var options_dialog: AcceptDialog
+var playtest_duel: DuelMatch
+var playtest_turns: Array[Dictionary]=[]
+var pending_rewind := -1
 
 func _input(event: InputEvent) -> void:
 	if ArtViewer.is_open(self):
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode==KEY_F10 and event.ctrl_pressed and event.shift_pressed and not event.alt_pressed and not event.meta_pressed:
+	if event.keycode in [KEY_F9,KEY_F10] and event.ctrl_pressed and event.shift_pressed and not event.alt_pressed and not event.meta_pressed:
 		get_viewport().set_input_as_handled()
-		playtest_win()
+		if event.keycode==KEY_F9:playtest_rewind()
+		else:playtest_win()
 		return
 	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed:
 		return
@@ -207,10 +215,40 @@ func playtest_win() -> bool:
 		duel.remove_dead();duel.refresh_auras()
 	else:duel.players[1].hp=0
 	duel.winner=0
-	duel.log_event("Vitória de playtest.",0)
+	duel.log_event(GameLocale.text("Vitória de playtest."),0)
 	selected=-1;casting=-1;summoning=-1
 	redraw()
 	return true
+
+func playtest_rewind() -> bool:
+	if network_mode or duel.opening or duel!=playtest_duel or is_instance_valid(deck_editor) or pending_rewind>=0:return false
+	if Adventure.current!=null and duel.adventure_rules.get("enabled",false) and not adventure_active():return false
+	var index:=playtest_turns.size()-1
+	if index>=0 and playtest_turns[index].turn_serial==duel.turn_serial:index-=1
+	if index<0:return false
+	pending_rewind=index
+	if not busy:redraw()
+	return true
+
+func sync_playtest_turn() -> void:
+	if network_mode:return
+	if playtest_duel!=duel:
+		playtest_duel=duel
+		playtest_turns.clear()
+		pending_rewind=-1
+	if busy:return
+	if pending_rewind>=0:
+		var snapshot: Dictionary=playtest_turns[pending_rewind].duplicate(true)
+		playtest_turns.resize(pending_rewind+1)
+		pending_rewind=-1
+		AdventureSave.restore_fields(duel,snapshot)
+		clear_result()
+		result_shown=false
+		selected=-1;casting=-1;summoning=-1;magic=false;healing=false;quick_healing=false
+		for effect in vfx_layer.get_children():effect.queue_free()
+	if duel.opening or duel.turn!=0 or duel.winner!=-1:return
+	if playtest_turns.is_empty() or playtest_turns.back().turn_serial!=duel.turn_serial:
+		playtest_turns.append(AdventureSave.fields(duel).duplicate(true))
 
 func play_sound(kind: String) -> void:
 	if sounds.has(kind) and not muted:
@@ -241,8 +279,8 @@ func _ready() -> void:
 	music.play_combat()
 	muted=muted or music.muted
 	music.set_muted(muted)
-	board_background = Control.new()
-	board_background.set_script(preload("res://scripts/board.gd"))
+	board_background = BattleBoard.new()
+	board_background.name="BattleBoard"
 	board_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(board_background)
 	theme = UiTheme.build()
@@ -266,9 +304,9 @@ func _ready() -> void:
 	input_shield.mouse_filter = Control.MOUSE_FILTER_STOP
 	input_shield.hide()
 	lock_layer.add_child(input_shield)
-	for kind in ["summon","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow"]:
+	for kind in ["summon","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow","holy_nova","radiant_cure","necrotic_shot"]:
 		var player := AudioStreamPlayer.new()
-		player.stream = load("res://assets/audio/%s.%s" % [kind,"wav" if kind=="trap_arrow" else "ogg"])
+		player.stream = load("res://assets/audio/%s.%s" % [kind,"wav" if kind in ["trap_arrow","holy_nova","radiant_cure","necrotic_shot"] else "ogg"])
 		player.volume_db = Music.volume_db(music.effects_volume,-10.0)
 		player.max_polyphony = 6
 		add_child(player)
@@ -281,7 +319,7 @@ func _ready() -> void:
 		duel = Match.new(deck_store.active_cards(),enemy_deck)
 	if not network_mode and Adventure.current!=null and Adventure.current.in_combat:
 		enemy_deck=Adventure.current.enemy
-		if Adventure.current.step==Adventure.STAGES.size()-1 and Adventure.current.encounter=="":Adventure.current.encounter="black_dragon"
+		if Adventure.current.step==Adventure.current.current_stage_count()-1 and Adventure.current.encounter=="":Adventure.current.encounter=Adventure.current.boss_encounter()
 		if Adventure.current.saved_duel!=null:
 			duel=Adventure.current.saved_duel
 		else:
@@ -291,6 +329,7 @@ func _ready() -> void:
 		DuelNetwork.state_received.connect(network_receive)
 		DuelNetwork.connection_lost.connect(network_disconnected)
 		DuelNetwork.command_rejected.connect(network_rejected)
+	apply_battle_board()
 	redraw()
 	if network_mode:
 		if duel.opening:network_mulligan()
@@ -363,11 +402,12 @@ func latest_enemy_action() -> String:
 	for index in range(duel.history.size()-1,-1,-1):
 		if index>=duel.history_sides.size() or duel.history_sides[index]!=1:continue
 		var entry: String=duel.history[index]
-		if entry.begins_with("Turno da IA") or entry.begins_with("IA compra") or entry.begins_with("Seu turno") or entry.begins_with("Você compra"):continue
-		return ("Última ação do oponente: " if network_mode else "Última ação da IA: ")+entry
+		if entry.begins_with(GameLocale.text("Turno da IA")) or entry.begins_with(GameLocale.text("IA compra")) or entry.begins_with(GameLocale.text("Seu turno")) or entry.begins_with(GameLocale.text("Você compra")):continue
+		return (GameLocale.text("Última ação do oponente: ") if network_mode else GameLocale.text("Última ação da IA: "))+entry
 	return ""
 
 func redraw() -> void:
+	sync_playtest_turn()
 	if adventure_active() and duel.winner==-1:
 		Adventure.current.saved_duel=duel
 		Adventure.current.save_checkpoint()
@@ -403,7 +443,7 @@ func redraw() -> void:
 	enemy_name.modulate=Color("e5c7d5")
 	header.add_child(enemy_name)
 	enemy_name.position=Vector2(4,5)
-	var enemy_counts:=label_text("Mão %d · Baralho %d" % [duel.players[1].hand.size(),duel.players[1].deck.size()],14)
+	var enemy_counts:=label_text(GameLocale.text("Mão %d · Baralho %d") % [duel.players[1].hand.size(),duel.players[1].deck.size()],14)
 	enemy_counts.name="EnemyCardCounts"
 	enemy_counts.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	enemy_counts.modulate=Color("a6b8ca")
@@ -414,7 +454,7 @@ func redraw() -> void:
 	last_enemy_action.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	last_enemy_action.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	last_enemy_action.modulate=Color("c7dce6")
-	last_enemy_action.tooltip_text=last_enemy_action.text+"\nUse o olho para abrir o histórico completo."
+	last_enemy_action.tooltip_text=last_enemy_action.text+GameLocale.text("\nUse o olho para abrir o histórico completo.")
 	header.add_child(last_enemy_action)
 	last_enemy_action.position=Vector2(4,65)
 	last_enemy_action.size=Vector2(660,28)
@@ -425,19 +465,20 @@ func redraw() -> void:
 	enemy_mana.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	enemy_mana.offset_left=-215;enemy_mana.offset_right=-50;enemy_mana.offset_top=3;enemy_mana.offset_bottom=37
 	enemy_mana.modulate=Color("a8cfe8")
-	enemy_mana.tooltip_text="Mana disponível do oponente / reserva máxima"
+	enemy_mana.tooltip_text=GameLocale.text("Mana disponível do oponente / reserva máxima")
 	if duel.creature_boss_id>=0:
-		var objective:=label_text("CONDIÇÃO DE VITÓRIA: DERROTE O DRAGÃO" if duel.is_dragon_boss() else "CONDIÇÃO DE VITÓRIA: DERROTE O MÍMICO",22)
+		var objective_text: String=GameLocale.text("CONDIÇÃO DE VITÓRIA: DERROTE NÁDIR") if duel.is_buried_king() else GameLocale.text("CONDIÇÃO DE VITÓRIA: DERROTE O DRAGÃO") if duel.is_dragon_boss() else GameLocale.text("CONDIÇÃO DE VITÓRIA: DERROTE O MÍMICO")
+		var objective:=label_text(objective_text,22)
 		objective.name="CreatureBossObjective"
 		objective.modulate=Color("f4d891")
 		enemy_identity.add_child(objective)
 		if not duel.castle_traps[1].is_empty():
 			var traps:=HBoxContainer.new();traps.alignment=BoxContainer.ALIGNMENT_CENTER;enemy_identity.add_child(traps);add_trap_indicators(1,traps)
-		var reserve:=Control.new();reserve.name="DragonManaReserve" if duel.is_dragon_boss() else "MimicManaReserve"
+		var reserve:=Control.new();reserve.name="KingManaReserve" if duel.is_buried_king() else "DragonManaReserve" if duel.is_dragon_boss() else "MimicManaReserve"
 		header.add_child(reserve)
 		reserve.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		reserve.offset_left=-250;reserve.offset_right=-50;reserve.offset_top=35;reserve.offset_bottom=103
-		add_mana(1,reserve,190 if duel.is_dragon_boss() else 150)
+		add_mana(1,reserve,190 if duel.boss_mana_cap()==4 else 150)
 		enemy_mana.text="✦ %d / %d" % [duel.players[1].mana,duel.boss_mana_cap()]
 	else:add_hero(1,enemy_identity)
 	var settings:=button("",open_combat_menu)
@@ -447,7 +488,7 @@ func redraw() -> void:
 	settings.add_theme_constant_override("icon_max_width",24)
 	settings.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	settings.offset_left=-36;settings.offset_right=0;settings.offset_top=0;settings.offset_bottom=36
-	settings.tooltip_text="Menu do combate · Esc"
+	settings.tooltip_text=GameLocale.text("Menu do combate · Esc")
 	header.add_child(settings)
 	var history_button:=button("",show_match_log)
 	history_button.name="MatchLogButton"
@@ -457,7 +498,7 @@ func redraw() -> void:
 	header.add_child(history_button)
 	history_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	history_button.offset_left=-36;history_button.offset_right=0;history_button.offset_top=44;history_button.offset_bottom=80
-	history_button.tooltip_text="Histórico completo da partida"
+	history_button.tooltip_text=GameLocale.text("Histórico completo da partida")
 	add_board(1)
 	var status:=selection_hint()
 	var status_panel := PanelContainer.new()
@@ -481,12 +522,12 @@ func redraw() -> void:
 	actions.name="BattleActions"
 	actions.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	command_bar.add_child(actions)
-	var all_attack:=button("Atacar com todos",attack_all,can_act() and can_attack_all())
+	var all_attack:=button(GameLocale.text("Atacar com todos"),attack_all,can_act() and can_attack_all())
 	all_attack.name="AttackAll"
-	all_attack.tooltip_text="Ataques físicos na ordem do campo. Prioriza o castelo; respeita Bloqueio e Voo. Não usa habilidades nem mana."
+	all_attack.tooltip_text=GameLocale.text("Ataques físicos na ordem do campo. Prioriza o castelo; respeita Bloqueio e Voo. Não usa habilidades nem mana.")
 	var has_selection: bool = selected >= 0 and selected < duel.players[0].board.size()
 	if has_selection and not duel.players[0].board[selected].get("wall",false) and not duel.players[0].board[selected].get("end_random_attack",false) and Match.physical_attack(duel.players[0].board[selected]) > 0:
-		var physical_button:=button("Ataque físico", func(): magic = false; healing = false; redraw(), can_act() and duel.players[0].board[selected].ready)
+		var physical_button:=button(GameLocale.text("Ataque físico"), func(): magic = false; healing = false; redraw(), can_act() and duel.players[0].board[selected].ready)
 		physical_button.name="PhysicalAttackMode"
 		mark_action_mode(physical_button,not magic and not healing)
 		actions.add_child(physical_button)
@@ -497,21 +538,21 @@ func redraw() -> void:
 	var spell_cost: int = spell.get("magic_cost", 1)
 	if spell_damage > 0:
 		var fiery: bool=int(spell.get("magic_splash",0))>0
-		actions.add_child(ability_button("flame-icon" if fiery else "arcane-icon", ("Mãos Flamejantes %d • %d mana + esgotar" if fiery else "Disparo Arcano %d • %d mana + esgotar") % [spell_damage, spell_cost], func(): magic = true; healing = false; redraw(), can_act() and spell.get("ready", false) and duel.players[0].mana >= spell_cost and duel.has_magic_target(0,selected),magic and not healing))
+		actions.add_child(ability_button("flame-icon" if fiery else "arcane-icon", (GameLocale.text("Mãos Flamejantes %d • %d mana + esgotar") if fiery else GameLocale.text("Disparo Arcano %d • %d mana + esgotar")) % [spell_damage, spell_cost], func(): magic = true; healing = false; redraw(), can_act() and spell.get("ready", false) and duel.players[0].mana >= spell_cost and duel.has_magic_target(0,selected),magic and not healing))
 	if spell.get("root_power",false):
-		actions.add_child(ability_button("growth-icon", "Raízes Enredantes • 1 mana + esgotar", func(): magic=true;healing=false;redraw(), can_act() and spell.get("ready",false) and duel.players[0].mana>=1 and duel.has_magic_target(0,selected),magic and not healing))
+		actions.add_child(ability_button("growth-icon", GameLocale.text("Enredar • 1 mana + esgotar"), func(): magic=true;healing=false;redraw(), can_act() and spell.get("ready",false) and duel.players[0].mana>=1 and duel.has_magic_target(0,selected),magic and not healing))
 	if spell.get("heal_amount", 0) > 0:
-		actions.add_child(ability_button("heal-icon", "Cura %d • %d mana + esgotar" % [spell.heal_amount, spell.heal_cost], select_heal, can_act() and spell.get("ready", false) and duel.players[0].mana >= spell.heal_cost and context_for(spell,0).heal_target,healing and not quick_healing))
+		actions.add_child(ability_button("heal-icon", GameLocale.text("Cura %d • %d mana + esgotar") % [spell.heal_amount, spell.heal_cost], select_heal, can_act() and spell.get("ready", false) and duel.players[0].mana >= spell.heal_cost and context_for(spell,0).heal_target,healing and not quick_healing))
 	if spell.get("quick_heal_amount",0)>0:
-		actions.add_child(ability_button("heal-icon", "Cura Célere %d • %d mana" % [spell.quick_heal_amount,spell.quick_heal_cost], select_heal.bind(true), can_act() and context_for(spell,0).quick_heal_target,healing and quick_healing))
-	var fury_selected: bool = has_selection and duel.players[0].board[selected].get("fury", 0) > 0
-	if fury_selected:
-		actions.add_child(ability_button("fury-icon", "Fúria +1 • 1 mana", use_fury, can_act() and not duel.players[0].board[selected].get("fury_used",false) and duel.players[0].mana >= 1))
+		actions.add_child(ability_button("heal-icon", GameLocale.text("Cura Célere %d • %d mana") % [spell.quick_heal_amount,spell.quick_heal_cost], select_heal.bind(true), can_act() and context_for(spell,0).quick_heal_target,healing and quick_healing))
+	var fury_amount: int = spell.get("fury", 0)
+	if fury_amount > 0:
+		actions.add_child(ability_button("fury-icon", GameLocale.text("Fúria +%d • 1 mana") % fury_amount, use_fury, can_act() and not spell.get("fury_used",false) and duel.players[0].mana >= 1))
 	if has_selection or casting >= 0 or summoning>=0:
-		actions.add_child(button("Cancelar", func(): selected = -1; casting = -1; summoning = -1; magic = false; healing = false; redraw()))
-	var pass_turn := button("Encerrar turno →", end_turn, can_act())
+		actions.add_child(button(GameLocale.text("Cancelar"), func(): selected = -1; casting = -1; summoning = -1; magic = false; healing = false; redraw()))
+	var pass_turn := button(GameLocale.text("Encerrar turno →"), end_turn, can_act())
 	pass_turn.name="EndTurn"
-	pass_turn.tooltip_text = "Encerrar turno: Enter ou 0 do teclado numérico"
+	pass_turn.tooltip_text = GameLocale.text("Encerrar turno: Enter ou 0 do teclado numérico")
 	UiTheme.primary(pass_turn)
 	var remaining:=remaining_actions()
 	pass_turn.set_meta("actions_remaining",not remaining.is_empty())
@@ -519,7 +560,7 @@ func redraw() -> void:
 		pass_turn.add_theme_stylebox_override("normal",UiTheme.panel(Color("5b4518"),Color("e3bb59"),8))
 		pass_turn.add_theme_stylebox_override("hover",UiTheme.panel(Color("7a5b20"),Color("ffe193"),8))
 		pass_turn.add_theme_color_override("font_color",Color("ffe49b"))
-		pass_turn.tooltip_text="Ainda pode: %s.\nEnter ou 0 do teclado numérico para encerrar." % ", ".join(remaining)
+		pass_turn.tooltip_text=GameLocale.text("Ainda pode: %s.\nEnter ou 0 do teclado numérico para encerrar.") % ", ".join(remaining)
 	actions.add_child(all_attack)
 	actions.add_child(pass_turn)
 	add_board(0)
@@ -536,10 +577,22 @@ func redraw() -> void:
 	var life_column:=VBoxContainer.new()
 	life_column.alignment=BoxContainer.ALIGNMENT_CENTER
 	life_panel.add_child(life_column)
-	var life_caption:=label_text("SEU CASTELO",15)
+	var life_caption:=label_text(GameLocale.text("SEU CASTELO"),15)
 	life_caption.modulate=Color("95aabd")
 	life_column.add_child(life_caption)
 	add_hero(0,life_column)
+	if duel.is_raider_encounter():
+		var wallet:=HBoxContainer.new()
+		wallet.name="RaidWallet"
+		wallet.alignment=BoxContainer.ALIGNMENT_CENTER
+		var coin:=TextureRect.new()
+		coin.texture=preload("res://assets/ui/adventure-gold-icon.svg")
+		coin.custom_minimum_size=Vector2(22,22)
+		coin.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		coin.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		wallet.add_child(coin)
+		wallet.add_child(label_text(str(duel.raid_gold_available()),18))
+		life_column.add_child(wallet)
 	var hand_area:=Control.new()
 	hand_area.name="HandArea"
 	hand_area.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -578,13 +631,13 @@ func redraw() -> void:
 		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		counter.add_child(icon)
-		var caption:=label_text("Baralho %d" % p.deck.size() if kind=="deck" else "Mão %d" % p.hand.size(),16)
+		var caption:=label_text(GameLocale.text("Baralho %d") % p.deck.size() if kind=="deck" else GameLocale.text("Mão %d") % p.hand.size(),16)
 		caption.name="DeckCountText" if kind=="deck" else "HandCountText"
 		caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		caption.modulate=Color("c7dce6")
 		caption.add_theme_color_override("font_outline_color",Color("071525"));caption.add_theme_constant_override("outline_size",3)
 		counter.add_child(caption)
-		counter.tooltip_text="Cartas restantes no seu baralho" if kind=="deck" else "Cartas na sua mão"
+		counter.tooltip_text=GameLocale.text("Cartas restantes no seu baralho") if kind=="deck" else GameLocale.text("Cartas na sua mão")
 	var hand_panel := PanelContainer.new()
 	hand_panel.add_theme_stylebox_override("panel",StyleBoxEmpty.new())
 	hand_panel.name="PlayerHandPanel"
@@ -604,7 +657,7 @@ func redraw() -> void:
 	hand.add_theme_constant_override("separation",4)
 	hand_content.add_child(hand)
 	if p.hand.is_empty():
-		var empty_hand := label_text("Seu próximo turno traz uma nova carta.", 17)
+		var empty_hand := label_text(GameLocale.text("Seu próximo turno traz uma nova carta."), 17)
 		empty_hand.modulate = Color("8393a5")
 		hand.add_child(empty_hand)
 	for i in range(p.hand.size()):
@@ -645,6 +698,8 @@ func redraw() -> void:
 			hand_frame.border_color=Color("ffe09b")
 			hand_frame.set_border_width_all(3)
 		art.get_node("CardCanvas/Frame").add_theme_stylebox_override("panel",hand_frame)
+		if playable and hand_bonus_ready(Match.CARD_DATA[key]):
+			add_hand_bonus_glow(art)
 	var log_label := label_text(duel.history[-1] if not duel.history.is_empty() else "", 12)
 	log_label.name="BattleHistory"
 	log_label.hide()
@@ -652,6 +707,7 @@ func redraw() -> void:
 	log_label.modulate = Color("a8b8c8")
 	root.add_child(log_label)
 	finish_if_needed()
+	update_discovery()
 	if not duel.opening and not duel.draw_events.is_empty():
 		var events: Array=duel.draw_events.duplicate(true)
 		duel.draw_events.clear()
@@ -718,7 +774,7 @@ func animate_destroyed_draw(event: Dictionary) -> void:
 	ghost.position=Vector2(get_viewport_rect().size.x-220,135 if int(event.side)==1 else get_viewport_rect().size.y-380)
 	ghost.pivot_offset=ghost.size*0.5
 	vfx_layer.add_child(ghost)
-	var warning:=label_text("MÃO CHEIA",18)
+	var warning:=label_text(GameLocale.text("MÃO CHEIA"),18)
 	warning.name="OverflowNotice"
 	warning.position=ghost.position+Vector2(0,-30)
 	warning.modulate=Color("ffb07b")
@@ -738,24 +794,46 @@ func animate_destroyed_draw(event: Dictionary) -> void:
 
 func opponent_label() -> String:
 	if network_mode:return "%s · %s" % [DuelNetwork.opponent_name,DuelNetwork.opponent_deck_name]
-	if duel.creature_boss_id>=0:return duel.creature_boss_name()+" · derrote a criatura para vencer"
-	if duel.adventure_rules.get("encounter","")=="fortune_ambush":return "Guardiões do Santuário · Necrópole"
+	if duel.creature_boss_id>=0:return duel.creature_boss_name()+GameLocale.text(" · derrote a criatura para vencer")
+	if duel.adventure_rules.get("encounter","")=="fortune_ambush":return GameLocale.text("Guardiões do Santuário · Necrópole")
+	if duel.adventure_rules.get("encounter","")=="wastes_raiders":return GameLocale.text("Saqueadores das Dunas · Submundo")
 	var faction: int=Match.deck_faction(enemy_deck)
-	return "IA — "+preload("res://scripts/faction_names.gd").name_for(faction)
+	return GameLocale.text("IA — ")+preload("res://scripts/faction_names.gd").name_for(faction)
 
 func has_allied_wall() -> bool:
 	return duel.players[0].board.any(func(unit):return unit.health>0 and unit.get("wall",false))
+
+func hand_bonus_ready(card: CardData) -> bool:
+	if card.entry_effect==CardData.EntryEffect.SUMMON_AFTER_HUMAN_DEATH:return duel.human_has_died()
+	if card.spell_effect==CardData.SpellEffect.RECONSTRUCT:return duel.neutral_field(0)
+	return false
+
+func add_hand_bonus_glow(card: Control) -> void:
+	var glow:=Panel.new()
+	glow.name="HandBonusGlow"
+	glow.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var style:=StyleBoxFlat.new()
+	style.draw_center=false
+	style.border_color=Color("91fdb0")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.shadow_color=Color(0.25,0.95,0.49,0.78)
+	style.shadow_size=13
+	glow.add_theme_stylebox_override("panel",style)
+	card.add_child(glow)
+	card.move_child(glow,0)
+	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	glow.offset_left=-3
+	glow.offset_top=-3
+	glow.offset_right=3
+	glow.offset_bottom=3
 
 func hand_card_can_play(index: int) -> bool:
 	if not can_act() or index<0 or index>=duel.players[0].hand.size():return false
 	var card: CardData=Match.CARD_DATA[duel.players[0].hand[index]]
 	if card.card_type==CardData.CardType.SPELL:return duel.has_spell_target(0,index)
-	var owner: int=Match.entry_target_side(0,card.combat_data())
-	if owner>=0 and not duel.entry_valid_targets(0,card.combat_data()).is_empty():
-		for target_index in duel.entry_valid_targets(0,card.combat_data()):
-			if duel.can_play(0,index,target_index):return true
-		return false
-	return duel.can_play(0,index)
+	var targets: Array=duel.entry_target_options(0,card.combat_data())
+	return duel.can_play(0,index) if targets.is_empty() else duel.can_play(0,index,targets[0].index,targets[0].side)
 
 func hand_card_input(event: InputEvent,index: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and hand_card_can_play(index):
@@ -767,19 +845,19 @@ func remaining_actions() -> PackedStringArray:
 	if not can_act():return found
 	for index in range(duel.players[0].hand.size()):
 		if hand_card_can_play(index):
-			found.append("jogar cartas")
+			found.append(GameLocale.text("jogar cartas"))
 			break
 	for index in range(duel.players[0].board.size()):
 		var unit: Dictionary=duel.players[0].board[index]
 		for target_index in range(-1,duel.players[1].board.size()):
-			if duel.can_target(0,index,target_index,false) and not "atacar" in found:found.append("atacar")
-			if duel.can_target(0,index,target_index,true) and not "usar habilidades" in found:found.append("usar habilidades")
-			if duel.can_heal(0,index,target_index,1) and not "usar habilidades" in found:found.append("usar habilidades")
-			if duel.can_heal(0,index,target_index,1,true) and not "usar habilidades" in found:found.append("usar habilidades")
+			if duel.can_target(0,index,target_index,false) and not GameLocale.text("atacar") in found:found.append(GameLocale.text("atacar"))
+			if duel.can_target(0,index,target_index,true) and not GameLocale.text("usar habilidades") in found:found.append(GameLocale.text("usar habilidades"))
+			if duel.can_heal(0,index,target_index,1) and not GameLocale.text("usar habilidades") in found:found.append(GameLocale.text("usar habilidades"))
+			if duel.can_heal(0,index,target_index,1,true) and not GameLocale.text("usar habilidades") in found:found.append(GameLocale.text("usar habilidades"))
 		for target_index in range(-1,duel.players[0].board.size()):
-			if duel.can_heal(0,index,target_index) and not "usar habilidades" in found:found.append("usar habilidades")
-			if duel.can_heal(0,index,target_index,0,true) and not "usar habilidades" in found:found.append("usar habilidades")
-		if unit.get("fury",0)>0 and not unit.get("fury_used",false) and duel.players[0].mana>=1 and not "usar habilidades" in found:found.append("usar habilidades")
+			if duel.can_heal(0,index,target_index) and not GameLocale.text("usar habilidades") in found:found.append(GameLocale.text("usar habilidades"))
+			if duel.can_heal(0,index,target_index,0,true) and not GameLocale.text("usar habilidades") in found:found.append(GameLocale.text("usar habilidades"))
+		if unit.get("fury",0)>0 and not unit.get("fury_used",false) and duel.players[0].mana>=1 and not GameLocale.text("usar habilidades") in found:found.append(GameLocale.text("usar habilidades"))
 	return found
 
 func open_combat_menu() -> void:
@@ -812,27 +890,47 @@ func open_combat_menu() -> void:
 	content.add_theme_constant_override("separation",10)
 	panel.add_child(content)
 	content.add_child(label_text("MENU",23))
-	var resume:=button("Continuar · Esc",close_combat_menu)
+	var resume:=button(GameLocale.text("Continuar · Esc"),close_combat_menu)
 	resume.name="ResumeCombat"
 	content.add_child(resume)
-	content.add_child(button("Início",combat_menu_action.bind("start"),not busy))
-	if adventure_active():content.add_child(button("Abandonar expedição",confirm_abandon_expedition,not busy))
-	if network_mode and duel.winner==-1:content.add_child(button("Desistir do duelo",network_surrender,not busy and DuelNetwork.connected))
-	content.add_child(button("Nova partida",combat_menu_action.bind("restart"),not busy and not adventure_active() and not network_mode))
-	content.add_child(button("Meus decks",combat_menu_action.bind("decks"),not busy and not adventure_active() and not network_mode))
-	var options:=button("Opções",show_options)
+	content.add_child(button(GameLocale.text("Início"),combat_menu_action.bind("start"),not busy))
+	if network_mode and duel.winner==-1:content.add_child(button(GameLocale.text("Desistir do duelo"),network_surrender,not busy and DuelNetwork.connected))
+	content.add_child(button(GameLocale.text("Nova partida"),combat_menu_action.bind("restart"),not busy and not adventure_active() and not network_mode))
+	content.add_child(button(GameLocale.text("Meus decks"),combat_menu_action.bind("decks"),not busy and not adventure_active() and not network_mode))
+	var options:=button(GameLocale.text("Opções"),show_options)
 	options.name="CombatOptions"
 	content.add_child(options)
 	resume.grab_focus()
 
 func show_options() -> void:
 	if is_instance_valid(options_dialog):
-		options_dialog.popup_centered(Vector2i(620,450))
+		options_dialog.popup_centered(Vector2i(620,510))
 		return
 	options_dialog=load("res://scripts/options_dialog.gd").new()
 	add_child(options_dialog)
 	options_dialog.configure(music,show_rules)
-	options_dialog.popup_centered(Vector2i(620,450))
+	options_dialog.connect("solo_board_changed",func():
+		if not network_mode and not adventure_active():board_background.choose_solo_background())
+	options_dialog.connect("language_changed",refresh_combat_language,CONNECT_DEFERRED)
+	options_dialog.popup_centered(Vector2i(620,510))
+
+func refresh_combat_language() -> void:
+	if is_instance_valid(rules_dialog):
+		remove_child(rules_dialog)
+		rules_dialog.queue_free()
+		rules_dialog=null
+	if is_instance_valid(log_dialog):
+		log_dialog.title=GameLocale.text("Histórico da partida · clique nos nomes para ver as cartas")
+	if is_instance_valid(mulligan_view):
+		mulligan_view.render()
+	elif network_mode and duel.opening:
+		network_mulligan()
+	var menu_open:=is_instance_valid(combat_menu_layer)
+	if menu_open:
+		close_combat_menu()
+		open_combat_menu()
+	elif not busy:
+		redraw()
 
 func close_combat_menu() -> void:
 	if is_instance_valid(combat_menu_layer):
@@ -854,24 +952,32 @@ func combat_menu_action(action: String) -> void:
 		"rules":show_rules()
 
 func can_act() -> bool:
+	if duel.discovery_side>=0:return false
 	if network_mode and (not DuelNetwork.active or not DuelNetwork.connected or DuelNetwork.pending):return false
 	if is_instance_valid(log_dialog) and log_dialog.visible:return false
 	return (network_mode or adventure_active() or Match.valid_deck(deck_store.active_cards())) and not duel.opening and duel.turn == 0 and duel.winner == -1 and not busy and not is_instance_valid(deck_editor) and not ArtViewer.is_open(self) and not is_instance_valid(combat_menu_layer)
 
 func add_board(side: int) -> void:
 	var necrotic_aim: bool=magic and selected>=0 and selected<duel.players[0].board.size() and int(duel.players[0].board[selected].get("necrotic_damage",0))>0
+	var boss_field: bool=side==1 and duel.creature_boss_id>=0
+	var king_field: bool=boss_field and duel.is_buried_king()
+	var boss_size: int=360 if duel.is_dragon_boss() else 312 if king_field else 298
+	var standard_size: int=184 if duel.is_dragon_boss() else 200
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.name="EnemyBattlefield" if side==1 else "PlayerBattlefield"
-	row.custom_minimum_size.y = (372 if duel.is_dragon_boss() else 310) if side==1 and duel.creature_boss_id>=0 else (200 if duel.is_dragon_boss() else 216)
+	row.custom_minimum_size.y=boss_size+12 if boss_field else standard_size+16
 	row.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 10)
 	root.add_child(row)
 	var board: Array = duel.players[side].board
-	for i in range(1 if side==1 and duel.creature_boss_id>=0 else Match.MAX_BOARD):
+	for i in range(board.size() if king_field else 1 if boss_field else Match.MAX_BOARD):
 		var slot := PanelContainer.new()
-		slot.custom_minimum_size = (Vector2(372,372) if duel.is_dragon_boss() else Vector2(310,310)) if side==1 and duel.creature_boss_id>=0 else (Vector2(200,200) if duel.is_dragon_boss() else Vector2(216,216))
-		slot.size_flags_horizontal=Control.SIZE_SHRINK_CENTER if side==1 and duel.creature_boss_id>=0 else Control.SIZE_EXPAND_FILL
+		var unit_size: int=standard_size
+		if boss_field:unit_size=156 if king_field and board[i].id!=duel.creature_boss_id else boss_size
+		slot.custom_minimum_size=Vector2.ONE*(unit_size+(12 if boss_field else 16))
+		slot.size_flags_horizontal=Control.SIZE_SHRINK_CENTER if boss_field else Control.SIZE_EXPAND_FILL
+		if king_field:slot.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 		var style:=StyleBoxEmpty.new()
 		style.content_margin_top=6;style.content_margin_bottom=6
 		style.content_margin_left=6;style.content_margin_right=6
@@ -882,17 +988,19 @@ func add_board(side: int) -> void:
 		var u: Dictionary = board[i]
 		var art = FieldScene.instantiate()
 		if side==1:art.set_meta("enemy_attack_target",true)
-		art.custom_minimum_size = (Vector2(360,360) if duel.is_dragon_boss() else Vector2(298,298)) if side==1 and duel.creature_boss_id>=0 else (Vector2(184,184) if duel.is_dragon_boss() else Vector2(200,200))
+		art.custom_minimum_size=Vector2.ONE*unit_size
 		var enabled: bool = duel.can_heal(0,selected,i,side,quick_healing) if healing else (duel.can_target(0, selected, i, magic) if side == 1 else true)
 		if necrotic_aim:enabled=duel.can_necrotic_target(0,selected,side,i)
 		if casting >= 0:
 			enabled = duel.can_cast(0,casting,side,i)
 		if summoning>=0:
-			enabled=side==Match.entry_target_side(0,Match.CARDS[duel.players[0].hand[summoning]]) and duel.can_play(0,summoning,i)
+			enabled=duel.can_play(0,summoning,i,side)
 		var selected_unit: bool=side==0 and selected==i and casting<0 and summoning<0
 		var targeting: bool=can_act() and (casting>=0 or summoning>=0 or selected>=0)
 		var valid_target: bool=targeting and enabled and (casting>=0 or summoning>=0 or healing or necrotic_aim or side==1)
 		art.set_meta("selection_kind","selected" if selected_unit else "target" if valid_target else "")
+		art.set_meta("stealth_active",u.get("stealth",false))
+		art.set_meta("rooted",u.get("rooted",false))
 		art.set_card(duel.card_for_unit(u), u.health, can_act() and enabled, selected_unit or valid_target, Match.attack_value(u), u.get("block", 0), not u.ready, u.armor)
 		art.set_meta("max_health",u.get("max_health",Match.CARD_DATA[u.key].health))
 		art.set_meta("ability_context",context_for(u,side))
@@ -907,7 +1015,7 @@ func add_board(side: int) -> void:
 		if valid_target and int(u.get("antimagic",0))>0 and is_offensive_magic_target(side,u):
 			add_arcane_guard_indicator(art)
 		if {"side":side,"index":i} in spell_targets:
-			var mark:=label_text("Alvo %d" % (spell_targets.find({"side":side,"index":i})+1),20)
+			var mark:=label_text(GameLocale.text("Alvo %d") % (spell_targets.find({"side":side,"index":i})+1),20)
 			mark.add_theme_color_override("font_outline_color",Color("071525"))
 			mark.add_theme_constant_override("outline_size",5)
 			mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -974,7 +1082,7 @@ func context_for(unit: Dictionary, side: int, on_board: bool = true) -> Dictiona
 		for target_side in [side,1-side]:
 			for i in range(duel.players[target_side].board.size()):
 				if duel.can_heal(side,actor_index,i,target_side,true):quick_target=true
-	return {"mimic_sleeping":unit.get("mimic_sleeping",false),"farm_blessing_persistent":unit.get("farm_blessing_persistent",false),"farm_blessing":unit.get("farm_blessing",false),"side":side,"on_board":on_board,"turn":duel.turn,"ready":unit.get("ready",false),"mana":duel.players[side].mana,"busy":busy,"winner":duel.winner,"max_health":unit.get("max_health",unit.get("health",1)),"magic_target":duel.has_magic_target(side,duel.players[side].board.find(unit)) if on_board else true,"heal_target":heal_target,"quick_heal_target":quick_target,"quick_heal_used":unit.get("quick_heal_used",false),"magic_bonus":duel.magic_bonus(side),"armor":unit.get("armor",0),"vigor":unit.get("vigor",false),"poison":unit.get("poison",0),"bleeding":unit.get("bleeding",0),"aura_attack":unit.get("aura_attack",0),"turn_attack":unit.get("turn_attack",0),"turn_flying":unit.get("turn_flying",false),"turn_swift":unit.get("turn_swift",false),"turn_impulsive":unit.get("turn_impulsive",false),"granted_impulsive":unit.get("granted_impulsive",false),"antimagic":unit.get("antimagic",0),"fury_used":unit.get("fury_used",false)}
+	return {"mimic_sleeping":unit.get("mimic_sleeping",false),"farm_blessing_persistent":unit.get("farm_blessing_persistent",false),"farm_blessing":unit.get("farm_blessing",false),"side":side,"on_board":on_board,"turn":duel.turn,"ready":unit.get("ready",false),"mana":duel.players[side].mana,"busy":busy,"winner":duel.winner,"max_health":unit.get("max_health",unit.get("health",1)),"magic_target":duel.has_magic_target(side,duel.players[side].board.find(unit)) if on_board else true,"heal_target":heal_target,"quick_heal_target":quick_target,"quick_heal_used":unit.get("quick_heal_used",false),"magic_bonus":duel.magic_bonus(side),"armor":unit.get("armor",0),"vigor":unit.get("vigor",false),"poison":unit.get("poison",0),"persistent_poison":unit.get("persistent_poison",0),"rooted":unit.get("rooted",false),"bleeding":unit.get("bleeding",0),"aura_attack":unit.get("aura_attack",0),"turn_attack":unit.get("turn_attack",0),"turn_flying":unit.get("turn_flying",false),"turn_swift":unit.get("turn_swift",false),"turn_impulsive":unit.get("turn_impulsive",false),"granted_impulsive":unit.get("granted_impulsive",false),"antimagic":unit.get("antimagic",0),"fury_used":unit.get("fury_used",false)}
 
 func show_preview(data: CardData, health: int, owner: Control) -> void:
 	if busy or is_instance_valid(deck_editor) or not is_instance_valid(preview):
@@ -1029,11 +1137,11 @@ func add_hero(side: int, parent: Node = null) -> void:
 	var castle_edge: Color=Color("c76d79") if side==1 else Color("70b7e7")
 	castle.add_theme_stylebox_override("normal",UiTheme.panel(castle_bg,castle_edge,6))
 	castle.add_theme_stylebox_override("disabled",UiTheme.panel(castle_bg,castle_edge.darkened(0.3),6))
-	castle.tooltip_text = "Ataque direto ao castelo do oponente" if side == 1 else ("Curar seu castelo" if healing else "Seu castelo")
+	castle.tooltip_text = GameLocale.text("Ataque direto ao castelo do oponente") if side == 1 else (GameLocale.text("Curar seu castelo") if healing else GameLocale.text("Seu castelo"))
 	var castle_allowed: bool = (healing and duel.can_heal(0, selected, -1,0,quick_healing)) if side == 0 else (not healing and duel.can_target(0, selected, -1, magic))
 	if casting >= 0:
 		castle_allowed = duel.can_cast(0,casting,side,-1)
-		castle.tooltip_text = "Alvo permitido para a magia" if castle_allowed else "Esta magia não pode atingir este castelo"
+		castle.tooltip_text = GameLocale.text("Alvo permitido para a magia") if castle_allowed else GameLocale.text("Esta magia não pode atingir este castelo")
 	if summoning>=0:castle_allowed=false
 	castle.disabled = not can_act() or not castle_allowed
 	if not castle.disabled and (selected>=0 or casting>=0):
@@ -1071,10 +1179,10 @@ func add_hero(side: int, parent: Node = null) -> void:
 		var badge:=HBoxContainer.new();badge.name="CastleArmor";badge.position=Vector2(8,8);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;castle.add_child(badge)
 		var symbol:=TextureRect.new();symbol.texture=preload("res://assets/ui/armor-icon.svg");symbol.custom_minimum_size=Vector2(24,24);symbol.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;symbol.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(symbol)
 		var rank:=label_text(str(p.armor),20);rank.add_theme_color_override("font_outline_color",Color.BLACK);rank.add_theme_constant_override("outline_size",4);rank.mouse_filter=Control.MOUSE_FILTER_IGNORE;badge.add_child(rank)
-		castle.tooltip_text+="\nArmadura %d: reduz dano físico recebido em %d por acerto. Não reduz dano mágico ou fadiga." % [p.armor,p.armor]
+		castle.tooltip_text+=GameLocale.text("\nArmadura %d: reduz dano físico recebido em %d por acerto. Não reduz dano mágico ou fadiga.") % [p.armor,p.armor]
 	add_trap_indicators(side,row)
 	if {"side":side,"index":-1} in spell_targets:
-		var mark:=label_text("Alvo %d" % (spell_targets.find({"side":side,"index":-1})+1),20)
+		var mark:=label_text(GameLocale.text("Alvo %d") % (spell_targets.find({"side":side,"index":-1})+1),20)
 		mark.name="CastleSpellTargetMark"
 		mark.position=Vector2(8,8)
 		mark.modulate=Color("c4a1ff")
@@ -1083,12 +1191,13 @@ func add_hero(side: int, parent: Node = null) -> void:
 	if side==1 and duel.creature_boss_id>=0:
 		life.text="—"
 		art.texture=preload("res://assets/art/adventure-mimic.webp")
-		castle.tooltip_text="O castelo não conta neste encontro. Derrote o Mímico Devorador."
-	if side==1 and can_act() and not magic and not healing and casting<0 and summoning<0 and not duel.attack_blockers(0,selected,-1).is_empty():
+		castle.tooltip_text=GameLocale.text("O castelo não conta neste encontro. Derrote o Mímico Devorador.")
+	if side==1 and can_act() and not magic and not healing and casting<0 and summoning<0 and (selected_attacker_is_rooted() or not duel.attack_blockers(0,selected,-1).is_empty()):
 		var blocked:=Control.new()
 		blocked.name="BlockedCastleTarget"
 		blocked.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		blocked.tooltip_text="Bloqueio: ataque uma criatura com cargas."
+		blocked.mouse_filter=Control.MOUSE_FILTER_STOP
+		blocked.tooltip_text=GameLocale.text("Enraizada · não pode atacar") if selected_attacker_is_rooted() else GameLocale.text("Bloqueio: ataque uma criatura com cargas.")
 		blocked.gui_input.connect(blocked_castle_input)
 		castle.add_child(blocked)
 
@@ -1102,10 +1211,10 @@ func add_mana(side: int, parent: Node = null, bar_width: float = 240.0) -> void:
 	var capacity: int=duel.boss_mana_cap() if side==1 and duel.creature_boss_id>=0 else 10
 	var base_mana: int=maxi(0,int(p.mana)-temporary)
 	if side==0:
-		var amount:=label_text("Mana %d/%d%s" % [base_mana,int(p.max_mana)," + %d temporária" % temporary if temporary>0 else ""],18)
+		var amount:=label_text("Mana %d/%d%s" % [base_mana,int(p.max_mana),GameLocale.text(" + %d temporária") % temporary if temporary>0 else ""],18)
 		amount.name="ManaAmount"
 		amount.modulate=Color("b4e8ff")
-		amount.tooltip_text="Mana disponível / máxima. A mana temporária é gasta primeiro."
+		amount.tooltip_text=GameLocale.text("Mana disponível / máxima. A mana temporária é gasta primeiro.")
 		box.add_child(amount)
 	var bar:=Control.new()
 	bar.name="ManaBar"
@@ -1139,7 +1248,7 @@ func add_mana(side: int, parent: Node = null, bar_width: float = 240.0) -> void:
 		gem.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		gem.size_flags_vertical=Control.SIZE_EXPAND_FILL
 		gem.modulate=Color.WHITE if is_temporary or i<base_mana else Color(0.37,0.42,0.52) if i<p.max_mana else Color(0.18,0.22,0.28)
-		gem.tooltip_text="Mana temporária · gasta primeiro e termina no fim do turno" if is_temporary else "Disponível" if i<base_mana else "Gasta neste turno" if i<p.max_mana else "Ainda bloqueada"
+		gem.tooltip_text=GameLocale.text("Mana temporária · gasta primeiro e termina no fim do turno") if is_temporary else GameLocale.text("Disponível") if i<base_mana else GameLocale.text("Gasta neste turno") if i<p.max_mana else GameLocale.text("Ainda bloqueada")
 		gems.add_child(gem)
 		add_mana_spend_ring(gem)
 
@@ -1168,11 +1277,10 @@ func play(index: int) -> void:
 	summoning=-1
 	spell_targets.clear()
 	var data: CardData=Match.CARD_DATA[duel.players[0].hand[index]]
-	if data.spell_effect==CardData.SpellEffect.CASTLE_TRAP:
+	if CardData.is_castle_trap(data.spell_effect):
 		if duel.has_spell_target(0,index):show_castle_trap_choice(index)
 		return
-	var owner: int=Match.entry_target_side(0,data.combat_data())
-	if data.entry_needs_target() and owner>=0 and not duel.entry_valid_targets(0,data.combat_data()).is_empty():
+	if data.entry_needs_target() and not duel.entry_target_options(0,data.combat_data()).is_empty():
 		summoning=index
 		casting=-1
 		selected=-1
@@ -1337,8 +1445,7 @@ func end_turn() -> void:
 	duel.end_turn(0)
 	await animate_action(duel.last_action,snapshot)
 	redraw()
-	await animate_records(duel.last_action.get("turn_castle_hits",[]),field_nodes,"arcane_area","castle")
-	animate_turn_summons(duel.last_action)
+	await animate_turn_opening(duel.last_action)
 	if duel.turn==1 and duel.winner==-1:
 		await run_ai_turn()
 	else:
@@ -1349,29 +1456,29 @@ func run_ai_turn() -> void:
 	if network_mode:return
 	set_busy(true)
 	await get_tree().create_timer(0.65).timeout
-	while duel.turn == 1 and duel.winner == -1:
+	while duel.turn == 1 and duel.winner == -1 and pending_rewind<0:
 		var snapshot := field_nodes.duplicate()
 		if not duel.ai_step():break
 		if duel.last_action.get("kind","")=="spell":
 			await show_enemy_spell(duel.last_action)
+		var arrow_target:=entry_arrow_destination(duel.last_action,snapshot)
 		if duel.last_action.get("kind","")=="summon":
 			redraw()
 			snapshot=field_nodes.duplicate()
-		await animate_action(duel.last_action,snapshot)
+		await animate_action(duel.last_action,snapshot,arrow_target)
 		redraw()
 		await get_tree().create_timer(0.25).timeout
-	if duel.turn==1 and duel.winner==-1:
+	if duel.turn==1 and duel.winner==-1 and pending_rewind<0:
 		await animate_impulsive_attacks(1)
-		if duel.winner==-1:await animate_automatic_hunts(1)
+		if duel.winner==-1 and pending_rewind<0:await animate_automatic_hunts(1)
 		var snapshot := field_nodes.duplicate()
-		if duel.winner==-1:
+		if duel.winner==-1 and pending_rewind<0:
 			duel.end_turn(1)
 			await animate_action(duel.last_action,snapshot)
 	redraw()
-	await animate_records(duel.last_action.get("turn_castle_hits",[]),field_nodes,"arcane_area","castle")
+	if pending_rewind<0:await animate_turn_opening(duel.last_action)
 	set_busy(false)
 	redraw()
-	animate_turn_summons(duel.last_action)
 
 func network_send(command: Dictionary) -> void:
 	if not DuelNetwork.connected or DuelNetwork.pending:return
@@ -1402,14 +1509,14 @@ func network_drain() -> void:
 			if duel.opening:network_mulligan()
 		else:
 			if action.get("kind","")=="spell" and int(action.get("side",0))==1:await show_enemy_spell(action)
+			var arrow_target:=entry_arrow_destination(action,snapshot)
 			if action.get("kind","")=="summon":
 				redraw()
 				await get_tree().process_frame
 				snapshot=field_nodes.duplicate()
-			await animate_action(action,snapshot)
+			await animate_action(action,snapshot,arrow_target)
 			redraw()
-			await animate_records(action.get("turn_castle_hits",[]),field_nodes,"arcane_area","castle")
-			animate_turn_summons(action)
+			await animate_turn_opening(action)
 		await get_tree().process_frame
 	network_animating=false
 	set_busy(false)
@@ -1427,14 +1534,14 @@ func network_mulligan() -> void:
 	var shade:=ColorRect.new();shade.color=Color(0.025,0.045,0.075,0.96);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);mulligan_layer.add_child(shade)
 	var center:=CenterContainer.new();center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shade.add_child(center)
 	var column:=VBoxContainer.new();column.add_theme_constant_override("separation",22);center.add_child(column)
-	column.add_child(label_text("Mão confirmada · aguardando o oponente…",26))
-	column.add_child(button("Voltar ao multiplayer",network_leave))
+	column.add_child(label_text(GameLocale.text("Mão confirmada · aguardando o oponente…"),26))
+	column.add_child(button(GameLocale.text("Voltar ao multiplayer"),network_leave))
 
 func network_rejected(message: String) -> void:
 	if not network_mode:return
 	if not network_animating:set_busy(false)
 	if duel.opening:network_mulligan()
-	var dialog:=AcceptDialog.new();dialog.title="Jogada não realizada";dialog.dialog_text=message;add_child(dialog);dialog.popup_centered()
+	var dialog:=AcceptDialog.new();dialog.title=GameLocale.text("Jogada não realizada");dialog.dialog_text=message;add_child(dialog);dialog.popup_centered()
 	redraw()
 
 func network_disconnected(message: String) -> void:
@@ -1444,13 +1551,13 @@ func network_disconnected(message: String) -> void:
 	var shade:=ColorRect.new();shade.color=Color(0.02,0.035,0.06,0.94);shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);layer.add_child(shade)
 	var center:=CenterContainer.new();center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);shade.add_child(center)
 	var column:=VBoxContainer.new();column.add_theme_constant_override("separation",22);center.add_child(column)
-	column.add_child(label_text("CONEXÃO ENCERRADA",28))
+	column.add_child(label_text(GameLocale.text("CONEXÃO ENCERRADA"),28))
 	column.add_child(label_text(message,19))
-	column.add_child(button("Voltar ao multiplayer",network_leave))
+	column.add_child(button(GameLocale.text("Voltar ao multiplayer"),network_leave))
 
 func network_surrender() -> void:
 	close_combat_menu()
-	var dialog:=ConfirmationDialog.new();dialog.title="Desistir do duelo";dialog.dialog_text="Desistir encerra a partida com vitória do oponente.";dialog.ok_button_text="Desistir";add_child(dialog)
+	var dialog:=ConfirmationDialog.new();dialog.title=GameLocale.text("Desistir do duelo");dialog.dialog_text=GameLocale.text("Desistir encerra a partida com vitória do oponente.");dialog.ok_button_text=GameLocale.text("Desistir");add_child(dialog)
 	dialog.confirmed.connect(func():network_send({"kind":"surrender"}))
 	dialog.popup_centered()
 
@@ -1476,6 +1583,16 @@ func animate_automatic_hunts(side: int) -> void:
 		redraw()
 		if duel.winner!=-1:return
 		await get_tree().process_frame
+
+func animate_turn_opening(action: Dictionary) -> void:
+	await animate_records(action.get("turn_castle_hits",[]),field_nodes,"arcane_area","castle")
+	var blessing: Dictionary=action.get("turn_blessing",{})
+	if not blessing.is_empty():
+		await animate_records(blessing.get("healed",[]),field_nodes,"heal","heal")
+		await animate_records(blessing.get("cure_hits",[]),field_nodes,"arcane_area","magic")
+		await animate_records(blessing.get("radiant_hits",[]),field_nodes,"holy_impact","devotion")
+		await animate_devotion(blessing,field_nodes)
+	animate_turn_summons(action)
 
 func animate_turn_summons(action: Dictionary) -> void:
 	var summons: Array=action.get("turn_summons",[])
@@ -1508,7 +1625,7 @@ func create_enemy_spell_preview(action: Dictionary) -> CanvasLayer:
 	content.add_theme_constant_override("separation",5)
 	content.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	panel.add_child(content)
-	var title:=label_text("MAGIA DO OPONENTE" if network_mode else "MAGIA DA IA",15)
+	var title:=label_text(GameLocale.text("MAGIA DO OPONENTE") if network_mode else GameLocale.text("MAGIA DA IA"),15)
 	title.add_theme_color_override("font_color",Color("f1b3a7"))
 	title.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	content.add_child(title)
@@ -1516,7 +1633,11 @@ func create_enemy_spell_preview(action: Dictionary) -> CanvasLayer:
 	card.name="EnemySpellCard"
 	card.custom_minimum_size=Vector2(210,280)
 	card.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	card.set_card(Match.CARD_DATA[key])
+	var data: CardData=Match.CARD_DATA[key]
+	if data.spell_effect==CardData.SpellEffect.CARAVAN_RAID:
+		data=data.duplicate()
+		data.spell_value=int(action.get("amount",data.spell_value))
+	card.set_card(data)
 	content.add_child(card)
 	return overlay
 
@@ -1539,13 +1660,16 @@ func status_effect(kind: String,node: Control,amount: int=0) -> Tween:
 
 func float_result(node: Control, value: String, color: Color, vertical_offset: float=0.0) -> void:
 	if not is_instance_valid(node):return
+	float_result_at(node.get_global_rect().get_center()+Vector2(0,vertical_offset),value,color)
+
+func float_result_at(center: Vector2,value: String,color: Color) -> void:
 	var number:=Label.new()
 	number.name="FloatingResult"
 	number.text=value
 	number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	number.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	number.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	number.position=node.get_global_rect().get_center()+Vector2(-90,-25+vertical_offset)
+	number.position=center+Vector2(-90,-25)
 	number.size=Vector2(180,48)
 	number.add_theme_font_size_override("font_size",28)
 	number.add_theme_color_override("font_color",color)
@@ -1561,7 +1685,7 @@ func show_armor_from_summon(action: Dictionary, snapshot: Array) -> void:
 	var amount: int=int(action.get("buff_armor",0))
 	if amount<=0:return
 	var node: Control=snapshot[int(action.side)].get(action.get("buff_target",-1))
-	float_result(node,"+%d armadura" % amount,Color("e8d18a"))
+	float_result(node,GameLocale.text("+%d armadura") % amount,Color("e8d18a"))
 
 func animate_records(records: Array,snapshot: Array,effect: String,sound: String) -> void:
 	if records.is_empty():return
@@ -1575,18 +1699,61 @@ func animate_records(records: Array,snapshot: Array,effect: String,sound: String
 		if is_instance_valid(node):last=status_effect(effect,node,int(entry.get("amount",0)))
 	if last:await last.finished
 
+func entry_arrow_destination(action: Dictionary,snapshot: Array) -> Vector2:
+	if not action.get("entry_arrow",false):return Vector2.INF
+	var hit: Dictionary=action.entry_damage[0]
+	var target_node:=record_target(hit,snapshot)
+	return target_node.get_global_rect().get_center() if is_instance_valid(target_node) else Vector2.INF
+
+func animate_summon_impact(action: Dictionary,snapshot: Array,arrow_target: Vector2=Vector2.INF) -> void:
+	var healed: Array=action.get("healed",[])
+	var damage: Array=action.get("entry_damage",[])
+	if action.get("entry_arrow",false):
+		await get_tree().process_frame
+		var source: Control=snapshot[int(action.side)].get(action.attacker)
+		var destination:=entry_arrow_destination(action,snapshot)
+		if not destination.is_finite():destination=arrow_target
+		if is_instance_valid(source) and destination.is_finite():
+			await animate_arrow_between(source.get_global_rect().get_center(),destination)
+			float_result_at(destination,"−%d" % int(damage[0].amount),Color("ff8d86"))
+		return
+	if not action.get("holy_nova",false):
+		await animate_records(healed,snapshot,"heal","heal")
+		await animate_records(damage,snapshot,"arcane_area","magic")
+		return
+	await get_tree().process_frame
+	var source: Control=snapshot[int(action.side)].get(action.attacker)
+	play_sound("holy_nova")
+	if is_instance_valid(source):
+		var wave=HolyNovaVfx.new()
+		wave.name="HolyNova"
+		wave.configure(source.get_global_rect().get_center(),get_viewport_rect().size)
+		vfx_layer.add_child(wave)
+		var sweep:=create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		sweep.tween_property(wave,"progress",1.0,0.65)
+		sweep.finished.connect(wave.queue_free)
+	await get_tree().create_timer(0.24).timeout
+	if damage.is_empty():
+		await animate_records(healed,snapshot,"heal","heal")
+	else:
+		animate_records(healed,snapshot,"heal","heal")
+		await animate_records(damage,snapshot,"holy_impact","")
+
 func blocked_castle_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		get_viewport().set_input_as_handled()
 		notify_blocked_attack(-1)
 
+func selected_attacker_is_rooted() -> bool:
+	return selected>=0 and selected<duel.players[0].board.size() and duel.players[0].board[selected].get("rooted",false)
+
 func notify_blocked_attack(target_index: int) -> void:
 	if not can_act() or magic or healing or casting>=0 or summoning>=0:return
-	if selected>=0 and selected<duel.players[0].board.size() and duel.players[0].board[selected].get("rooted",false):
+	if selected_attacker_is_rooted():
 		if Time.get_ticks_msec()<block_feedback_until:return
 		block_feedback_until=Time.get_ticks_msec()+600
 		var source: Control=field_nodes[0].get(duel.players[0].board[selected].id)
-		if is_instance_valid(source):float_result(source,"Enraizada · não pode atacar",Color("c2db94"))
+		if is_instance_valid(source):float_result(source,GameLocale.text("Enraizada · não pode atacar"),Color("c2db94"))
 		return
 	var guards:=duel.attack_blockers(0,selected,target_index)
 	if guards.is_empty() or Time.get_ticks_msec()<block_feedback_until:return
@@ -1597,7 +1764,7 @@ func notify_blocked_attack(target_index: int) -> void:
 		var node: Control=field_nodes[1].get(unit.id)
 		if is_instance_valid(node):status_effect("block",node)
 
-func animate_action(action: Dictionary, snapshot: Array) -> void:
+func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Vector2.INF) -> void:
 	var kind: String = action.get("kind", "")
 	if kind=="fury":
 		play_sound("fury")
@@ -1615,8 +1782,7 @@ func animate_action(action: Dictionary, snapshot: Array) -> void:
 			if is_instance_valid(recipient):await status_effect("spell_buff",recipient).finished
 		await animate_poison_bottles(action,snapshot)
 		await animate_records(action.get("poisoned",[]),snapshot,"poison_apply","poison_apply")
-		await animate_records(action.get("healed",[]),snapshot,"heal","heal")
-		await animate_records(action.get("entry_damage",[]),snapshot,"arcane_area","magic")
+		await animate_summon_impact(action,snapshot,arrow_target)
 		await animate_devotion(action,snapshot)
 		await animate_deaths(action,snapshot)
 		return
@@ -1636,7 +1802,11 @@ func animate_action(action: Dictionary, snapshot: Array) -> void:
 			var victim: Control=snapshot[hit.side].get(hit.id)
 			if is_instance_valid(victim):
 				await animate_trap_arrow(trap_source(1-int(hit.side)),victim)
-				float_result(victim,"Armadilha −%d" % int(hit.amount),Color("e8b7ed"))
+				if hit.get("venom",false):
+					var venom_text: String=GameLocale.text("Veneno %d persistente") % int(hit.amount) if int(hit.amount)>0 else GameLocale.text("Imune a Veneno")
+					float_result(victim,venom_text,Color("a5e883"))
+				else:
+					float_result(victim,GameLocale.text("Armadilha −%d") % int(hit.amount),Color("e8b7ed"))
 		if action.get("trap_stopped",false):
 			await animate_deaths(action,snapshot)
 			return
@@ -1668,26 +1838,29 @@ func animate_action(action: Dictionary, snapshot: Array) -> void:
 		elif int(action.effect)==CardData.SpellEffect.SANDSTORM:
 			await animate_records(action.get("area_hits",[]),snapshot,"arcane_area","magic")
 		elif int(action.effect)==CardData.SpellEffect.SEPULCHRAL_TIDE:
-			await animate_records(action.get("area_hits",[]),snapshot,"necrotic","magic")
-			await animate_records(action.get("healed",[]),snapshot,"heal","heal")
+			await animate_sepulchral_tide(action,snapshot)
 		elif int(action.effect) in [CardData.SpellEffect.SHADOW_STEP,CardData.SpellEffect.FORTIFY,CardData.SpellEffect.VIGOR,CardData.SpellEffect.WAR_PAINT] and is_instance_valid(destination):
 			play_sound("buff")
 			var effect:Tween=status_effect("spell_buff",destination)
-			if int(action.get("armor_gain",0))>0:float_result(destination,"+%d armadura" % int(action.armor_gain),Color("e8d18a"))
+			if int(action.get("armor_gain",0))>0:float_result(destination,GameLocale.text("+%d armadura") % int(action.armor_gain),Color("e8d18a"))
 			if effect:await effect.finished
 		elif int(action.effect) in [CardData.SpellEffect.RESTORE,CardData.SpellEffect.RECONSTRUCT]:
 			if action.get("undead_damage",false) and is_instance_valid(destination):
-				await animate_missile(spell_source(side),destination)
-				float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
+				await animate_cure_against_undead(spell_source(side),destination,action)
 			elif action.get("healed",[]).is_empty():play_sound("magic")
 			else:await animate_records(action.healed,snapshot,"heal","heal")
-		elif int(action.effect) in [CardData.SpellEffect.ARCANE,CardData.SpellEffect.CONDUCTIVE] and is_instance_valid(destination):
+		elif int(action.effect) in [CardData.SpellEffect.ARCANE,CardData.SpellEffect.CONDUCTIVE,CardData.SpellEffect.CARAVAN_RAID] and is_instance_valid(destination):
 			var source: Control = spell_source(side)
 			await animate_missile(source,destination)
 			float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
+			if int(action.get("gold_stolen",0))>0:
+				float_result(find_child("RaidWallet",true,false),GameLocale.text("−%d ouro") % action.gold_stolen,Color("f5d266"))
 		else:
 			play_sound("magic")
 			if is_instance_valid(destination):
+				if int(action.effect)==CardData.SpellEffect.ROOTS:
+					var feedback: String=GameLocale.text("Antimagia") if action.get("antimagic_blocked",false) else "−%d" % int(action.amount)
+					float_result(destination,feedback,Color("c2db94"))
 				var glow: Control = destination.get_node("Canvas") if destination.has_node("Canvas") else destination
 				var original: Color = glow.modulate
 				var pulse := create_tween()
@@ -1695,11 +1868,14 @@ func animate_action(action: Dictionary, snapshot: Array) -> void:
 				pulse.tween_property(glow,"modulate",original,0.18)
 				await pulse.finished
 	elif kind=="magic" and int(action.get("damage_type",-1))==CardData.DamageType.NECROTIC:
+		await animate_special_projectile(attacker,destination,"necrotic","necrotic_shot")
 		if action.get("necrotic_healing",false):
-			await animate_records(action.get("healed",[]),snapshot,"heal","heal")
+			for recovery in action.get("healed",[]):
+				float_result(record_target(recovery,snapshot),"+%d" % int(recovery.amount),Color("7bf2b0"))
 		elif is_instance_valid(destination):
-			play_sound("magic")
-			await status_effect("necrotic",destination,int(action.get("amount",0))).finished
+			float_result(destination,"−%d" % int(action.get("amount",0)),Color("a4f989"))
+	elif kind=="magic" and action.get("undead_damage",false):
+		await animate_cure_against_undead(attacker,destination,action)
 	elif kind == "heal":
 		await animate_records(action.get("healed",[]),snapshot,"heal","heal")
 	elif kind=="magic" and action.has("fire_hits"):
@@ -1719,15 +1895,22 @@ func animate_action(action: Dictionary, snapshot: Array) -> void:
 		lunge.tween_property(canvas, "position", start + travel * 0.82, 0.18)
 		await lunge.finished
 		play_sound("castle" if action.castle else "attack")
-		float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
-		if int(action.get("absorbed",0))>0:float_result(destination,"Armadura %d" % int(action.absorbed),Color("e8d18a"),38)
-		if not action.castle:
+		var defender_first: bool=action.get("defender_first",false)
+		var attack_stopped: bool=action.get("attack_stopped",false)
+		if defender_first:
+			float_result(destination,GameLocale.text("Prontidão"),Color("a6ddff"),38)
 			float_result(attacker,"−%d" % int(action.get("received",0)),Color("ff8d86"))
+			if not attack_stopped:await get_tree().create_timer(0.12).timeout
+		if not attack_stopped:
+			float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
+			if int(action.get("absorbed",0))>0:float_result(destination,GameLocale.text("Armadura %d") % int(action.absorbed),Color("e8d18a"),38)
+		if not action.castle:
+			if not defender_first:float_result(attacker,"−%d" % int(action.get("received",0)),Color("ff8d86"))
 			if int(action.get("castle_damage",0))>0:
 				var enemy_castle: Control=find_child("PlayerCastle" if side==1 else "EnemyCastle",true,false)
 				if is_instance_valid(enemy_castle):float_result(enemy_castle,"−%d" % int(action.castle_damage),Color("ff8d86"))
-			if int(action.get("counter_absorbed",0))>0:float_result(attacker,"Armadura %d" % int(action.counter_absorbed),Color("e8d18a"),38)
-		var hit: Control = destination.get_node("Canvas") if destination.has_node("Canvas") else destination
+			if int(action.get("counter_absorbed",0))>0:float_result(attacker,GameLocale.text("Armadura %d") % int(action.counter_absorbed),Color("e8d18a"),38)
+		var hit: Control = canvas if attack_stopped else (destination.get_node("Canvas") if destination.has_node("Canvas") else destination)
 		var initial_color := hit.modulate
 		var recoil := create_tween().set_parallel(true)
 		recoil.tween_property(canvas, "position", start, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -1848,6 +2031,52 @@ func animate_poison_bottles(action: Dictionary, snapshot: Array) -> void:
 	for bottle in bottles:
 		if is_instance_valid(bottle):bottle.queue_free()
 
+func animate_sepulchral_tide(action: Dictionary,snapshot: Array) -> void:
+	var allies:=find_child("PlayerBattlefield",true,false) as Control
+	var enemies:=find_child("EnemyBattlefield",true,false) as Control
+	if not is_instance_valid(allies) or not is_instance_valid(enemies):return
+	var bounds:=allies.get_global_rect().merge(enemies.get_global_rect())
+	var tide:=preload("res://scripts/sepulchral_tide_vfx.gd").new()
+	tide.name="SepulchralTideWave"
+	tide.configure(bounds,int(action.side))
+	vfx_layer.add_child(tide)
+	play_sound("necrotic_shot")
+	const DURATION := 0.86
+	var surge:=create_tween().set_parallel(true)
+	surge.tween_property(tide,"progress",1.0,DURATION)
+	for record in action.get("area_hits",[]):
+		var target:=record_target(record,snapshot)
+		if not is_instance_valid(target):continue
+		var delay: float=tide.crossing(target.get_global_rect().get_center().y)*DURATION
+		if record.get("antimagic_blocked",false):
+			surge.tween_callback(float_result.bind(target,GameLocale.text("Antimagia"),Color("a6ddff"))).set_delay(delay)
+		else:
+			surge.tween_callback(status_effect.bind("necrotic",target,int(record.amount))).set_delay(delay)
+	for record in action.get("healed",[]):
+		var target:=record_target(record,snapshot)
+		if not is_instance_valid(target):continue
+		var delay: float=tide.crossing(target.get_global_rect().get_center().y)*DURATION
+		surge.tween_callback(status_effect.bind("heal",target,int(record.amount))).set_delay(delay)
+	surge.chain().tween_interval(0.22)
+	await surge.finished
+	tide.queue_free()
+
+func animate_cure_against_undead(source: Control,target: Control,action: Dictionary) -> void:
+	await animate_special_projectile(source,target,"radiant","radiant_cure")
+	float_result(target,"−%d" % int(action.get("amount",0)),Color("fff4d7"))
+
+func animate_special_projectile(source: Control,target: Control,palette: String,sound: String) -> void:
+	if not is_instance_valid(source) or not is_instance_valid(target):return
+	var effect=preload("res://scripts/combat_projectile_vfx.gd").new()
+	effect.name="CombatBolt_"+palette
+	effect.configure_bolt(source.get_global_rect().get_center(),target.get_global_rect().get_center(),palette)
+	vfx_layer.add_child(effect)
+	play_sound(sound)
+	var flight:=create_tween()
+	flight.tween_property(effect,"progress",1.0,0.55)
+	await flight.finished
+	effect.queue_free()
+
 func animate_missile(attacker: Control, destination: Control) -> void:
 	var missile := TextureRect.new()
 	missile.name = "MagicMissile"
@@ -1877,6 +2106,17 @@ func animate_missile(attacker: Control, destination: Control) -> void:
 func adventure_active() -> bool:
 	return not network_mode and Adventure.current!=null and Adventure.current.in_combat
 
+func apply_battle_board() -> void:
+	if network_mode:
+		board_background.choose_random_background(BattleBoard.CLASSIC_BOARDS)
+	elif adventure_active():
+		var id: String=Adventure.current.combat_board()
+		if duel.is_dragon_boss():id="dragon"
+		elif duel.is_buried_king():id="king"
+		board_background.set_background(id)
+	else:
+		board_background.choose_solo_background()
+
 func restart() -> void:
 	if network_mode:network_leave();return
 	if adventure_active():return
@@ -1889,7 +2129,7 @@ func restart() -> void:
 		return
 	clear_result()
 	result_shown = false
-	if is_instance_valid(board_background):board_background.choose_random_background()
+	if is_instance_valid(board_background):apply_battle_board()
 	casting = -1
 	summoning = -1
 	enemy_deck=MatchSetup.choose_enemy(deck_store)
@@ -1936,7 +2176,7 @@ func finish_if_needed() -> void:
 	if duel.winner == -1 or busy or result_shown:
 		return
 	if adventure_active():
-		Adventure.current.finish_combat(duel.winner==0,duel.players[0].hp)
+		Adventure.current.finish_combat(duel.winner==0,duel.players[0].hp,duel.raider_gold_stolen)
 		Adventure.current.save_checkpoint()
 		get_tree().change_scene_to_file("res://adventure.tscn")
 		return
@@ -1954,7 +2194,7 @@ func finish_if_needed() -> void:
 		if network_mode:DuelNetwork.close()
 		get_tree().change_scene_to_file("res://start_menu.tscn"))
 	if network_mode:
-		result_overlay.find_child("ReplayButton",true,false).text="Voltar ao multiplayer"
+		result_overlay.find_child("ReplayButton",true,false).text=GameLocale.text("Voltar ao multiplayer")
 	result_overlay.dismissed.connect(clear_result)
 	if duel.winner == 0:
 		play_sound("victory")
@@ -1979,17 +2219,20 @@ func log_card_segments(message: String) -> Array:
 		var best_key: String=""
 		var best_length:=0
 		for key in Match.CARD_DATA:
-			var title: String=Match.CARD_DATA[key].title
-			if title.is_empty():continue
-			var found:=message.find(title,position)
-			while found>=0:
-				var after:=found+title.length()
-				var before_ok: bool=found==0 or not is_card_name_character(message.substr(found-1,1))
-				var after_ok: bool=after>=message.length() or not is_card_name_character(message.substr(after,1))
-				if before_ok and after_ok:break
-				found=message.find(title,found+1)
-			if found>=0 and (found<best_position or (found==best_position and title.length()>best_length)):
-				best_position=found;best_key=key;best_length=title.length()
+			var data: CardData=Match.CARD_DATA[key]
+			var titles: Array[String]=[data.display_title()]
+			if data.title!=titles[0]:titles.append(data.title)
+			for title in titles:
+				if title.is_empty():continue
+				var found:=message.find(title,position)
+				while found>=0:
+					var after:=found+title.length()
+					var before_ok: bool=found==0 or not is_card_name_character(message.substr(found-1,1))
+					var after_ok: bool=after>=message.length() or not is_card_name_character(message.substr(after,1))
+					if before_ok and after_ok:break
+					found=message.find(title,found+1)
+				if found>=0 and (found<best_position or (found==best_position and title.length()>best_length)):
+					best_position=found;best_key=key;best_length=title.length()
 		if best_key.is_empty():
 			result.append({"text":message.substr(position),"key":""})
 			break
@@ -2006,7 +2249,7 @@ func refresh_match_log() -> void:
 		log_text.push_color(Color("bfe3f5") if side==0 else Color("f1b3a7") if side==1 else Color("f2ead9"))
 		for segment in log_card_segments(duel.history[index]):
 			if not segment.key.is_empty():
-				log_text.push_meta(segment.key,RichTextLabel.META_UNDERLINE_ALWAYS,"Ver carta")
+				log_text.push_meta(segment.key,RichTextLabel.META_UNDERLINE_ALWAYS,GameLocale.text("Ver carta"))
 				log_text.add_text(segment.text)
 				log_text.pop()
 			else:log_text.add_text(segment.text)
@@ -2034,7 +2277,7 @@ func show_match_log() -> void:
 	hide_preview()
 	if not is_instance_valid(log_dialog):
 		log_dialog=AcceptDialog.new()
-		log_dialog.title="Histórico da partida · clique nos nomes para ver as cartas"
+		log_dialog.title=GameLocale.text("Histórico da partida · clique nos nomes para ver as cartas")
 		log_text=RichTextLabel.new()
 		log_text.custom_minimum_size=Vector2(820,540)
 		log_text.scroll_following=true
@@ -2052,16 +2295,73 @@ func show_rules() -> void:
 		return
 	var dialog := AcceptDialog.new()
 	rules_dialog = dialog
-	dialog.title = "Manual do duelo"
+	dialog.title = GameLocale.text("Manual do duelo")
 	var manual := RichTextLabel.new()
 	manual.custom_minimum_size = Vector2(780, 500)
-	manual.text = FileAccess.get_file_as_string("res://MANUAL.txt")
+	manual.text = GameLocale.manual()
 	manual.scroll_active = true
 	dialog.add_child(manual)
 	add_child(dialog)
 	dialog.popup_centered(Vector2i(840, 600))
 	dialog.confirmed.connect(dialog.queue_free)
 
+
+func update_discovery() -> void:
+	var choosing: bool=duel.winner==-1 and duel.discovery_side==0
+	if is_instance_valid(discovery_layer):
+		if choosing and discovery_layer.get_meta("options")==duel.discovery_options:return
+		remove_child(discovery_layer)
+		discovery_layer.queue_free()
+		discovery_layer=null
+	if not choosing:return
+	discovery_layer=CanvasLayer.new()
+	discovery_layer.name="SpellDiscovery"
+	discovery_layer.layer=49
+	discovery_layer.set_meta("options",duel.discovery_options.duplicate())
+	add_child(discovery_layer)
+	var shade:=ColorRect.new()
+	shade.color=Color(0.025,0.045,0.075,0.94)
+	shade.theme=theme
+	discovery_layer.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center:=CenterContainer.new()
+	shade.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var page:=VBoxContainer.new()
+	page.add_theme_constant_override("separation",18)
+	center.add_child(page)
+	var heading:=label_text(GameLocale.text("Descubra uma magia de Arcano"),32)
+	heading.modulate=Color("e5d2a4")
+	page.add_child(heading)
+	page.add_child(label_text(GameLocale.text("Escolha uma para adicionar à sua mão."),18))
+	var row:=HBoxContainer.new()
+	row.alignment=BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation",20)
+	page.add_child(row)
+	for key in duel.discovery_options:
+		var data: CardData=Match.CARD_DATA[key]
+		var option:=button("",choose_discovery.bind(key))
+		option.name="Discover_"+key
+		option.flat=true
+		option.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+		option.custom_minimum_size=Vector2(252,336)
+		option.tooltip_text=data.display_title()
+		row.add_child(option)
+		var card=CardScene.instantiate()
+		card.card_data=data
+		card.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		option.add_child(card)
+		card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		option.mouse_entered.connect(func():card.modulate=Color(1.1,1.1,1.1))
+		option.mouse_exited.connect(func():card.modulate=Color.WHITE)
+	if row.get_child_count()>0:row.get_child(0).grab_focus()
+
+func choose_discovery(key: String) -> void:
+	if busy or duel.discovery_side!=0:return
+	if network_mode:
+		network_send({"kind":"discover","card":key})
+		return
+	if duel.resolve_discovery(0,key):redraw()
 
 func show_mulligan() -> void:
 	hide_preview()
@@ -2101,13 +2401,15 @@ func finish_mulligan(indices: Array) -> void:
 
 func summon_target(side: int,index: int,choice: String="") -> void:
 	if not can_act() or summoning<0:return
-	if side!=Match.entry_target_side(0,Match.CARDS[duel.players[0].hand[summoning]]):return
+	if not duel.can_play(0,summoning,index,side):return
 	var data: CardData=Match.CARD_DATA[duel.players[0].hand[summoning]]
 	if data.entry_effect==CardData.EntryEffect.GRANT_ROGUE_CHOICE and choice.is_empty():
 		show_rogue_choice(side,index)
 		return
-	if network_mode:network_send({"kind":"play","hand":summoning,"target":index,"choice":choice});return
-	if not duel.play(0,summoning,index,choice):return
+	if network_mode:network_send({"kind":"play","hand":summoning,"target":index,"target_side":side,"choice":choice});return
+	if not duel.play(0,summoning,index,choice,side):return
+	var action: Dictionary=duel.last_action.duplicate(true)
+	var arrow_target:=entry_arrow_destination(action,field_nodes)
 	play_sound("summon")
 	summoning=-1
 	casting=-1
@@ -2115,8 +2417,14 @@ func summon_target(side: int,index: int,choice: String="") -> void:
 	healing=false
 	magic=false
 	redraw()
-	show_summon_feedback.call_deferred(duel.last_action.duplicate(true))
-	animate_summon_poison(duel.last_action.duplicate(true))
+	if action.get("entry_arrow",false):
+		set_busy(true)
+		await show_summon_feedback(action,arrow_target)
+		set_busy(false)
+		redraw()
+	else:
+		show_summon_feedback.call_deferred(action)
+		animate_summon_poison(action)
 
 func show_rogue_choice(side: int,index: int) -> void:
 	if is_instance_valid(rogue_choice_dialog):rogue_choice_dialog.queue_free()
@@ -2124,7 +2432,7 @@ func show_rogue_choice(side: int,index: int) -> void:
 	rogue_choice_dialog=AcceptDialog.new()
 	rogue_choice_dialog.name="RogueChoiceMenu"
 	rogue_choice_dialog.borderless=true
-	rogue_choice_dialog.title="Chamado — Negociante de Segredos"
+	rogue_choice_dialog.title=GameLocale.text("Chamado — Negociante de Segredos")
 	rogue_choice_dialog.add_theme_stylebox_override("panel",UiTheme.panel(Color("101b24"),Color("b79b64"),24))
 	add_child(rogue_choice_dialog)
 	rogue_choice_dialog.get_ok_button().hide()
@@ -2132,23 +2440,23 @@ func show_rogue_choice(side: int,index: int) -> void:
 	content.custom_minimum_size=Vector2(720,310)
 	content.add_theme_constant_override("separation",18)
 	rogue_choice_dialog.add_child(content)
-	var title:=label_text("OURO OU VENENO?",27)
+	var title:=label_text(GameLocale.text("OURO OU VENENO?"),27)
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	title.modulate=Color("ead6a6")
 	content.add_child(title)
-	var target_name:=label_text("Conceder a %s" % duel.players[side].board[index].name,19)
+	var target_name:=label_text(GameLocale.text("Conceder a %s") % duel.players[side].board[index].name,19)
 	target_name.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(target_name)
 	var choices:=HBoxContainer.new()
 	choices.add_theme_constant_override("separation",20)
 	content.add_child(choices)
-	choices.add_child(rogue_choice_option("loot","Punga %d" % data.entry_value,"Ao atacar o castelo inimigo,\ncompre %d carta(s)." % data.entry_value,"draw-icon",Color("d8b65e")))
-	choices.add_child(rogue_choice_option("envenom","Envenenar %d" % data.entry_secondary,"Ataques e contra-ataques aplicam\nVeneno %d a criaturas." % data.entry_secondary,"envenom-icon",Color("8cd276")))
-	var note:=label_text("Bônus permanente · Acumula com habilidades existentes",15)
+	choices.add_child(rogue_choice_option("loot",GameLocale.text("Punga %d") % data.entry_value,GameLocale.text("Ao atacar o castelo inimigo,\ncompre %d carta(s).") % data.entry_value,"draw-icon",Color("d8b65e")))
+	choices.add_child(rogue_choice_option("envenom",GameLocale.text("Envenenar %d") % data.entry_secondary,GameLocale.text("Ataques e contra-ataques aplicam\nVeneno %d a criaturas.") % data.entry_secondary,"envenom-icon",Color("8cd276")))
+	var note:=label_text(GameLocale.text("Bônus permanente · Acumula com habilidades existentes"),15)
 	note.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	note.modulate=Color("a4b4bd")
 	content.add_child(note)
-	rogue_choice_dialog.add_cancel_button("Voltar")
+	rogue_choice_dialog.add_cancel_button(GameLocale.text("Voltar"))
 	rogue_choice_dialog.custom_action.connect(func(choice):
 		rogue_choice_dialog.hide()
 		summon_target(side,index,choice))
@@ -2188,11 +2496,10 @@ func rogue_choice_option(choice: String,title: String,description: String,icon_n
 	option.pressed.connect(func():rogue_choice_dialog.custom_action.emit(choice))
 	return option
 
-func show_summon_feedback(action: Dictionary) -> void:
+func show_summon_feedback(action: Dictionary,arrow_target: Vector2=Vector2.INF) -> void:
 	await get_tree().process_frame
 	show_armor_from_summon(action,field_nodes)
-	await animate_records(action.get("healed",[]),field_nodes,"heal","heal")
-	await animate_records(action.get("entry_damage",[]),field_nodes,"arcane_area","magic")
+	await animate_summon_impact(action,field_nodes,arrow_target)
 	await animate_devotion(action,field_nodes)
 	if action.has("granted_ability"):
 		play_sound("buff")
@@ -2201,21 +2508,23 @@ func show_summon_feedback(action: Dictionary) -> void:
 
 func selection_hint() -> String:
 	if duel.winner!=-1:return ""
-	if duel.turn==1:return "Turno de %s · aguarde" % DuelNetwork.opponent_name if network_mode else "Turno da IA · aguarde"
+	if duel.turn==1:return GameLocale.text("Turno de %s · aguarde") % DuelNetwork.opponent_name if network_mode else GameLocale.text("Turno da IA · aguarde")
 	if summoning>=0:
 		var summoning_card: Dictionary=Match.CARDS[duel.players[0].hand[summoning]]
-		if summoning_card.get("entry_human_only",false):return "Escolha outro Humano aliado"
-		return "Escolha outro aliado" if Match.entry_target_side(0,summoning_card)==0 else "Escolha um inimigo"
+		if Match.entry_allows_either_side(summoning_card):
+			return Match.CARD_DATA[duel.players[0].hand[summoning]].entry_prompt()
+		if summoning_card.get("entry_human_only",false):return GameLocale.text("Escolha outro Humano aliado")
+		return GameLocale.text("Escolha outro aliado") if Match.entry_target_side(0,summoning_card)==0 else GameLocale.text("Escolha um inimigo")
 	if casting>=0:
 		var count: int=duel.spell_target_count(0,casting)
 		if count>1:
-			return "Escolha o %s alvo · %d/%d" % ["primeiro" if spell_targets.is_empty() else "segundo",spell_targets.size(),count]
-		return "Escolha um alvo"
+			return GameLocale.text("Escolha o %s alvo · %d/%d") % [GameLocale.text("primeiro") if spell_targets.is_empty() else GameLocale.text("segundo"),spell_targets.size(),count]
+		return GameLocale.text("Escolha um alvo")
 	if selected>=0 and selected<duel.players[0].board.size():
 		var unit: Dictionary=duel.players[0].board[selected]
-		if not unit.ready:return "Recém-invocada" if unit.get("summoned_this_turn",false) and not unit.get("exhausting_action_taken",false) else "Já agiu"
-		if healing:return "Cura · escolha um alvo"
-		return "Magia · escolha um alvo" if magic else "Ataque físico · escolha um alvo"
+		if not unit.ready:return GameLocale.text("Recém-invocada") if unit.get("summoned_this_turn",false) and not unit.get("exhausting_action_taken",false) else GameLocale.text("Já agiu")
+		if healing:return GameLocale.text("Cura · escolha um alvo")
+		return GameLocale.text("Magia · escolha um alvo") if magic else GameLocale.text("Ataque físico · escolha um alvo")
 	return ""
 
 func settle_hand_card_scale(card: Control) -> void:
@@ -2287,21 +2596,27 @@ func show_combat_forecast(target_index: int,owner: Control) -> bool:
 	content.custom_minimum_size=Vector2(310,0)
 	content.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	content.add_theme_font_size_override("normal_font_size",18)
-	var info: String="[b]Prévia do combate[/b]\nCausa [color=#ffb28c]%d[/color] de dano" % result.damage
-	if result.get("necrotic_healing",false):info="[b]Prévia do Disparo Necrótico[/b]\nRestaura [color=#7bf2b0]%d[/color] de vida" % int(result.get("healing",0))
-	if not result.castle and not result.get("necrotic_healing",false):info+=" · Recebe [color=#ffb28c]%d[/color]" % result.received
-	if result.absorbed>0:info+="\nArmadura do alvo absorve %d" % result.absorbed
-	if result.flight_reduction>0:info+="\nVoo reduz o dano em %d" % result.flight_reduction
-	if result.get("castle_damage",0)>0:info+="\nAtropelar causa %d ao castelo" % result.castle_damage
-	if result.counter_absorbed>0:info+="\nSua Armadura absorve %d" % result.counter_absorbed
+	var info: String=GameLocale.text("[b]Prévia do combate[/b]\nCausa [color=#ffb28c]%d[/color] de dano") % result.damage
+	if result.get("necrotic_healing",false):info=GameLocale.text("[b]Prévia do Disparo Necrótico[/b]\nRestaura [color=#7bf2b0]%d[/color] de vida") % int(result.get("healing",0))
+	if not result.castle and not result.get("necrotic_healing",false):info+=GameLocale.text(" · Recebe [color=#ffb28c]%d[/color]") % result.received
+	if result.get("slow_order",false):
+		if result.get("attack_stopped",false):info+=GameLocale.text("\nLento: sua criatura cai antes do golpe")
+		elif result.get("defender_first",false):info+=GameLocale.text("\nLento: sua criatura golpeia por último")
+		else:info+=GameLocale.text("\nLento: o defensor golpeia por último")
+	elif result.get("attack_stopped",false):info+=GameLocale.text("\nProntidão cancela seu golpe")
+	elif result.get("defender_first",false):info+=GameLocale.text("\nProntidão: o defensor golpeia primeiro")
+	if result.absorbed>0:info+=GameLocale.text("\nArmadura do alvo absorve %d") % result.absorbed
+	if result.flight_reduction>0:info+=GameLocale.text("\nVoo reduz o dano em %d") % result.flight_reduction
+	if result.get("castle_damage",0)>0:info+=GameLocale.text("\nAtropelar causa %d ao castelo") % result.castle_damage
+	if result.counter_absorbed>0:info+=GameLocale.text("\nSua Armadura absorve %d") % result.counter_absorbed
 	for hit in result.get("splash_hits",[]):
 		if hit.index==target_index:continue
 		var victim: Dictionary=duel.players[1].board[hit.index]
-		info+="\n%s: %d de dano" % [victim.name,hit.amount]
-	if result.bleeding>0:info+="\nSangramento após agir: %d" % result.bleeding
-	if result.warded:info+="\nAntimagia anula o dano"
-	if result.target_dies:info+="\n[color=#ff8c80]%s[/color]" % ("Castelo será destruído" if result.castle else "Alvo será destruído")
-	if result.attacker_dies:info+="\n[color=#ff8c80]Sua criatura será destruída[/color]"
+		info+=GameLocale.text("\n%s: %d de dano") % [victim.name,hit.amount]
+	if result.bleeding>0:info+=GameLocale.text("\nSangramento após agir: %d") % result.bleeding
+	if result.warded:info+=GameLocale.text("\nAntimagia anula o dano")
+	if result.target_dies:info+="\n[color=#ff8c80]%s[/color]" % (GameLocale.text("Castelo será destruído") if result.castle else GameLocale.text("Alvo será destruído"))
+	if result.attacker_dies:info+=GameLocale.text("\n[color=#ff8c80]Sua criatura será destruída[/color]")
 	content.text=info
 	forecast_panel.add_child(content)
 	var bounds:=owner.get_global_rect()
@@ -2326,20 +2641,23 @@ func spell_source(side: int) -> Control:
 
 
 func show_castle_trap_choice(hand_index: int) -> void:
-	var dialog:=AcceptDialog.new();dialog.name="CastleTrapChoice";dialog.title="Emboscada dos Becos · escolha secreta";dialog.borderless=true
+	var key: String=duel.players[0].hand[hand_index]
+	var card: CardData=Match.CARD_DATA[key]
+	var dialog:=AcceptDialog.new();dialog.name="CastleTrapChoice";dialog.title=card.display_title()+GameLocale.text(" · escolha secreta");dialog.borderless=true
 	dialog.add_theme_stylebox_override("panel",UiTheme.panel(Color("101b24"),Color("b79b64"),24))
 	dialog.min_size=Vector2i(720,330);add_child(dialog);dialog.get_ok_button().hide()
 	var column:=VBoxContainer.new();column.custom_minimum_size=Vector2(680,260);column.add_theme_constant_override("separation",16);dialog.add_child(column)
-	var heading:=label_text("EMBOSCADA DOS BECOS · ESCOLHA SECRETA",23);heading.modulate=Color("ead09a");column.add_child(heading)
-	var description:=Label.new();description.custom_minimum_size.x=660;description.text="Qual próximo atacante do seu castelo cairá na armadilha?\nCausa 5 de dano físico antes do golpe, incluindo Disparo Místico.\nA escolha permanece oculta para o adversário.";description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(description)
+	var heading:=label_text(dialog.title.to_upper(),23);heading.modulate=Color("ead09a");column.add_child(heading)
+	var effect: String=GameLocale.text("Aplica Veneno %d persistente até receber Cura.") % card.spell_value if card.spell_effect==CardData.SpellEffect.VENOM_TRAP else GameLocale.text("Causa %d de dano físico antes do golpe.") % card.spell_value
+	var description:=Label.new();description.custom_minimum_size.x=660;description.text=GameLocale.text("Qual próximo atacante do seu castelo cairá na armadilha?\n%s Inclui Disparo.\nA escolha permanece oculta para o adversário.") % effect;description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;column.add_child(description)
 	for ordinal in [1,2]:
-		var option:=Button.new();option.name="CastleTrapChoice_%d" % ordinal;option.text="%dº ataque ao castelo" % ordinal;option.custom_minimum_size.y=52;column.add_child(option)
+		var option:=Button.new();option.name="CastleTrapChoice_%d" % ordinal;option.text=GameLocale.text("%dº ataque ao castelo") % ordinal;option.custom_minimum_size.y=52;column.add_child(option)
 		option.pressed.connect(func():
 			dialog.hide();dialog.queue_free()
-			if not can_act() or hand_index>=duel.players[0].hand.size() or duel.players[0].hand[hand_index]!="alley_ambush":return
+			if not can_act() or hand_index>=duel.players[0].hand.size() or duel.players[0].hand[hand_index]!=key:return
 			casting=hand_index
 			await cast_target(0,-1,ordinal))
-	dialog.add_cancel_button("Cancelar")
+	dialog.add_cancel_button(GameLocale.text("Cancelar"))
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
 
@@ -2352,7 +2670,9 @@ func add_trap_indicators(side: int,parent: Control) -> void:
 		var style:=UiTheme.panel(Color("302038") if side==1 else Color("193a3d"),Color("d9a2ed") if side==1 else Color("80d6bc"),9)
 		style.set_corner_radius_all(29);style.set_border_width_all(2)
 		indicator.add_theme_stylebox_override("normal",style);indicator.add_theme_stylebox_override("hover",style)
-		indicator.tooltip_text="Armadilha inimiga preparada. A escolha é secreta.\nPermanece até disparar ou ser desarmada por um card." if side==1 else "Emboscada dos Becos · dispara no %dº próximo ataque ao seu castelo.\nInclui Disparo Místico/Arcano. Permanece até disparar ou ser desarmada por um card." % int(duel.castle_traps[side][at].remaining)
+		var trap: Dictionary=duel.castle_traps[side][at]
+		var trap_title: String=GameLocale.text("Laço de Espinhos") if trap.get("venom",0)>0 else GameLocale.text("Emboscada dos Becos")
+		indicator.tooltip_text=GameLocale.text("Armadilha inimiga preparada. A escolha é secreta.\nPermanece até disparar ou ser desarmada por um card.") if side==1 else GameLocale.text("%s · dispara no %dº próximo ataque ao seu castelo.\nInclui Disparo. Permanece até disparar ou ser desarmada por um card.") % [trap_title,int(trap.remaining)]
 		parent.add_child(indicator)
 
 func record_target(record: Dictionary,snapshot: Array) -> Control:
@@ -2380,9 +2700,12 @@ func animate_cone(source: Control,records: Array,snapshot: Array,palette: String
 
 func animate_trap_arrow(source: Control,target_node: Control) -> void:
 	if not is_instance_valid(source) or not is_instance_valid(target_node):return
+	await animate_arrow_between(source.get_global_rect().get_center(),target_node.get_global_rect().get_center())
+
+func animate_arrow_between(source: Vector2,target: Vector2) -> void:
 	play_sound("trap_arrow")
 	var effect=preload("res://scripts/combat_projectile_vfx.gd").new();effect.name="TrapArrowEffect"
-	effect.configure_arrow(source.get_global_rect().get_center(),target_node.get_global_rect().get_center());vfx_layer.add_child(effect)
+	effect.configure_arrow(source,target);vfx_layer.add_child(effect)
 	var tween:=create_tween();tween.tween_property(effect,"progress",1.0,0.48)
 	await tween.finished
 	effect.queue_free()
@@ -2391,13 +2714,3 @@ func trap_source(side: int) -> Control:
 	for indicator in find_children("CastleTrapMark*","Button",true,false):
 		if int(indicator.get_meta("trap_owner",-1))==side:return indicator
 	return spell_source(side)
-
-func confirm_abandon_expedition() -> void:
-	if not adventure_active() or busy:return
-	var run=Adventure.current
-	var dialog:=ConfirmationDialog.new();dialog.title="Abandonar expedição?";dialog.dialog_text="Encerrar este combate e receber os %d XP acumulados na expedição?" % run.pending_xp;add_child(dialog)
-	dialog.confirmed.connect(func():
-		dialog.queue_free()
-		if run.abandon():
-			run.save_checkpoint();get_tree().change_scene_to_file("res://adventure.tscn"))
-	dialog.canceled.connect(dialog.queue_free);dialog.popup_centered()

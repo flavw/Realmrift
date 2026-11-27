@@ -20,10 +20,9 @@ func verify() -> void:
    assert(ally.attack==attack+1 and ally.armor==armor+1 and ally.block==0 and game.block_capacity(ally)==capacity)
  for entry in Match.CARD_DATA.iron_stance.ability_entries():assert(not entry.name.contains("Bloqueio") and not entry.description.contains("Bloqueio"))
  var run=State.new();run.ensure_routes()
- assert(run.route_rows[2].size()==2)
- for node in run.route_rows[2]:assert(node.kind in ["bridge","river"])
+ assert(run.route_rows[2].map(func(node):return node.kind)==["bridge","river"])
  for branch in range(run.route_rows[1].size()):assert(run.linked(1,branch,0) and run.linked(1,branch,1))
- assert(State.STAGES.count("fortune")==1 and State.STAGES.count("shop")==2 and State.STAGES.count("combat")==6)
+ assert(State.STAGES.count("fortune")==1 and State.STAGES.count("combat")==6)
  var outcomes: Dictionary={}
  var ambush
  for i in range(120):
@@ -61,7 +60,7 @@ func verify() -> void:
  run.gold=0
  assert(not run.resolve_fortune() and run.rng.state==previous and not run.event_claimed)
  assert(run.leave_fortune() and run.rng.state==previous and run.step==State.STAGES.find("fortune")+1)
- assert(State.merchant_at(State.STAGES.find("shop")).art!=State.merchant_at(State.STAGES.rfind("shop")).art)
+ assert(State.merchant_at(State.FIRST_MERCHANT_STEP).art!=State.merchant_at(State.SECOND_MERCHANT_STEP).art)
  var profile=Profile.new("res://work/second-polish-profile.json",false);profile.xp=42;profile.ensure_offers()
  assert(profile.level()==5 and profile.rewards_since(4).size()==4)
  assert(profile.reward_for_level(3).description.contains("vida extra"))
@@ -80,8 +79,17 @@ func verify() -> void:
  await process_frame;await process_frame
  var ai: Button=menu.find_child("PlayAI",true,false);var online: Button=menu.find_child("PlayMultiplayer",true,false)
  assert(ai.get_parent()==online.get_parent() and ai.get_parent() is HBoxContainer)
- assert(ai.text=="vs IA" and online.text=="Multiplayer" and ai.get_theme_font_size("font_size")==19)
+ assert(ai.text=="Jogar solo" and online.text=="Multijogador" and ai.get_theme_font_size("font_size")==19)
  assert(menu.find_child("PlayAdventure",true,false).icon!=null)
  menu.queue_free();await process_frame;await process_frame
+ State.current=State.new()
+ State.current.phase="map"
+ var adventure=load("res://adventure.tscn").instantiate()
+ root.add_child(adventure)
+ assert(adventure.find_child("SaveAndLeaveExpedition",true,false)!=null)
+ assert(adventure.find_child("AbandonExpeditionIcon",true,false)==null)
+ adventure.queue_free()
+ await process_frame
+ State.current=null
  print("OK: Postura sem Bloqueio, travessia obrigatória, sorte/revés sem duplicação, recompensas por nível e menu compacto.")
  quit()

@@ -2,9 +2,18 @@ extends RefCounted
 
 # Progressão exclusiva da aventura.
 const Match = preload("res://scripts/match.gd")
+const DEFAULT_ADVENTURE="village_to_rift"
+const WASTES_ADVENTURE="wastes_buried_king"
+const Chinjorin=preload("res://scripts/chinjorin.gd")
+const ADVENTURES={
+ DEFAULT_ADVENTURE:{"title":"Da Vila à Fenda","art":"res://assets/ui/adventure-opening.webp","description":"Reúna aliados da vila até a fenda do Dragão Negro."},
+ WASTES_ADVENTURE:{"title":"Sob as Areias dos Ermos","art":"res://assets/ui/adventure-wastes-opening.png","description":"Cruze o deserto e enfrente o rei que guarda a necrópole soterrada."},
+}
+const WASTES_INTRO="As caravanas dos Ermos voltam com os alforjes vazios e histórias de soldados saindo da areia. Entre as dunas, Nádir, o Rei Sepultado, abriu o portão da sua necrópole e convocou a guarda que jurou servi-lo em vida. Parta do acampamento e siga os marcos de pedra até o oásis. A estrada pelas dunas é mais segura, mas as ruínas guardam tesouros para quem ousar enfrentar a Necrópole. Para reabrir a rota das caravanas, você terá de derrotar o rei diante dos portões que ele se recusa a fechar."
+var adventure_id: String=DEFAULT_ADVENTURE
 const POWERS = {
  "all_trample":{"name":"Avanço imparável","description":"Todas as suas criaturas têm Atropelar durante cada combate."},
- "first_three_keywords":{"name":"Dons do destino","description":"As três primeiras criaturas jogadas da mão em cada combate recebem uma palavra-chave bônus aleatória: Envenenar 1, Voo, Antimagia 1, Disparada, Atropelar ou Alcance."},
+ "first_three_keywords":{"name":"Dons do destino","description":"As duas primeiras criaturas jogadas da mão em cada combate recebem uma palavra-chave bônus aleatória: Envenenar 1, Voo, Antimagia 1, Disparada, Atropelar ou Alcance."},
  "bonus_spell":{"name":"Truque na manga","description":"No início de cada combate, receba na mão uma magia aleatória de qualquer facção."},
  "starting_allies":{"name":"Companhia inesperada","description":"No início de cada combate, invoque gratuitamente duas criaturas aleatórias de custo 1, de qualquer facção."},
  "castle_armor":{"name":"Muralhas reforçadas","description":"Seu castelo tem Armadura 1: reduz em 1 cada ocorrência de dano físico. Não reduz dano mágico ou fadiga."},
@@ -49,11 +58,15 @@ var deck: Array = []
 var powers: Array = []
 var dice := 2
 var gold := 1
+var raider_held_gold := 0
 var current_life := 20
 var treasure_roll := 0
 var encounter := ""
 var event_message := ""
 var pending_item := ""
+const HEALING_POTION="healing_potion"
+const POTION_HEALING:=5
+var potion_expiration_step:=-1
 var extra_item_reward := false
 var reward_message := ""
 var victory_gold := 0
@@ -62,6 +75,7 @@ var shop_premium_key := ""
 var shop_premium_sold := false
 var shop_step := -1
 var shop_groups: Array = []
+var shop_remaining: Array = []
 const SHOP_GROUP_COUNTS=[3,3,2]
 var chest_result := ""
 var route_rows: Array = []
@@ -75,6 +89,7 @@ var map_scroll_position := 0.0
 var map_scroll_vertical := 0.0
 var river_outcome := ""
 var river_visits := 0
+var clearing_spell_claimed := false
 var fortune_outcome := ""
 const FORTUNE_PRICE:=1
 const FORTUNE_GUARDIANS=[
@@ -83,19 +98,25 @@ const FORTUNE_GUARDIANS=[
  "defiled_crypt","wastes_spitter","wolf","rotting_guardian",
  "hungry_ghoul","hungry_ghoul","zombie_helper","sepulchral_tide",
 ]
-const STARTING_FACTIONS=[
+const PRIMARY_FACTIONS=[
  CardData.Faction.WARRIOR,CardData.Faction.MAGE,CardData.Faction.LADINO,
- CardData.Faction.CLERIC,CardData.Faction.WILD,
+ CardData.Faction.CLERIC,CardData.Faction.WILD,CardData.Faction.RUIN,CardData.Faction.NECROPOLIS,
 ]
-const PRIMARY_FACTIONS=STARTING_FACTIONS+[CardData.Faction.RUIN,CardData.Faction.NECROPOLIS]
+const STARTING_FACTIONS=PRIMARY_FACTIONS+[CardData.Faction.VILLAGER,CardData.Faction.WASTES]
 const MERCHANTS=[
  {"name":"Elara da Ponte","location":"Entreposto da margem","art":"res://assets/ui/adventure-merchant-elara.webp","greeting":"A estrada é longa. Escolha bons aliados antes de partir."},
  {"name":"Orun, o Peregrino","location":"Entreposto das ruínas","art":"res://assets/ui/adventure-merchant-orun.webp","greeting":"Reuni estas ofertas entre as ruínas. As melhores peças chegam até aqui por pouco."},
 ]
 var event_claimed := false
+var chinjorin_stake := 0
+var chinjorin_rounds: Array = []
+var chinjorin_bet: int = Chinjorin.Bet.ALL_IN
+var chinjorin_gold_target := 0
+var chinjorin_gold_closed := false
 var rng := RandomNumberGenerator.new()
 
-func _init(account=null) -> void:
+func _init(account=null,chosen_adventure: String=DEFAULT_ADVENTURE) -> void:
+ adventure_id=chosen_adventure if ADVENTURES.has(chosen_adventure) else DEFAULT_ADVENTURE
  rng.randomize()
  expedition_id=str(Time.get_unix_time_from_system())+"_"+str(rng.randi())
  draft_curve=shuffled(CURVE)
@@ -127,12 +148,19 @@ func draft_options(exclude: Array=[]) -> Array:
   var card = Match.CARD_DATA[key]
   if not card.collectible or not Match.faction_allowed(faction,card.faction) or card.neutral_deck_only:continue
   candidates.append(key)
- var fresh:=candidates.filter(func(key):return key not in exclude)
- if fresh.size()>=3:candidates=fresh
  var target: int = draft_curve[deck.size()]
  candidates = shuffled(candidates)
- candidates.sort_custom(func(a,b): return absi(Match.CARD_DATA[a].cost-target) < absi(Match.CARD_DATA[b].cost-target))
- return shuffled(candidates.slice(0,3))
+ candidates.sort_custom(func(a,b):
+  var a_excluded: bool=a in exclude
+  var b_excluded: bool=b in exclude
+  if a_excluded!=b_excluded:return not a_excluded
+  return absi(Match.CARD_DATA[a].cost-target)<absi(Match.CARD_DATA[b].cost-target))
+ var faction_cards:=candidates.filter(func(key):return Match.CARD_DATA[key].faction==faction)
+ var selected:=faction_cards.slice(0,2)
+ for key in candidates:
+  if selected.size()>=3:break
+  if key not in selected:selected.append(key)
+ return shuffled(selected)
 
 func reroll_draft() -> bool:
  if phase!="draft" or dice<=0:return false
@@ -148,29 +176,31 @@ func power_options() -> Array:
   if key not in powers and not (preparation_active and key=="combat_gold"):available.append(key)
  return shuffled(available).slice(0,3)
 
-# Opções de recompensa são geradas por uma etapa e preservadas pelo chamador.
+func reward_factions(opponent: int) -> Array:
+ var initial: int=faction if Match.complement_for(faction)>=0 else opponent if Match.complement_for(opponent)>=0 else CardData.Faction.WARRIOR
+ return [initial,Match.complement_for(initial),opponent]
+
+# Keep the three origins on a reroll, and offer different cards when origins overlap.
 func reward_options(enemy_faction: int,excluded: Array = []) -> Array:
- var faction_cards := []
- var other_cards := []
+ var pools: Dictionary={}
  for key in Match.CARD_DATA:
   var card = Match.CARD_DATA[key]
-  if not card.collectible or card.neutral_deck_only or key in excluded:continue
-  if card.faction == enemy_faction:faction_cards.append(key)
-  else:other_cards.append(key)
- # Keep the enemy-faction guarantee even if every such card was in the old offer.
- if faction_cards.is_empty() and not excluded.is_empty():
-  for key in excluded:
-   if not Match.CARD_DATA.has(key):continue
-   var card: CardData=Match.CARD_DATA[key]
-   if card.collectible and not card.neutral_deck_only and card.faction==enemy_faction:faction_cards.append(key)
- faction_cards = shuffled(faction_cards)
- other_cards = shuffled(other_cards)
- if faction_cards.is_empty():return other_cards.slice(0,3)
- var options := [faction_cards.pop_back()]
- other_cards.append_array(faction_cards)
- other_cards = shuffled(other_cards)
- options.append_array(other_cards.slice(0,2))
- return shuffled(options)
+  if not card.collectible or card.neutral_deck_only:continue
+  if not pools.has(card.faction):pools[card.faction]=[]
+  pools[card.faction].append(key)
+ var result: Array=[]
+ var origins:=reward_factions(enemy_faction)
+ for index in range(origins.size()):
+  if index==2 and is_wastes() and step==WASTES_RAIDERS_STEP:
+   var recruits:=WASTES_RAIDER_RECRUITS.filter(func(key):return key not in excluded)
+   result.append(shuffled(WASTES_RAIDER_RECRUITS if recruits.is_empty() else recruits).front())
+   continue
+  var origin: int=origins[index]
+  var eligible: Array=pools.get(origin,[]).filter(func(key):return key not in result)
+  var fresh:=eligible.filter(func(key):return key not in excluded)
+  var choices:=fresh if not fresh.is_empty() else eligible
+  if not choices.is_empty():result.append(choices[rng.randi_range(0,choices.size()-1)])
+ return shuffled(result)
 
 func rerollable_powers() -> Array:
  var result: Array=[]
@@ -194,11 +224,12 @@ func can_reroll_offer() -> bool:
   "draft":return faction>=0 and deck.size()<15
   "power","midpower":return rerollable_powers().any(func(key):return key not in options)
   "reward":
+   var origins:=reward_factions(enemy_faction)
    for key in Match.CARD_DATA:
     var card: CardData=Match.CARD_DATA[key]
-    if card.collectible and not card.neutral_deck_only and key not in options:return true
+    if card.faction in origins and card.collectible and not card.neutral_deck_only and key not in options:return true
    return false
-  "item":return not item_creatures().is_empty() and (pending_item=="charm" or pending_item in Items.CREATURE_LOOT)
+  "item","healing_potion":return not item_creatures().is_empty()
  return false
 
 func reroll_offer() -> bool:
@@ -215,16 +246,21 @@ func reroll_offer() -> bool:
    options=shuffled(chosen)
   "reward":
    var replacement:=reward_options(enemy_faction,options)
-   if replacement.size()<3:replacement=reward_options(enemy_faction)
    if replacement.is_empty():return false
    options=replacement
-  "item":
+  "item","healing_potion":
    var items: Array=Items.CREATURE_LOOT.duplicate()
+   if can_find_healing_potion():items.append(HEALING_POTION)
    items.erase(pending_item)
    if items.is_empty():return false
    pending_item=shuffled(items)[0]
-   var creatures:=item_creatures()
-   if options.any(func(key):return key not in creatures):options=shuffled(creatures).slice(0,3)
+   if pending_item==HEALING_POTION:
+    phase="healing_potion"
+    options.clear()
+   else:
+    phase="item"
+    var creatures:=item_creatures()
+    if options.is_empty() or options.any(func(key):return key not in creatures):options=shuffled(creatures).slice(0,3)
   _:return false
  dice-=1
  return true
@@ -247,19 +283,58 @@ var options: Array = []
 var enemy: Array = []
 var enemy_faction := 0
 var in_combat := false
-const STAGES = ["combat","combat","event","shop","combat","power_event","combat","fortune","shop","combat","combat","preparation","preparation","boss"]
+const STAGES = ["combat","combat","event","healer","combat","power_event","combat","fortune","healer","combat","combat","preparation","boss"]
+const WOODED_ROUTES := {1:[0],4:[0,1],5:[2],6:[0,1],7:[0],9:[1]}
+const WASTES_STAGES=["combat","treasure","combat","healer","raiders","shop","combat","power_event","combat","shop","combat","combat","preparation","boss"]
+const WASTES_SALVAGE_RECRUITS=["wastes_caravan_guide","wastes_rescuer","wastes_spineback"]
+const WASTES_SALVAGE_GOLD := 3
+const WASTES_RAIDERS_STEP := 4
+const WASTES_RAIDER_CARD := "adventure_wastes_raider"
+const WASTES_WHITE_RAIDER_CARD := "adventure_wastes_white_raider"
+const WASTES_HAMMER_RAIDER_CARD := "adventure_wastes_hammer_raider"
+const WASTES_RAIDER_RECRUITS := [WASTES_RAIDER_CARD,WASTES_WHITE_RAIDER_CARD,WASTES_HAMMER_RAIDER_CARD]
+const WASTES_RAID_SPELL := "adventure_caravan_raid"
+const WASTES_RAIDER_DECK=[
+ WASTES_RAIDER_CARD,WASTES_RAIDER_CARD,WASTES_RAIDER_CARD,WASTES_RAIDER_CARD,WASTES_RAIDER_CARD,
+ WASTES_WHITE_RAIDER_CARD,WASTES_WHITE_RAIDER_CARD,WASTES_WHITE_RAIDER_CARD,WASTES_WHITE_RAIDER_CARD,
+ WASTES_HAMMER_RAIDER_CARD,WASTES_HAMMER_RAIDER_CARD,
+ WASTES_RAID_SPELL,WASTES_RAID_SPELL,WASTES_RAID_SPELL,WASTES_RAID_SPELL,WASTES_RAID_SPELL,
+]
+const CROSSING_STEP := 2
+const FIRST_MERCHANT_STEP := 5
+const SECOND_MERCHANT_STEP := 7
+
+func is_wastes() -> bool:
+ return adventure_id==WASTES_ADVENTURE
+
+func stages() -> Array:
+ return WASTES_STAGES if is_wastes() else STAGES
+
+func boss_encounter() -> String:
+ return "buried_king" if is_wastes() else "black_dragon"
+
+func combat_board() -> String:
+ if is_wastes():return "wastes"
+ var branch: int=chosen_routes.get(step,0)
+ return "forest" if branch in WOODED_ROUTES.get(step,[]) else "village"
+
+func current_stage_count() -> int:
+ return stages().size() if route_rows.is_empty() else route_rows.size()
 
 func rules() -> Dictionary:
- return {"enabled":true,"powers":powers,"enemy_castle_life":enemy_castle_life(),"life_bonus":permanent_life+account_life+(2 if "battle_hardened" in powers else 0),"equipment":equipment,"current_life":current_life,"encounter":encounter,"farm_blessing":farm_blessing_pending or farm_blessing_all_run,"farm_blessing_persistent":farm_blessing_all_run}
+ return {"enabled":true,"powers":powers,"enemy_castle_life":enemy_castle_life(),"life_bonus":permanent_life+account_life+(2 if "battle_hardened" in powers else 0),"equipment":equipment,"current_life":current_life,"encounter":encounter,"gold":gold,"farm_blessing":farm_blessing_pending or farm_blessing_all_run,"farm_blessing_persistent":farm_blessing_all_run}
 
 func enemy_castle_life() -> int:
  if encounter=="fortune_ambush":return 16
+ if encounter=="wastes_raiders":return 16
+ if encounter=="wastes_elite":return 20
  var duel_index:=0
- for at in range(mini(step,STAGES.size())):
-  if STAGES[at]=="combat":duel_index+=1
+ var route:=stages()
+ for at in range(mini(step,route.size())):
+  if route[at]=="combat":duel_index+=1
  return [12,15,17,18,19,20][mini(duel_index,5)]
 
-func finish_combat(won: bool, remaining_life: int = -1) -> void:
+func finish_combat(won: bool, remaining_life: int = -1, stolen_gold: int = 0) -> void:
  in_combat=false
  saved_duel=null
  victory_sound_pending=won
@@ -267,45 +342,68 @@ func finish_combat(won: bool, remaining_life: int = -1) -> void:
  victory_gold=0
  victory_recovery=0
  last_xp_gained=0
+ if encounter=="wastes_raiders":
+  var taken:=clampi(stolen_gold,0,gold)
+  gold-=taken
+  raider_held_gold+=taken
  if not won:
   phase="retry" if retries_left>0 else "defeat"
   if phase=="defeat":settle_xp("defeat")
   return
  if not xp_awarded_steps.has(step):
-  last_xp_gained=3 if step==STAGES.size()-1 and encounter not in ["bandits","mimic"] else 1
+  var last_step: int=current_stage_count()-1
+  last_xp_gained=3 if step==last_step and encounter not in ["bandits","mimic"] else 1
   pending_xp+=last_xp_gained
   xp_awarded_steps[step]=true
  farm_blessing_pending=false
  if remaining_life >= 0:current_life=clampi(remaining_life,1,max_life())
  var surviving_life:=current_life
  var previous_gold:=gold
- heal(ceili(max_life()*0.20))
+ if step==stages().rfind("combat"):current_life=max_life()
+ else:heal(encounter_recovery())
  gain_victory_gold()
  if encounter=="mimic":
   gold+=3
   extra_item_reward=true
-  reward_message="Você recuperou o tesouro do mímico. Escolha uma carta e depois um equipamento."
+  reward_message=GameLocale.text("Você recuperou o tesouro do mímico. Escolha uma carta e depois recolha o item.")
  elif encounter=="bandits":
   gold+=2
   extra_item_reward=true
-  reward_message="Os bandidos deixaram um equipamento para trás. Escolha uma carta antes de recolhê-lo."
+  reward_message=GameLocale.text("Os bandidos deixaram um item para trás. Escolha uma carta antes de recolhê-lo.")
  elif encounter=="fortune_ambush":
-  reward_message="Os guardiões do santuário tombaram. A saída está livre."
+  reward_message=GameLocale.text("Os guardiões do santuário tombaram. A saída está livre.")
+ elif encounter=="wastes_raiders":
+  gold+=1
+  reward_message=GameLocale.text("Um saqueador se oferece para seguir com a expedição.")
+ elif encounter=="wastes_elite":
+  gold+=2;extra_item_reward=true
+  reward_message=GameLocale.text("Você venceu a guarda das ruínas. Escolha uma carta e recolha o item recuperado.")
  victory_gold=gold-previous_gold
+ if encounter=="wastes_raiders" and raider_held_gold>0:
+  reward_message=GameLocale.text("Você recuperou todo o ouro roubado (%d). ") % raider_held_gold+reward_message
+  gold+=raider_held_gold
+  raider_held_gold=0
  victory_recovery=current_life-surviving_life
  encounter=""
  phase="reward"
  options=reward_options(enemy_faction)
 
 func advance() -> void:
+ if phase=="farm_recruit" or event_art in ["banquet","farm"]:heal(encounter_recovery())
+ if step==potion_expiration_step:potion_expiration_step=-1
  encounter=""
  pending_item=""
  event_art=""
  event_claimed=false
+ chinjorin_stake=0
+ chinjorin_rounds.clear()
+ chinjorin_bet=Chinjorin.Bet.ALL_IN
+ chinjorin_gold_target=0
+ chinjorin_gold_closed=false
  preparation_active=false
  step+=1
  options.clear()
- phase="victory" if step>=STAGES.size() else "map"
+ phase="victory" if step>=current_stage_count() else "map"
  if phase=="victory":settle_xp("victory")
 
 func max_life() -> int:
@@ -313,6 +411,9 @@ func max_life() -> int:
 
 func heal(amount: int) -> void:
  current_life=mini(max_life(),current_life+maxi(0,amount))
+
+func encounter_recovery() -> int:
+ return ceili(max_life()*0.20)
 
 func healer_cost() -> int:
  return ceili(max_life()*0.10)
@@ -333,9 +434,10 @@ func grant_vitality() -> void:
  heal(1)
 
 func enemy_deck_for(f: int, at: int) -> Array:
- var style: int={0:0,3:1,1:2,4:3,5:5,6:6}.get(f,0)
- var meta: Array=FORTUNE_GUARDIANS+["defiled_crypt","rotting_guardian","zombie_helper","sepulchral_tide","wastes_bat","wastes_sandstorm"] if f==CardData.Faction.NECROPOLIS else Match.default_deck(style)
- var duel_number: int=STAGES.slice(0,mini(at+1,STAGES.size())).count("combat")
+ var style: int={0:0,3:1,1:2,4:3,5:5,6:6,7:Match.NECROPOLIS_DECK_STYLE,8:Match.WASTES_DECK_STYLE}.get(f,0)
+ var meta:=Match.default_deck(style)
+ var route:=stages()
+ var duel_number: int=route.slice(0,mini(at+1,route.size())).count("combat")
  if duel_number>=5:return meta
  # Early opponents have short, low-impact lists; later tiers gain meta synergies.
  var pool: Array=[]
@@ -368,20 +470,52 @@ func card_copies(key: String) -> int:
   if Items.base_key(k)==base:count+=1
  return count
 
+func can_find_healing_potion() -> bool:
+ if chinjorin_bet==Chinjorin.Bet.ITEM:return false
+ if step>=0 and step<route_rows.size():
+  var branch: int=chosen_routes.get(step,-1)
+  if branch>=0 and branch<route_rows[step].size() and route_rows[step][branch].get("equipment_only",false):return false
+ return not in_combat and phase!="combat" and current_life<max_life() and item_return_phase.is_empty() and not preparation_active
+
 func prepare_item() -> void:
- var eligible: Array=[]
- var eligible_bases: Array=[]
- for key in deck:
-  var base:=Items.base_key(key)
-  if Match.CARD_DATA[key].card_type==CardData.CardType.CREATURE and base not in eligible_bases:eligible.append(key);eligible_bases.append(base)
+ var eligible:=item_creatures()
+ if pending_item==HEALING_POTION and not can_find_healing_potion():pending_item=""
+ if pending_item.is_empty():
+  var items: Array=Items.CREATURE_LOOT.duplicate() if eligible.size()>=3 else ["charm"]
+  if can_find_healing_potion():items.append(HEALING_POTION)
+  pending_item=shuffled(items)[0]
+ if pending_item==HEALING_POTION:
+  options.clear()
+  phase="healing_potion"
+  return
  if eligible.size()<3:
   eligible=[]
   for key in deck:
    if key not in eligible:eligible.append(key)
   pending_item="charm"
- if pending_item.is_empty():pending_item=shuffled(Items.CREATURE_LOOT)[0]
  options=shuffled(eligible).slice(0,3)
  phase="item"
+
+func drink_healing_potion() -> bool:
+ if phase!="healing_potion" or pending_item!=HEALING_POTION or not can_find_healing_potion():return false
+ heal(POTION_HEALING)
+ advance()
+ return true
+
+func stash_healing_potion() -> bool:
+ if phase!="healing_potion" or pending_item!=HEALING_POTION or not can_find_healing_potion():return false
+ potion_expiration_step=step+1
+ advance()
+ return true
+
+func has_stored_healing_potion() -> bool:
+ return phase=="map" and not in_combat and step==potion_expiration_step
+
+func drink_stored_healing_potion() -> bool:
+ if not has_stored_healing_potion() or current_life>=max_life():return false
+ potion_expiration_step=-1
+ heal(POTION_HEALING)
+ return true
 
 func apply_item(key: String) -> bool:
  if phase!="item" or key not in options or not Items.DEFINITIONS.has(pending_item):return false
@@ -400,13 +534,113 @@ func resolve_bridge(choice: String) -> bool:
   "pay":
    if gold<=0:return false
    var paid: int=gold;gold=0;heal(ceili(max_life()*0.10))
-   event_message="Você pagou %d ouro e recuperou 10%% da vida máxima." % paid
+   event_message=GameLocale.text("Você pagou %d ouro e recuperou 10%% da vida máxima.") % paid
   "flee":return resolve_river()
   "fight":
    encounter="bandits";enemy_faction=3
    enemy=enemy_deck_for(3,5);in_combat=true;phase="combat"
    return true
   _:return false
+ phase="event_result"
+ return true
+
+func take_salvage_gold() -> bool:
+ if phase!="wastes_salvage":return false
+ gold+=WASTES_SALVAGE_GOLD
+ advance()
+ return true
+
+func offer_salvage_recruits() -> bool:
+ if phase!="wastes_salvage":return false
+ options=WASTES_SALVAGE_RECRUITS.duplicate()
+ phase="wastes_salvage_recruit"
+ return true
+
+func recruit_from_salvage(key: String) -> bool:
+ if phase!="wastes_salvage_recruit" or key not in options:return false
+ add_card_to_deck(key)
+ advance()
+ return true
+
+func can_start_chinjorin(bet: int) -> bool:
+ if phase!="chinjorin" or chinjorin_in_progress() or chinjorin_bet==Chinjorin.Bet.ITEM:return false
+ if bet==Chinjorin.Bet.ITEM:return chinjorin_gold_closed and gold>=Chinjorin.ITEM_PRICE and not deck.is_empty()
+ return bet in [Chinjorin.Bet.SINGLE,Chinjorin.Bet.ALL_IN] and not chinjorin_gold_closed and gold>0
+
+func chinjorin_in_progress() -> bool:
+ return chinjorin_stake>0 and chinjorin_rounds.size()<Chinjorin.ROUNDS
+
+func start_chinjorin(bet: int=Chinjorin.Bet.ALL_IN) -> bool:
+ if not can_start_chinjorin(bet):return false
+ if chinjorin_gold_target==0:chinjorin_gold_target=gold*2
+ chinjorin_bet=bet
+ chinjorin_rounds.clear()
+ chinjorin_stake=Chinjorin.ITEM_PRICE if bet==Chinjorin.Bet.ITEM else 1 if bet==Chinjorin.Bet.SINGLE else gold
+ gold-=chinjorin_stake
+ return true
+
+func chinjorin_totals() -> Vector2i:
+ var totals:=Vector2i.ZERO
+ for round in chinjorin_rounds:
+  totals.x+=Chinjorin.score(round.player)
+  totals.y+=Chinjorin.score(round.gambler)
+ return totals
+
+func roll_chinjorin_round() -> bool:
+ if phase!="chinjorin" or not chinjorin_in_progress():return false
+ chinjorin_rounds.append({"player":Chinjorin.roll(rng),"gambler":Chinjorin.roll(rng)})
+ if chinjorin_rounds.size()==Chinjorin.ROUNDS:
+  var totals:=chinjorin_totals()
+  if totals.x==totals.y:gold+=chinjorin_stake
+  elif totals.x>totals.y and chinjorin_bet!=Chinjorin.Bet.ITEM:
+   gold+=2*chinjorin_stake
+   chinjorin_gold_closed=chinjorin_bet==Chinjorin.Bet.ALL_IN or gold>=chinjorin_gold_target
+ return true
+
+func chinjorin_item_won() -> bool:
+ if phase!="chinjorin" or chinjorin_bet!=Chinjorin.Bet.ITEM or chinjorin_rounds.size()!=Chinjorin.ROUNDS:return false
+ var totals:=chinjorin_totals()
+ return totals.x>totals.y
+
+func claim_chinjorin_item() -> bool:
+ if not chinjorin_item_won():return false
+ pending_item=""
+ prepare_item()
+ return true
+
+func leave_chinjorin() -> bool:
+ if phase!="chinjorin" or chinjorin_in_progress() or chinjorin_item_won():return false
+ advance()
+ return true
+
+func resolve_wastes_raiders(choice: String) -> bool:
+ if phase!="raiders" or not is_wastes():return false
+ match choice:
+  "pay":
+   if gold<=0:return false
+   event_message=GameLocale.text("Os saqueadores tomam todo o seu ouro (%d) e liberam a passagem.") % gold
+   gold=0
+  "flee":
+   var roll:=rng.randi_range(0,3)
+   if roll<2:
+    event_message=GameLocale.text("O caminho entre as pedras esconde a expedição. Vocês alcançam a caravana sem perdas.")
+   elif roll==2 and gold>0:
+    var lost:=ceili(gold*0.5)
+    gold-=lost
+    event_message=GameLocale.text("Uma bolsa se rasga na fuga. Você perde %d de ouro.") % lost
+   else:
+    var hurt:=mini(current_life-1,ceili(max_life()*0.15))
+    current_life-=hurt
+    event_message=GameLocale.text("As pedras cedem durante a fuga. Você perde %d de vida.") % hurt if hurt>0 else GameLocale.text("As pedras cedem atrás de vocês. A expedição escapa por pouco.")
+  "fight":
+   encounter="wastes_raiders"
+   enemy_faction=CardData.Faction.LADINO
+   enemy=WASTES_RAIDER_DECK.duplicate()
+   in_combat=true
+   phase="combat"
+   return true
+  _:return false
+ event_art="raiders"
  phase="event_result"
  return true
 
@@ -417,6 +651,7 @@ static func river_outcome_for_roll(roll: int) -> String:
 
 func resolve_river() -> bool:
  if phase not in ["bridge","river"] or event_claimed:return false
+ if step==CROSSING_STEP:chosen_routes[step]=1
  event_claimed=true;river_visits+=1
  river_outcome=river_outcome_for_roll(rng.randi_range(0,99))
  event_art="river"
@@ -424,26 +659,47 @@ func resolve_river() -> bool:
   "negative":
    if gold>0 and rng.randf()<0.5:
     var lost: int=mini(gold,rng.randi_range(1,2));gold-=lost
-    event_message="A correnteza arranca uma bolsa de sua bagagem. Você perde %d ouro, mas todos alcançam a margem." % lost
+    event_message=GameLocale.text("A correnteza arranca uma bolsa de sua bagagem. Você perde %d ouro, mas todos alcançam a margem.") % lost
    else:
     var lost: int=mini(maxi(0,current_life-1),ceili(max_life()*0.15));current_life-=lost
-    event_message="Pedras escorregadias tornam a travessia difícil. Você perde %d de vida. O dano nunca é letal." % lost
+    event_message=GameLocale.text("Pedras escorregadias tornam a travessia difícil. Você perde %d de vida.") % lost
   "positive":
    options=RIVER_CREATURES.duplicate();phase="river_recruit"
-   event_message="Na margem tranquila, uma criatura do rio se aproxima. Escolha um companheiro sem facção para sua expedição."
+   event_message=GameLocale.text("Na margem tranquila, uma criatura do rio se aproxima. Escolha um companheiro sem facção para sua expedição.")
    return true
   "treasure":
    var found: int=rng.randi_range(4,6);gold+=found
    extra_item_reward=true
-   event_message="Sob as raízes da margem, você encontra um cofre perdido: %d ouro e um item para aprimorar suas cartas." % found
+   event_message=GameLocale.text("Sob as raízes da margem, você encontra um cofre perdido: %d ouro e um item.") % found
  phase="event_result"
  return true
 
 func recruit_from_river(key: String) -> bool:
  if phase!="river_recruit" or key not in options or key not in RIVER_CREATURES:return false
- add_card_to_deck(key);apply_account_creature_bonuses()
- event_message="%s se junta à expedição. Criaturas sem facção só são recrutadas em encontros e podem receber itens normalmente." % Match.CARD_DATA[key].title
+ add_card_to_deck(key)
+ event_message=GameLocale.text("%s se junta à expedição. Criaturas sem facção só são recrutadas em encontros e podem receber itens normalmente.") % Match.CARD_DATA[key].display_title()
  options.clear();phase="event_result"
+ return true
+
+func visit_spell_clearing() -> bool:
+ if phase!="map" or not can_visit_spell_clearing():return false
+ var spells:=Match.CARD_DATA.keys().filter(func(key):
+  var card: CardData=Match.CARD_DATA[key]
+  return card.collectible and card.card_type==CardData.CardType.SPELL and not card.neutral_deck_only)
+ options=shuffled(spells).slice(0,3)
+ if options.is_empty():return false
+ phase="spell_clearing"
+ return true
+
+func can_visit_spell_clearing() -> bool:
+ return step==CROSSING_STEP+1 and not clearing_spell_claimed and chosen_routes.get(CROSSING_STEP,-1)==0
+
+func recruit_clearing_spell(key: String) -> bool:
+ if phase!="spell_clearing" or clearing_spell_claimed or key not in options:return false
+ add_card_to_deck(key)
+ clearing_spell_claimed=true
+ options.clear()
+ phase="map"
  return true
 
 func resolve_fortune() -> bool:
@@ -455,23 +711,23 @@ func resolve_fortune() -> bool:
  if fortune_outcome=="luck":
   if effect==0:
    var found: int=rng.randi_range(2,4);gold+=found
-   event_message="Sorte! Uma bolsa esquecida sob a pedra guarda %d ouro." % found
+   event_message=GameLocale.text("Sorte! Uma bolsa esquecida sob a pedra guarda %d ouro.") % found
   elif effect==1:
    var recovered: int=mini(max_life()-current_life,ceili(max_life()*0.25));heal(recovered);dice+=1
-   event_message="Sorte! Uma brisa revigorante restaura %d de vida e você encontra +1 dado para trocar ofertas." % recovered
+   event_message=GameLocale.text("Sorte! Uma brisa revigorante restaura %d de vida e você encontra +1 dado para trocar ofertas.") % recovered
   else:
    extra_item_reward=true;gold+=1
-   event_message="Sorte! O santuário revela um equipamento preservado e 1 ouro. Escolha uma carta para receber o item."
+   event_message=GameLocale.text("Sorte! O santuário revela um item e 1 ouro.")
  else:
   if effect==0:
    fortune_outcome="ambush"
-   event_message="Revés! A oferenda desperta os guardiões mortos do santuário. Eles cercam a saída."
+   event_message=GameLocale.text("Revés! A oferenda desperta os guardiões mortos do santuário. Eles cercam a saída.")
   elif effect==1 and dice>0:
    dice-=1
-   event_message="Revés! Um dado desaparece entre as raízes do santuário. Você perde 1 dado."
+   event_message=GameLocale.text("Revés! Um dado desaparece entre as raízes do santuário. Você perde 1 dado.")
   else:
    var hurt: int=mini(maxi(0,current_life-1),ceili(max_life()*0.15));current_life-=hurt
-   event_message="Revés! A tempestade causa %d de dano à expedição." % hurt if hurt>0 else "Revés! A tempestade leva sua oferenda. Você escapa sem novos ferimentos."
+   event_message=GameLocale.text("Revés! A tempestade causa %d de dano à expedição.") % hurt if hurt>0 else GameLocale.text("Revés! A tempestade leva sua oferenda. Você escapa sem novos ferimentos.")
  phase="event_result"
  return true
 
@@ -498,20 +754,24 @@ func resolve_chest() -> String:
   chest_result="item";pending_item="";prepare_item()
  else:
   chest_result="gold";treasure_roll=rng.randi_range(1,6);gold+=treasure_roll
-  event_message="O baú continha %d ouro." % treasure_roll;phase="event_result"
+  event_message=GameLocale.text("O baú continha %d ouro.") % treasure_roll;phase="event_result"
  return chest_result
 
 func ensure_routes() -> void:
  if not route_rows.is_empty():return
+ if is_wastes():
+  build_wastes_routes()
+  return
  for at in range(STAGES.size()):
   var kind: String=STAGES[at]
   var row: Array=[]
   if kind=="boss":
    row=[{"kind":"boss","faction":5,"deck":Match.default_deck(5),"portrait":"adventure_black_dragon"}]
   elif kind=="preparation":
-   row=[{"kind":"power_event","portrait":"","preparation":true},{"kind":"healer","portrait":"cleric","preparation":true}] if at==STAGES.size()-3 else [{"kind":"item","portrait":"wall_smith","preparation":true},{"kind":"healer","portrait":"cleric","preparation":true}]
+   row=[{"kind":"item","portrait":"wall_smith","preparation":true},{"kind":"power_event","portrait":"","preparation":true}]
   elif kind=="combat":
-   for f in shuffled(PRIMARY_FACTIONS).slice(0,2):
+   var choices: int=1 if at==0 or at==STAGES.rfind("combat") else 2
+   for f in shuffled(PRIMARY_FACTIONS).slice(0,choices):
     var cards: Array=enemy_deck_for(f,at)
     var portrait: String=""
     for key in cards:
@@ -519,31 +779,83 @@ func ensure_routes() -> void:
     if portrait.is_empty():portrait=cards[0]
     row.append({"kind":kind,"faction":f,"deck":cards,"portrait":portrait})
   elif kind=="power_event":row=[{"kind":"power_event","portrait":""},{"kind":"farm","portrait":"generous_peasant"}]
-  elif kind=="shop":row=[{"kind":"shop","portrait":"wise_merchant"},{"kind":"healer","portrait":"cleric"}]
-  elif kind=="fortune":row=[{"kind":"fortune","portrait":""},{"kind":"healer","portrait":"cleric"},{"kind":"treasure","portrait":""}]
+  elif kind=="healer":row=[{"kind":"healer","portrait":"cleric"}]
+  elif kind=="fortune":row=[{"kind":"fortune","portrait":""},{"kind":"treasure","portrait":""},{"kind":"shop","portrait":"wise_merchant"}]
   else:row=[{"kind":"treasure","portrait":"generous_peasant"},{"kind":"healer","portrait":"cleric"}]
   # Wider branches in the first half, narrowing back to two paths near the end.
 
-  if at==2:
+  if at==CROSSING_STEP:
    row=[{"kind":"bridge","portrait":"lightning_rogue"},{"kind":"river","portrait":"adventure_river_fish"}]
+  elif at==CROSSING_STEP+1:
+   row.append({"kind":"spell_clearing","portrait":"astral_flame"})
 
   if kind=="power_event":
    row.append({"kind":"chest","portrait":""})
    row.append({"kind":"item","portrait":"wall_smith"})
+   row.append({"kind":"shop","portrait":"wise_merchant"})
 
+  route_rows.append(row)
+
+func build_wastes_routes() -> void:
+ var duel_factions: Array=[CardData.Faction.WASTES,CardData.Faction.RUIN,CardData.Faction.WASTES,CardData.Faction.NECROPOLIS,CardData.Faction.RUIN,CardData.Faction.NECROPOLIS]
+ var portraits: Array=["wastes_caravan_guide","goblin_raider","wastes_jackal_leader","necromancer_summoner","minotaur_brute","silas_undead_apostle"]
+ var duel_index:=0
+ for at in range(WASTES_STAGES.size()):
+  var kind: String=WASTES_STAGES[at]
+  var row: Array=[]
+  match kind:
+   "combat":
+    var opponent: int=duel_factions[duel_index]
+    var cards:=enemy_deck_for(opponent,at)
+    var portrait: String=portraits[duel_index]
+    if portrait not in cards:
+     for key in cards:
+      var card: CardData=Match.CARD_DATA[key]
+      if card.faction==opponent and card.card_type==CardData.CardType.CREATURE:
+       portrait=key
+       break
+    row.append({"kind":"combat","faction":opponent,"deck":cards,"portrait":portrait})
+    if duel_index==2:
+     row[0].title="Patrulha das Dunas"
+     var elite:=enemy_deck_for(CardData.Faction.NECROPOLIS,WASTES_STAGES.rfind("combat"))
+     var recruit:=elite.find("wastes_bat")
+     if recruit>=0:elite[recruit]="wastes_anubite_stalker"
+     row.append({"kind":"combat","faction":CardData.Faction.NECROPOLIS,"deck":elite,"portrait":"rotting_guardian","title":"Guarda das Ruínas · elite","encounter":"wastes_elite"})
+    duel_index+=1
+   "boss":row.append({"kind":"boss","faction":CardData.Faction.NECROPOLIS,"deck":[],"portrait":"adventure_buried_king","title":"Nádir, o Rei Sepultado"})
+   "raiders":row.append({"kind":kind,"portrait":WASTES_RAIDER_CARD,"title":"Saqueadores das Dunas"})
+   "preparation":
+    row.append({"kind":"item","portrait":"wastes_camel","preparation":true})
+    row.append({"kind":"power_event","portrait":"wastes_sandstorm","preparation":true})
+   "treasure":
+    row.append({"kind":kind,"portrait":"","title":"Tesouro das Dunas"})
+    row.append({"kind":"item","portrait":"wastes_camel","title":"Oficina Soterrada","equipment_only":true})
+   "power_event":
+    row.append({"kind":kind,"portrait":"wastes_sandstorm"})
+    row.append({"kind":"wastes_salvage","portrait":"wastes_caravan_guide","title":"Caravana Soterrada"})
+    row.append({"kind":"chinjorin","portrait":"","title":"Mesa de Chinjorin"})
+   _:row.append({"kind":kind,"portrait":""})
   route_rows.append(row)
 
 func linked(at: int, source: int, target: int) -> bool:
  if at<0 or at>=route_rows.size()-1:return false
  var a: int=route_rows[at].size();var b: int=route_rows[at+1].size()
  if source<0 or source>=a or target<0 or target>=b:return false
- if STAGES[at+1]=="fortune":return true
+ if is_wastes():return true
+ if route_rows[at][source].kind=="spell_clearing":return false
+ if route_rows[at+1][target].kind=="spell_clearing":return route_rows[at][source].kind=="bridge"
+ if at+1==CROSSING_STEP:return true
+ if route_rows[at+1][target].kind=="shop":return true
+ if at+1==STAGES.find("fortune"):return true
+ # The roadside shop is reachable from both branches and does not shift the other paths.
+ if at+1==FIRST_MERCHANT_STEP and route_rows[at+1].back().kind=="shop":b-=1
  # Each route has neighbours; expansion and convergence are actual connections.
  var nearest: int=clampi(roundi(float(source)*float(b-1)/maxi(1,a-1)),0,b-1)
  return absi(target-nearest)<=1
 
 func route_available(index: int) -> bool:
  if step<0 or step>=route_rows.size() or index<0 or index>=route_rows[step].size():return false
+ if route_rows[step][index].kind=="spell_clearing":return can_visit_spell_clearing()
  if step==0 or not chosen_routes.has(step-1):return true
  return linked(step-1,int(chosen_routes[step-1]),index)
 
@@ -551,15 +863,16 @@ func route_available(index: int) -> bool:
 
 
 func apply_account_creature_bonuses() -> void:
- # Called after the draft and after recruitment if the initial list had no creature.
- for perk in ["creature_life","creature_attack"]:
+ if account_creatures_applied==account_creature_bonuses:return
+ var training_ids: Array=Items.TRAINING_ITEMS.values()
+ var candidates: Array=item_creatures().filter(func(key):
+  var grants: Array=card_item_grants.get(Items.base_key(key),[])
+  return not grants.any(func(granted):return granted.item in training_ids))
+ for perk in Items.TRAINING_ITEMS:
   while int(account_creatures_applied[perk])<int(account_creature_bonuses[perk]):
-   var candidates: Array=[]
-   for i in range(deck.size()):
-    if Match.CARD_DATA[deck[i]].card_type==CardData.CardType.CREATURE:candidates.append(i)
-   if candidates.is_empty():break
-   var at: int=candidates[rng.randi_range(0,candidates.size()-1)]
-   deck[at]=Items.enhance(deck[at],"training_health" if perk=="creature_life" else "training_attack")
+   if candidates.is_empty():return
+   var key: String=candidates.pop_at(rng.randi_range(0,candidates.size()-1))
+   grant_card_item(key,Items.TRAINING_ITEMS[perk],false)
    account_creatures_applied[perk]+=1
 
 func use_extra_life() -> bool:
@@ -592,13 +905,12 @@ func visit_farm_recruits() -> void:
   if card.collectible and card.card_type==CardData.CardType.CREATURE and card.faction==CardData.Faction.VILLAGER and not card.neutral_deck_only:available.append(key)
  options=shuffled(available).slice(0,3)
  if options.is_empty():
-  gold+=1;event_message="Não há recrutas disponíveis hoje. O fazendeiro oferece 1 ouro em agradecimento.";phase="event_result"
+  gold+=1;event_message=GameLocale.text("Não há recrutas disponíveis hoje. O fazendeiro oferece 1 ouro em agradecimento.");event_art="farm";phase="event_result"
  else:phase="farm_recruit"
 
 func recruit_from_farm(key: String) -> bool:
  if phase!="farm_recruit" or key not in options:return false
  add_card_to_deck(key)
- apply_account_creature_bonuses()
  advance()
  return true
 
@@ -609,10 +921,10 @@ func gift_farmer(large: bool=false) -> bool:
  if large:
   farm_blessing_all_run=true
   farm_blessing_pending=false
-  event_message="Seu grande presente de 4 ouro ajuda toda a família. Em agradecimento, a Camponesa Generosa prepara um banquete para seus aliados. Suas criaturas recebem +1 de vida atual e máxima em todos os combates restantes desta expedição."
+  event_message=GameLocale.text("Seu grande presente de 4 ouro ajuda toda a família. Em agradecimento, a Camponesa Generosa prepara um banquete para seus aliados. Suas criaturas recebem +1 de vida atual e máxima em todos os combates restantes desta expedição.")
  else:
   farm_blessing_pending=true
-  event_message="Seu presente de 2 ouro é recebido com um sorriso. A Camponesa Generosa serve uma refeição farta aos viajantes. Suas criaturas recebem +1 de vida atual e máxima no próximo combate."
+  event_message=GameLocale.text("Seu presente de 2 ouro é recebido com um sorriso. A Camponesa Generosa serve uma refeição farta aos viajantes. Suas criaturas recebem +1 de vida atual e máxima no próximo combate.")
  event_art="banquet"
  phase="event_result"
  return true
@@ -625,6 +937,7 @@ func leave_closed_chest() -> bool:
 func generate_shop() -> void:
  if shop_step!=step:
   shop_step=step;shop_premium_sold=false;shop_premium_key=""
+  shop_remaining.clear()
   var available: Array=Match.CARD_DATA.keys().filter(func(key):return Match.CARD_DATA[key].collectible and not Match.CARD_DATA[key].neutral_deck_only)
   generate_shop_groups(available)
   var premium: Array=available.filter(func(key):return Match.CARD_DATA[key].card_type==CardData.CardType.CREATURE)
@@ -633,8 +946,29 @@ func generate_shop() -> void:
    shop_premium_key=Items.enhance(apply_card_items(shuffled(premium)[0]),shuffled(Items.CREATURE_LOOT)[0])
  phase="shop"
 
+func can_reopen_shop(at: int,branch: int) -> bool:
+ if phase!="map" or at!=step-1 or at!=shop_step or chosen_routes.has(step):return false
+ return at>=0 and at<route_rows.size() and branch>=0 and branch<route_rows[at].size() and route_rows[at][branch].kind=="shop" and chosen_routes.get(at,-1)==branch
+
+func reopen_shop(at: int,branch: int) -> bool:
+ if not can_reopen_shop(at,branch):return false
+ options=shop_remaining.duplicate()
+ phase="shop"
+ return true
+
+func leave_shop() -> void:
+ shop_remaining=options.duplicate()
+ if step==shop_step:advance()
+ else:
+  options.clear()
+  phase="map"
+
 static func merchant_at(at: int) -> Dictionary:
- return MERCHANTS[0 if at<=STAGES.find("shop") else 1]
+ return MERCHANTS[0 if at<=FIRST_MERCHANT_STEP else 1]
+
+func expedition_merchant(at: int) -> Dictionary:
+ if is_wastes():return {"name":GameLocale.text("Kharim das Dunas"),"location":GameLocale.text("Caravana dos Ermos"),"art":"res://assets/ui/adventure-wastes-merchant.png","greeting":GameLocale.text("Compre agora. A próxima tempestade não espera por ninguém.")}
+ return merchant_at(at)
 
 func premium_pool_for_roll(available: Array,roll: float) -> Array:
  var initial: int=int(shop_groups[0].factions[0]) if not shop_groups.is_empty() else faction
@@ -701,7 +1035,6 @@ func buy_premium_card(key: String) -> bool:
  add_card_to_deck(base)
  grant_card_item(base,item)
  shop_premium_sold=true;shop_premium_key=""
- apply_account_creature_bonuses()
  return true
 
 
@@ -712,9 +1045,9 @@ func market_price(key: String,with_item: bool=false) -> int:
  return base_price+(2 if with_item else 0)
 
 func add_card_to_deck(key: String) -> String:
- var improved:=apply_card_items(key)
- deck.append(improved)
- return improved
+ deck.append(apply_card_items(key))
+ if phase!="draft" or deck.size()>=draft_curve.size():apply_account_creature_bonuses()
+ return deck.back()
 
 func apply_card_items(key: String) -> String:
  var base:=Items.base_key(key)
@@ -730,7 +1063,7 @@ func apply_card_items(key: String) -> String:
   Match.CARD_DATA[key].set_meta("adventure_run_item_grants",applied.duplicate())
  return key
 
-func grant_card_item(key: String,item: String) -> void:
+func grant_card_item(key: String,item: String,record_equipment: bool=true) -> void:
  var base:=Items.base_key(key)
  item_grant_serial+=1
  if not card_item_grants.has(base):card_item_grants[base]=[]
@@ -740,7 +1073,7 @@ func grant_card_item(key: String,item: String) -> void:
   if Items.base_key(deck[at])==base:
    deck[at]=apply_card_items(deck[at])
    representative=deck[at]
- equipment.append({"card":representative,"item":item,"base":base})
+ if record_equipment:equipment.append({"card":representative,"item":item,"base":base})
 
 func settle_xp(reason: String) -> bool:
  if xp_settled:return true

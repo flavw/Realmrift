@@ -10,6 +10,7 @@ attack = 2
 health = 3
 artwork = ExtResource("2")
 creature_type = 1
+field_artwork_focus = Vector2(0.5, 0.36)
 harvest = 1
 lore = "Quanto maior a colheita, maior o entusiasmo. E o boi."
 title = "Boi da Colheita"

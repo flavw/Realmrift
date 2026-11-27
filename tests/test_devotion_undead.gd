@@ -12,11 +12,11 @@ func _initialize() -> void:
    var enemy=m.spawn_unit(1-side,"dawn_devotee")
    var victim=m.spawn_unit(target_side,"zombie_helper");victim.health=8;victim.max_health=8
    var target_index: int=m.players[target_side].board.find(victim)
-   assert(m.heal(side,0,target_index,target_side))
+   assert(m.heal(side,0,target_index,target_side,true))
    assert(victim.health==7 and devotee.attack==2 and enemy.attack==1)
    assert(m.last_action.devotion_buffs.size()==1 and m.last_action.devotion_buffs[0].side==side)
-   devotee.ready=true;victim.antimagic=1
-   assert(m.heal(side,0,target_index,target_side))
+   devotee.quick_heal_used=false;victim.antimagic=1
+   assert(m.heal(side,0,target_index,target_side,true))
    assert(victim.health==7 and devotee.attack==2 and not m.last_action.has("devotion_buffs"))
    m.players[side].hand=["restoring_light"]
    assert(m.cast(side,0,target_side,target_index))

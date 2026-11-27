@@ -28,10 +28,10 @@ func verify() -> void:
  assert(gems.columns==5 and gems.get_child_count()==10)
  assert(main.find_child("TemporaryMana",true,false).text=="+1")
  var board=main.board_background
- assert(board.BACKGROUNDS.size()==3 and board.background!=null)
- var previous=board.background_index
+ assert(board.BACKGROUNDS.size()==7 and board.background!=null)
+ var previous: String=board.background_id
  board.choose_random_background()
- assert(board.background_index!=previous and board.background!=null)
+ assert(board.background_id!=previous and board.background!=null)
  main.queue_free();await process_frame
  print("OK: cursor respeita mana e prontidão; moldura e mesas.")
  quit()

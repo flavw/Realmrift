@@ -6,14 +6,14 @@
 [resource]
 script = ExtResource("1")
 cost = 4
-attack = 2
-health = 3
+attack = 3
+health = 2
 artwork = ExtResource("2")
 artwork_focus = Vector2(0.5, 0.4)
 creature_type = 5
-envenom = 1
 faction = 6
 field_artwork_focus = Vector2(0.5, 0.32)
+first_counter = true
 lore = "Elfos raramente caminham com humanos; ela encontrou na natureza uma razão para fazê-lo."
 reach = true
 title = "Elfa da Aliança Verde"

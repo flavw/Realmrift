@@ -12,7 +12,7 @@ static func toggle(window: Window) -> void:
   window.position=bounds.position+(bounds.size-window.size)/2
  else:window.mode=Window.MODE_FULLSCREEN
  for control in window.get_tree().get_nodes_in_group("display_mode_buttons"):
-  control.text="Modo janela · F11" if is_fullscreen(window) else "Tela cheia · F11"
+  control.text=GameLocale.text("Modo janela · F11") if is_fullscreen(window) else GameLocale.text("Tela cheia · F11")
 
 func _input(event: InputEvent) -> void:
  if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:

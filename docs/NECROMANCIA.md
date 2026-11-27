@@ -6,11 +6,11 @@ Habilidades Cura e Luz Restauradora podem atingir Mortos-vivos aliados ou inimig
 
 **Necromante do Véu**: facção Necrópole, tipo Humano, custo 4, ataque 2, vida 4. Ela não conta como Monstro.
 
-- **Chamado**: se ao menos um Humano inimigo morreu nesta partida, invoque um Carniçal 2/2. Deve haver espaço após a Necromante entrar; sem espaço ou sem a condição, somente ela entra.
+- **Chamado**: se um Humano aliado ou inimigo morreu nesta partida, invoque um Carniçal 3/2 se houver espaço após a Necromante entrar.
 
-**Carniçal**: aldeão, Morto-vivo, 2/2, entra esgotado. É uma criatura invocada, não colecionável: não ocupa espaço de deck, não aparece na coleção para montagem, mas seu recurso e sua arte podem ser editados na galeria. Não tem Chamado nem outras habilidades.
+**Carniçal**: Morto-vivo 3/2 da Necrópole. Entra esgotado e é exclusivo de invocações.
 
-A condição usa as mortes do lado inimigo, incluindo combate, contra-ataque, magia, veneno ou perda de vida pela saída de outra fonte. Mortes de Humanos aliados e de criaturas inimigas de outros tipos não contam. A condição permanece satisfeita até o fim da partida, e cada morte é registrada uma única vez. A Necromante continua Humana para essa regra caso morra do lado inimigo.
+Mortes de Humanos de ambos os lados contam, inclusive a da própria Necromante. Uma vez satisfeita, a condição vale até o fim da partida.
 
 A receita Horda das Brumas da IA inclui duas Necromantes no lugar dos Familiares Rúnicos. Decks salvos permanecem preservados.
 

@@ -59,4 +59,4 @@ func redraw_values() -> void:
   label.position = Vector2(x,0)
   label.size = Vector2(widths[i],size.y)
   x += widths[i]
- tooltip_text = "Ataque %d (base %d) / Vida %d de %d (base %d)" % [values[0],values[2],values[1],values[4],values[3]]
+ tooltip_text = GameLocale.text("Ataque %d (base %d) / Vida %d de %d (base %d)") % [values[0],values[2],values[1],values[4],values[3]]

@@ -10,7 +10,7 @@
 
 A tela de XP agora mostra uma ficha para cada nível alcançado durante a animação, com ícone, título e descrição do que foi desbloqueado. A lista cresce quando vários níveis são ganhos de uma vez. O botão indica **Escolher melhoria** quando há uma escolha pendente.
 
-Os marcos mantêm as regras existentes: nível 3 dá uma tentativa extra por expedição, níveis 4 e 8 dão +1 dado inicial e nível 5 dá um item inicial após o draft. Esses níveis não oferecem melhorias menores. Os demais níveis mostram as duas melhorias disponíveis ou o bônus já escolhido. Escolher uma melhoria também exibe um recibo temporário com seu nome e efeito.
+O nível 3 dá uma tentativa extra por expedição, os níveis 4, 8, 12, 16 e 20 dão +1 dado inicial e o nível 5 dá um item inicial após o draft. Economias concede automaticamente +1 ouro inicial nos níveis 7, 10, 11, 13 e 17. Nos níveis 2, 14 e 19, o jogador escolhe entre Treino de resistência e Treino de força. Escolher uma melhoria também exibe um recibo temporário com seu nome e efeito.
 
 ## Interface
 

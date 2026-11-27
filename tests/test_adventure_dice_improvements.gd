@@ -16,7 +16,9 @@ func verify():
  for faction in [0,1,3,4,5,6,7,8]:
   run.faction=faction
   for n in range(20):
+   run.draft_curve[0]=1+n%5
    run.dice=1;assert(run.reroll_draft())
+   assert(run.options.filter(func(key):return Match.CARD_DATA[key].faction==faction).size()>=2)
    for key in run.options:
     assert(Match.faction_allowed(faction,Match.CARD_DATA[key].faction))
     costs[Match.CARD_DATA[key].cost]=true
@@ -33,7 +35,7 @@ func verify():
  Save.enabled=false;State.current=State.new();State.current.phase="draft";State.current.faction=0
  var view=load("res://adventure.tscn").instantiate();root.add_child(view)
  await process_frame;await process_frame
- assert(view.find_child("DraftReroll",true,false)!=null and view.find_child("SaveAndLeaveExpedition",true,false)!=null and view.find_child("AbandonExpeditionIcon",true,false)!=null)
+ assert(view.find_child("DraftReroll",true,false)!=null and view.find_child("SaveAndLeaveExpedition",true,false)==null and view.find_child("AbandonExpeditionIcon",true,false)==null)
  var card=view.find_child("AdventureCardChoices",true,false).get_child(0).get_child(0)
  assert(card.custom_minimum_size.x>=320)
  view.reroll_draft();assert(State.current.dice==1)
@@ -41,6 +43,7 @@ func verify():
  assert(view.find_child("AdventurePower_first_three_keywords",true,false).icon!=null)
  State.current.phase="map";State.current.options=[];view.render();await process_frame
  assert(view.find_child("AdventureMapTopSpace",true,false)!=null and view.find_child("AdventureMapScroll",true,false)!=null)
+ assert(view.find_child("SaveAndLeaveExpedition",true,false)!=null)
  view.queue_free();Save.enabled=true;DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.path))
  print("OK: dados e persistência, seleção, botões, ícones, mapa, Alcance e Troll.")
  quit()

@@ -1,11 +1,19 @@
 extends RefCounted
+const MAX_LEVEL:=20
+const DICE_MILESTONES=[4,8,12,16,20]
+const ECONOMY_MILESTONES=[7,10,11,13,17]
+const MILESTONES=[3,5]+DICE_MILESTONES+ECONOMY_MILESTONES
+const FIRST_VITALITY_LEVEL:=6
+const VITALITY_INTERVAL:=3
+const TRAINING_LEVELS=[2,14,19]
+const TRAINING_CHOICES=["creature_life","creature_attack"]
 
 # Account progression, isolated from decks and duel-vs-AI saves.
 const BONUSES={
  "life":{"name":"Vitalidade","description":"+1 de vida máxima no início de cada nova expedição."},
  "gold":{"name":"Economias","description":"+1 ouro inicial em cada nova expedição."},
- "creature_life":{"name":"Treino de resistência","description":"Uma criatura aleatória do deck inicial ganha +1 de vida naquela expedição."},
- "creature_attack":{"name":"Treino de força","description":"Uma criatura aleatória do deck inicial ganha +1 de ataque naquela expedição."}
+ "creature_life":{"name":"Treino de resistência","description":"Escolhe uma carta de criatura aleatória ainda sem treino. Todas as cópias ganham +1 de vida na expedição."},
+ "creature_attack":{"name":"Treino de força","description":"Escolhe uma carta de criatura aleatória ainda sem treino. Todas as cópias ganham +1 de ataque na expedição."}
 }
 var path: String
 var xp := 0
@@ -29,34 +37,50 @@ func level() -> int:
 static func level_at_xp(total: int) -> int:
  var result:=1
  var remaining:=maxi(0,total)
- while remaining>=xp_cost(result):
+ while result<MAX_LEVEL and remaining>=xp_cost(result):
   remaining-=xp_cost(result)
   result+=1
  return result
 
-func reward_for_level(value: int) -> Dictionary:
+static func milestone_reward(value: int) -> Dictionary:
+ if grants_vitality(value):
+  var reward := {"level":value,"title":GameLocale.text("Vitalidade"),"description":GameLocale.text(BONUSES.life.description),"icon":"item-heart","kind":"milestone"}
+  if value in DICE_MILESTONES:
+   reward.title=GameLocale.text("Vitalidade e dado inicial")
+   reward.description+=GameLocale.text(" Receba também +1 dado inicial por expedição.")
+  return reward
+ if value in DICE_MILESTONES:
+  return {"level":value,"title":GameLocale.text("Mais uma oportunidade"),"description":GameLocale.text("+1 dado inicial em cada nova expedição, para trocar ofertas de cartas, poderes ou itens."),"icon":"hud-dice","kind":"milestone"}
+ if value in ECONOMY_MILESTONES:
+  return {"level":value,"title":BONUSES.gold.name,"description":BONUSES.gold.description,"icon":"adventure-gold-icon","kind":"milestone"}
  match value:
-  3:return {"level":value,"title":"Uma nova chance","description":"+1 vida extra em cada nova expedição: permite tentar novamente após uma derrota.","icon":"item-heart","kind":"milestone"}
-  4,8:return {"level":value,"title":"Mais uma oportunidade","description":"+1 dado inicial em cada nova expedição, para trocar ofertas de cartas, poderes ou itens.","icon":"hud-dice","kind":"milestone"}
-  5:return {"level":value,"title":"Equipamento inicial","description":"+1 item aleatório no início de cada nova expedição, escolhido depois de montar o deck.","icon":"item-shield","kind":"milestone"}
- if value<2:return {}
+  3:return {"level":value,"title":GameLocale.text("Uma nova chance"),"description":GameLocale.text("+1 vida extra em cada nova expedição: permite tentar novamente após uma derrota."),"icon":"item-heart","kind":"milestone"}
+  5:return {"level":value,"title":GameLocale.text("Equipamento inicial"),"description":GameLocale.text("+1 item aleatório no início de cada nova expedição, escolhido depois de montar o deck."),"icon":"item-shield","kind":"milestone"}
+ return {}
+
+func reward_for_level(value: int) -> Dictionary:
+ if value<2 or value>MAX_LEVEL:return {}
+ var milestone:=milestone_reward(value)
+ if not milestone.is_empty():return milestone
  var chosen: String=String(claimed.get(str(value),""))
  if BONUSES.has(chosen):
   return {"level":value,"title":BONUSES[chosen].name,"description":BONUSES[chosen].description,"icon":"growth-icon","kind":"chosen"}
- ensure_offers()
- var options: Array=offers.get(str(value),[])
- var names: PackedStringArray=[]
- for key in options:names.append(BONUSES[key].name)
- return {"level":value,"title":"Uma melhoria permanente à sua escolha","description":"Escolha entre "+" ou ".join(names)+". O bônus valerá nas próximas expedições.","icon":"growth-icon","kind":"choice"}
+ if value in TRAINING_LEVELS:
+  return {"level":value,"title":GameLocale.text("Uma melhoria permanente à sua escolha"),"description":GameLocale.text("Escolha entre Treino de resistência ou Treino de força. O bônus valerá nas próximas expedições."),"icon":"growth-icon","kind":"choice"}
+ return {}
 
 func rewards_since(previous_xp: int) -> Array:
  var rewards: Array=[]
- for value in range(level_at_xp(previous_xp)+1,level()+1):rewards.append(reward_for_level(value))
+ for value in range(level_at_xp(previous_xp)+1,level()+1):
+  var reward:=reward_for_level(value)
+  if not reward.is_empty():rewards.append(reward)
  return rewards
 
 func xp_in_level() -> int:
+ var current_level:=level()
+ if current_level==MAX_LEVEL:return xp_cost(current_level)
  var remaining:=xp
- for value in range(1,level()):remaining-=xp_cost(value)
+ for value in range(1,current_level):remaining-=xp_cost(value)
  return remaining
 
 func extra_lives() -> int:
@@ -66,33 +90,32 @@ func initial_items() -> int:
  return 1 if level()>=5 else 0
 
 func initial_dice_bonus() -> int:
- return int(level()>=4)+int(level()>=8)
+ var current_level:=level()
+ return DICE_MILESTONES.filter(func(value):return current_level>=value).size()
 
 static func is_milestone(value: int) -> bool:
- return value in [3,4,5,8]
+ return value in MILESTONES or grants_vitality(value)
+
+static func grants_vitality(value: int) -> bool:
+ return value>=FIRST_VITALITY_LEVEL and value<=MAX_LEVEL and (value-FIRST_VITALITY_LEVEL)%VITALITY_INTERVAL==0
+
+func initial_vitality_bonus() -> int:
+ return maxi(0,1+floori(float(level()-FIRST_VITALITY_LEVEL)/VITALITY_INTERVAL))
 
 func ensure_offers() -> void:
  # Fixed milestones replace minor bonuses, including previous-version choices.
- for value in [3,5]:
-  claimed.erase(str(value))
-  offers.erase(str(value))
- for value in [4,8]:offers.erase(str(value))
- for value in range(2,level()+1):
+ for value in [3,5]:claimed.erase(str(value))
+ offers.clear()
+ var current_level:=level()
+ for value in TRAINING_LEVELS:
+  if value>current_level:break
   var key:=str(value)
-  if claimed.has(key) or is_milestone(value):continue
-  if offers.has(key) and offers[key] is Array and offers[key].size()==2 and offers[key][0]!=offers[key][1] and offers[key].all(func(b):return BONUSES.has(b)):continue
-  var keys: Array=BONUSES.keys()
-  var rng:=RandomNumberGenerator.new()
-  rng.seed=24681357+value*97
-  for i in range(keys.size()-1,0,-1):
-   var j:=rng.randi_range(0,i)
-   var temporary=keys[i];keys[i]=keys[j];keys[j]=temporary
-  offers[key]=keys.slice(0,2)
+  if not claimed.has(key):offers[key]=TRAINING_CHOICES.duplicate()
 
 func pending_choice() -> Dictionary:
  ensure_offers()
- for value in range(2,level()+1):
-  if not is_milestone(value) and not claimed.has(str(value)):return {"level":value,"options":offers[str(value)].duplicate()}
+ for value in TRAINING_LEVELS:
+  if offers.has(str(value)):return {"level":value,"options":offers[str(value)].duplicate()}
  return {}
 
 func choose_bonus(key: String) -> bool:
@@ -118,7 +141,9 @@ func credit_expedition(id: String,amount: int) -> bool:
  return false
 
 func totals() -> Dictionary:
- var result: Dictionary={"life":0,"gold":0,"creature_life":0,"creature_attack":0}
+ var current_level:=level()
+ var economy_bonus: int=ECONOMY_MILESTONES.filter(func(value):return current_level>=value).size()
+ var result: Dictionary={"life":initial_vitality_bonus(),"gold":economy_bonus,"creature_life":0,"creature_attack":0}
  for value in claimed.values():
   if result.has(value):result[value]+=1
  return result
@@ -126,17 +151,16 @@ func totals() -> Dictionary:
 func load_saved() -> void:
  if not FileAccess.file_exists(path):return
  var file:=FileAccess.open(path,FileAccess.READ)
- if file==null:last_error="Não foi possível ler o progresso da aventura.";return
+ if file==null:last_error=GameLocale.text("Não foi possível ler o progresso da aventura.");return
  var data=JSON.parse_string(file.get_as_text())
  if not data is Dictionary:
-  last_error="O arquivo de progresso da aventura é inválido.";return
+  last_error=GameLocale.text("O arquivo de progresso da aventura é inválido.");return
  if not (data.get("xp",null) is float or data.get("xp",null) is int):
-  last_error="O arquivo de progresso da aventura é inválido.";return
+  last_error=GameLocale.text("O arquivo de progresso da aventura é inválido.");return
  xp=clampi(int(data.xp),0,1000000)
  if data.get("claimed") is Dictionary:
   for key in data.claimed:
    if String(key).is_valid_int() and int(key)>=2 and int(key)<=level() and int(key) not in [3,5] and BONUSES.has(data.claimed[key]):claimed[String(key)]=data.claimed[key]
- if data.get("offers") is Dictionary:offers=data.offers.duplicate(true)
  if data.get("credited_expeditions") is Dictionary:credited_expeditions=data.credited_expeditions.duplicate()
 
 func persist() -> bool:
@@ -144,12 +168,12 @@ func persist() -> bool:
  last_error=""
  var temporary: String=path+".tmp"
  var file:=FileAccess.open(temporary,FileAccess.WRITE)
- if file==null:last_error="Não foi possível salvar o progresso da aventura.";return false
+ if file==null:last_error=GameLocale.text("Não foi possível salvar o progresso da aventura.");return false
  file.store_string(JSON.stringify({"version":3,"xp":xp,"claimed":claimed,"offers":offers,"credited_expeditions":credited_expeditions},"  "))
  file.flush()
- if file.get_error()!=OK:last_error="Não foi possível gravar o progresso da aventura.";return false
+ if file.get_error()!=OK:last_error=GameLocale.text("Não foi possível gravar o progresso da aventura.");return false
  file.close()
- if DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))!=OK:last_error="Não foi possível concluir o salvamento do progresso.";return false
+ if DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))!=OK:last_error=GameLocale.text("Não foi possível concluir o salvamento do progresso.");return false
  return true
 
 

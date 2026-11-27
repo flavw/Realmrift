@@ -40,22 +40,26 @@ func verify() -> void:
  assert(preload("res://scripts/faction_names.gd").name_for(9)=="Sem facção")
  var run=State.new();run.deck=Match.default_deck(0);run.ensure_routes()
  assert(State.STAGES.count("combat")==6 and State.STAGES.count("boss")==1)
- assert(State.STAGES.count("shop")==2)
+ var map=MapView.new();map.configure(run)
  var shops:=0
  for at in range(run.route_rows.size()):
   for node in run.route_rows[at]:
    if node.kind=="shop":shops+=1
   if at==run.route_rows.size()-1:continue
   for branch in range(run.route_rows[at].size()):
+   if run.route_rows[at][branch].kind=="spell_clearing":continue
    var choices:=0
    for target in range(run.route_rows[at+1].size()):
-    if run.linked(at,branch,target):choices+=1
-   assert(choices>=mini(2,run.route_rows[at+1].size()))
+    if run.linked(at,branch,target):
+     choices+=1
+     assert(map.node_center(at,branch).x<map.node_center(at+1,target).x)
+   assert(choices>0)
  assert(shops==2)
- var map=MapView.new();map.configure(run)
  assert(map.custom_minimum_size.x>3000 and map.custom_minimum_size.y>900)
  assert(map.node_center(2,0).x/map.MAP_SIZE.x>0.18 and map.node_center(2,0).x/map.MAP_SIZE.x<0.21)
  assert(map.node_center(2,1).y>map.node_center(2,0).y)
+ assert(map.node_center(3,1).y<map.node_center(2,0).y and map.node_center(3,1).x<map.node_center(3,0).x)
+ assert(run.linked(2,0,1) and not run.linked(2,1,1))
  var centers: Array=[]
  for at in range(run.route_rows.size()):
   for branch in range(run.route_rows[at].size()):
@@ -66,10 +70,12 @@ func verify() -> void:
  # The treasure's item is delivered once, with no unrelated generic reward.
  var treasure=outcomes.treasure;State.current=treasure
  var view=View.new();root.add_child(view)
+ treasure.current_life=treasure.max_life()
  view.finish_event();assert(treasure.phase=="item" and not treasure.extra_item_reward and treasure.options.size()==3)
  assert(treasure.apply_item(treasure.options[0]) and treasure.step==1)
  view.queue_free();State.current=null
  await process_frame;await process_frame
+ await verify_healer_after_crossing()
  # Save recruitment and equipped copies using the real expedition serializer.
  Save.enabled=true;Save.path="res://work/river-polish.save"
  positive.grant_card_item("adventure_river_fish","heart")
@@ -85,3 +91,56 @@ func verify() -> void:
  assert(game.players[0].hand.size()+game.players[0].deck.size()==restored.deck.size())
  print("OK: rio 50/25/25, efeitos únicos, recrutas exclusivos, Matilha, tesouro com item, duas lojas e caminhos conectados.")
  quit()
+
+func verify_healer_after_crossing() -> void:
+ root.size=Vector2i(1920,1080)
+ var seeds: Dictionary={}
+ var probe:=RandomNumberGenerator.new()
+ for seed_value in range(100):
+  probe.seed=seed_value
+  seeds[State.river_outcome_for_roll(probe.randi_range(0,99))]=seed_value
+ assert(seeds.size()==3)
+ var near_defeat=State.new();near_defeat.phase="river";near_defeat.current_life=1;near_defeat.gold=0
+ near_defeat.rng.seed=seeds.negative
+ assert(near_defeat.resolve_river() and near_defeat.current_life==1 and not near_defeat.event_message.contains("letal"))
+ var crossing=State.new();crossing.faction=CardData.Faction.WARRIOR;crossing.deck=Match.default_deck(0)
+ crossing.step=State.CROSSING_STEP;crossing.phase="map";State.current=crossing
+ var crossing_view=load("res://adventure.tscn").instantiate();root.add_child(crossing_view)
+ assert(not crossing.visit_spell_clearing())
+ crossing_view.choose_route(0);crossing_view.bridge_choice("pay");crossing_view.finish_event()
+ assert(crossing.step==State.CROSSING_STEP+1 and crossing.route_available(0) and crossing.route_available(1))
+ crossing_view.choose_route(1)
+ assert(crossing.phase=="spell_clearing" and crossing.options.size()==3)
+ for key in crossing.options:assert(Match.CARD_DATA[key].card_type==CardData.CardType.SPELL)
+ var spell: String=crossing.options[0]
+ crossing_view.take_clearing_spell(spell)
+ assert(crossing.phase=="map" and crossing.step==State.CROSSING_STEP+1 and crossing.deck.back()==spell)
+ assert(crossing.route_available(0) and not crossing.route_available(1))
+ crossing_view.queue_free();State.current=null
+ await process_frame
+ for outcome in seeds:
+  var run=State.new();run.faction=CardData.Faction.WARRIOR;run.deck=Match.default_deck(0)
+  run.step=2;run.phase="map";State.current=run
+  var view=load("res://adventure.tscn").instantiate();root.add_child(view)
+  view.choose_route(1)
+  run.rng.seed=seeds[outcome]
+  view.cross_river()
+  assert(run.river_outcome==outcome)
+  if run.phase=="river_recruit":view.river_take_card(run.options[0])
+  view.finish_event()
+  if run.phase=="item":
+   assert(run.apply_item(run.options[0]))
+   view.render()
+  assert(run.phase=="map" and run.step==3 and not run.route_available(1))
+  await create_timer(0.6).timeout
+  var healer: Button=view.find_child("Route_3_0",true,false)
+  var caption: Control=healer.get_node("RouteCaption")
+  var target:=caption.get_global_rect().get_center()
+  for down in [true,false]:
+   var event:=InputEventMouseButton.new()
+   event.button_index=MOUSE_BUTTON_LEFT
+   event.position=target;event.global_position=target;event.pressed=down
+   root.push_input(event,true)
+  assert(run.phase=="healer")
+  view.queue_free();State.current=null
+  await process_frame

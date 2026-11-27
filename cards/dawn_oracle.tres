@@ -12,5 +12,6 @@ devotion = 1
 entry_effect = 1
 entry_health = 2
 faction = 4
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Ela viu o futuro. Pediu que todos dormissem mais cedo."
 title = "Oráculo da Aurora"

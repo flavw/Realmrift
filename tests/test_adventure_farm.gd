@@ -21,12 +21,15 @@ func verify() -> void:
  for key in run.options:
   assert(Match.CARD_DATA[key].faction==CardData.Faction.VILLAGER and Match.CARD_DATA[key].card_type==CardData.CardType.CREATURE)
  var count: int=run.deck.size()
+ run.permanent_life=1;run.current_life=10
  assert(run.recruit_from_farm(run.options[0]) and run.deck.size()==count+1 and run.step==State.STAGES.find("power_event")+1)
+ assert(run.current_life==15)
  assert(not run.gift_farmer())
  run.phase="farm";run.gold=2
  assert(run.gift_farmer() and run.gold==0 and run.farm_blessing_pending)
  assert(not run.gift_farmer())
  run.advance()
+ assert(run.current_life==20)
  var duel=Match.new(run.deck,[],0,false,run.rules())
  var ally: Dictionary=duel.spawn_unit(0,"warrior")
  assert(ally.health==Match.CARD_DATA.warrior.health+1 and ally.max_health==Match.CARD_DATA.warrior.health+1)

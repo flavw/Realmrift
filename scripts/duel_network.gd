@@ -31,15 +31,15 @@ var signature: String=""
 
 func _ready() -> void:
  multiplayer.connected_to_server.connect(_connected_to_server)
- multiplayer.connection_failed.connect(func():_fail("Não foi possível conectar. Confira IP, porta UDP e firewall."))
- multiplayer.server_disconnected.connect(func():_fail("O anfitrião encerrou a conexão."))
+ multiplayer.connection_failed.connect(func():_fail(GameLocale.text("Não foi possível conectar. Confira IP, porta UDP e firewall.")))
+ multiplayer.server_disconnected.connect(func():_fail(GameLocale.text("O anfitrião encerrou a conexão.")))
  multiplayer.peer_connected.connect(_peer_connected)
  multiplayer.peer_disconnected.connect(_peer_disconnected)
 
 func _process(_delta: float) -> void:
  if not active or connected:return
- if not hosting and connect_started>0 and Time.get_ticks_msec()-connect_started>15000:_fail("Tempo de conexão esgotado. Confira IP, porta UDP e firewall.")
- elif handshake_started>0 and Time.get_ticks_msec()-handshake_started>15000:_fail("O outro jogador não concluiu a conexão. Verifique a versão do jogo.")
+ if not hosting and connect_started>0 and Time.get_ticks_msec()-connect_started>15000:_fail(GameLocale.text("Tempo de conexão esgotado. Confira IP, porta UDP e firewall."))
+ elif handshake_started>0 and Time.get_ticks_msec()-handshake_started>15000:_fail(GameLocale.text("O outro jogador não concluiu a conexão. Verifique a versão do jogo."))
 
 func profile(cards: Array,deck_name: String,player_name: String) -> Dictionary:
  return {"cards":cards.duplicate(),"deck_name":deck_name.strip_edges().left(60),"name":player_name.strip_edges().replace("\n"," ").left(24)}
@@ -52,9 +52,9 @@ func host(port: int,value: Dictionary) -> Error:
  close()
  var peer:=ENetMultiplayerPeer.new()
  var result:=peer.create_server(port,1)
- if result!=OK:status="Não foi possível abrir a porta UDP %d. Tente outra porta." % port;error=status;lobby_changed.emit();return result
+ if result!=OK:status=GameLocale.text("Não foi possível abrir a porta UDP %d. Tente outra porta.") % port;error=status;lobby_changed.emit();return result
  _begin(peer,value,true)
- status="Aguardando outro jogador · porta UDP %d" % port
+ status=GameLocale.text("Aguardando outro jogador · porta UDP %d") % port
  lobby_changed.emit()
  return OK
 
@@ -63,10 +63,10 @@ func join(address: String,port: int,value: Dictionary) -> Error:
  close()
  var peer:=ENetMultiplayerPeer.new()
  var result:=peer.create_client(address.strip_edges(),port)
- if result!=OK:status="Não foi possível iniciar a conexão.";error=status;lobby_changed.emit();return result
+ if result!=OK:status=GameLocale.text("Não foi possível iniciar a conexão.");error=status;lobby_changed.emit();return result
  _begin(peer,value,false)
  connect_started=Time.get_ticks_msec()
- status="Conectando a %s:%d…" % [address.strip_edges(),port]
+ status=GameLocale.text("Conectando a %s:%d…") % [address.strip_edges(),port]
  lobby_changed.emit()
  return OK
 
@@ -80,7 +80,7 @@ func close() -> void:
  remote_id=0;revision=0;last_revision=-1;connect_started=0;handshake_started=0
  latest_state.clear();remote_profile.clear();authoritative=null
  multiplayer.multiplayer_peer=OfflineMultiplayerPeer.new()
- error="";status="Escolha criar ou entrar em uma partida."
+ error="";status=GameLocale.text("Escolha criar ou entrar em uma partida.")
 
 func _fail(message: String) -> void:
  if not active:return
@@ -93,27 +93,27 @@ func _peer_connected(id: int) -> void:
  if not active or not hosting:return
  if remote_id!=0:multiplayer.multiplayer_peer.disconnect_peer(id);return
  remote_id=id;handshake_started=Time.get_ticks_msec()
- status="Verificando versão e deck do oponente…";lobby_changed.emit()
+ status=GameLocale.text("Verificando versão e deck do oponente…");lobby_changed.emit()
 
 func _connected_to_server() -> void:
  if not active or hosting:return
  remote_id=1;handshake_started=Time.get_ticks_msec();connect_started=0
- status="Verificando versão e deck…";lobby_changed.emit()
+ status=GameLocale.text("Verificando versão e deck…");lobby_changed.emit()
  _hello.rpc_id(1,Rules.PROTOCOL,signature,local_profile)
 
 func _peer_disconnected(id: int) -> void:
  if not active or id!=remote_id:return
  if hosting and not in_match:
   remote_id=0;handshake_started=0;connected=false
-  status="O jogador saiu. Aguardando outra conexão…";lobby_changed.emit()
- else:_fail("O outro jogador saiu da partida. A conexão foi encerrada.")
+  status=GameLocale.text("O jogador saiu. Aguardando outra conexão…");lobby_changed.emit()
+ else:_fail(GameLocale.text("O outro jogador saiu da partida. A conexão foi encerrada."))
 
 @rpc("any_peer","call_remote","reliable")
 func _hello(protocol: int,catalog: String,value: Dictionary) -> void:
  if not active or not hosting or multiplayer.get_remote_sender_id()!=remote_id or connected:return
  if protocol!=Rules.PROTOCOL or catalog!=signature:
   _hello_refused.rpc_id(remote_id,"Versões diferentes do jogo. Os dois jogadores precisam usar a mesma versão.")
-  status="O jogador tem uma versão diferente. Aguardando alguém com a mesma versão.";lobby_changed.emit();return
+  status=GameLocale.text("O jogador tem uma versão diferente. Aguardando alguém com a mesma versão.");lobby_changed.emit();return
  if not valid_profile(value):_hello_refused.rpc_id(remote_id,"O deck enviado não é válido para o modo Duelo.");return
  remote_profile=value.duplicate(true);connected=true
  opponent_name=value.name;opponent_deck_name=value.deck_name
@@ -122,13 +122,13 @@ func _hello(protocol: int,catalog: String,value: Dictionary) -> void:
 
 @rpc("authority","call_remote","reliable")
 func _hello_refused(message: String) -> void:
- _fail(message.left(200))
+ _fail(GameLocale.text(message).left(200))
 
 @rpc("authority","call_remote","reliable")
 func _welcome(player_name: String,deck_name: String) -> void:
  if not active or hosting:return
  connected=true;opponent_name=player_name;opponent_deck_name=deck_name
- status="Conectado. Preparando o duelo…";lobby_changed.emit()
+ status=GameLocale.text("Conectado. Preparando o duelo…");lobby_changed.emit()
 
 func _start_match() -> void:
  authoritative=Match.new(local_profile.cards,remote_profile.cards,randi_range(0,1),true,{},[local_profile.name,remote_profile.name])
@@ -154,7 +154,7 @@ func _accept_state(state: Dictionary,starting: bool) -> void:
  if int(state.get("revision",-1))<=last_revision:return
  last_revision=int(state.revision);latest_state=state.duplicate(true);pending=false
  if starting:
-  in_match=true;status="Duelo conectado";match_started.emit()
+  in_match=true;status=GameLocale.text("Duelo conectado");match_started.emit()
  else:state_received.emit(state.duplicate(true))
 
 func submit(command: Dictionary) -> void:
@@ -208,4 +208,4 @@ func _reject(side: int) -> void:
 @rpc("authority","call_remote","reliable")
 func _command_refused() -> void:
  pending=false
- command_rejected.emit("Essa jogada não é válida no estado atual da partida.")
+ command_rejected.emit(GameLocale.text("Essa jogada não é válida no estado atual da partida."))

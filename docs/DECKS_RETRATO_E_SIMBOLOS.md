@@ -7,7 +7,7 @@
 - Listas só com aldeões recebem o símbolo Aldeia; listas com uma facção e aldeões mostram apenas o símbolo da facção. Espaços vazios não recebem símbolo. São apenas indicações visuais; o arquétipo aldeão futuro não ganhou novas regras nesta atualização.
 - Edição e personalização continuam em telas separadas. Nome, capa, cartas, deck ativo e seis espaços foram preservados.
 
-Os símbolos são vetores SVG editáveis em `assets/ui/faction-warrior.svg`, `faction-mage.svg`, `faction-rogue.svg`, `faction-cleric.svg` e `faction-villagers.svg`, reaproveitando o sistema nativo de ícones. Não houve nova geração de imagens raster.
+Os símbolos são vetores SVG editáveis em `assets/ui/faction-small-warrior.svg`, `faction-small-mage.svg`, `faction-small-rogue.svg`, `faction-small-cleric.svg` e `faction-small-villagers.svg`, reaproveitando o sistema nativo de ícones. Não houve nova geração de imagens raster.
 
 Validação: proporção das capas, ausência de botões por deck, três ações à direita, seleção real por clique, símbolos das quatro facções e do Aldeia, espaço vazio e transição de aldeão para facção ao adicionar uma carta de facção. A imagem de demonstração com Aliança Livre não altera nenhum deck salvo do jogador.
 

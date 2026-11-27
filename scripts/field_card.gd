@@ -16,6 +16,7 @@ var available := false
 var selected := false
 var exhausted := false
 var status_hovered := false
+var vine_pulse: Tween
 
 func _ready() -> void:
  mouse_entered.connect(func(): inspect_requested.emit(card_data, current_health, self))
@@ -56,7 +57,7 @@ func refresh() -> void:
   var focused:=AtlasTexture.new()
   focused.atlas=art
   var dimensions:Vector2=art.get_size()
-  var crop_size:Vector2=Vector2(dimensions.x,minf(dimensions.y,dimensions.x))
+  var crop_size:=Vector2.ONE*minf(dimensions.x,dimensions.y)
   var origin:Vector2=(dimensions*card_data.field_artwork_focus-crop_size*0.5).clamp(Vector2.ZERO,dimensions-crop_size)
   focused.region=Rect2(origin,crop_size)
   focused.filter_clip=true
@@ -89,11 +90,29 @@ func refresh() -> void:
  style.draw_center=false
  $Canvas/Frame.z_index=1
  $Canvas/Frame.add_theme_stylebox_override("panel", style)
- $Canvas/Artwork.modulate = Color.WHITE
+ var hidden: bool=get_meta("stealth_active",card_data.stealth)
+ $Canvas/Artwork.modulate = Color(0.67,0.70,0.81) if hidden else Color.WHITE
+ $Canvas/StealthFog.visible=hidden
+ refresh_rooted_vines()
  $Canvas/Exhausted.texture = CardSkin.texture("attack-spent-icon" if get_meta("attacked_this_turn",false) else "tap-icon" if get_meta("exhausting_action_taken",false) else "exhausted-zzz")
  refresh_exhaustion()
  refresh_ability_icons(attack,health)
  preload("res://scripts/adventure_items.gd").decorate(self,card_data)
+
+func refresh_rooted_vines() -> void:
+ var vines: TextureRect=$Canvas/RootedVines
+ vines.visible=get_meta("rooted",false)
+ if Engine.is_editor_hint():return
+ if not vines.visible:
+  if vine_pulse and vine_pulse.is_valid():vine_pulse.kill()
+  vines.scale=Vector2.ONE
+  return
+ if vine_pulse and vine_pulse.is_valid():return
+ vines.pivot_offset=vines.size*0.5
+ vine_pulse=create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+ vine_pulse.tween_property(vines,"scale",Vector2(0.98,1.025),0.70)
+ vine_pulse.tween_property(vines,"scale",Vector2(1.025,0.985),0.68)
+ vine_pulse.tween_property(vines,"scale",Vector2.ONE,0.55)
 
 func refresh_exhaustion() -> void:
  var context: Dictionary=get_meta("ability_context",{})
@@ -109,13 +128,13 @@ func refresh_ability_icons(attack: int, health: int) -> void:
  var block_value: int=int(get_meta("block",-1))
  var entries:=card_data.ability_entries(block_value,int(context.get("magic_bonus",0)),int(get_meta("armor",card_data.armor)),bool(get_meta("vigor",false)),int(get_meta("poison",0)),int(context.get("aura_attack",0)),int(get_meta("antimagic",card_data.antimagic)))
  if context.get("turn_flying",false) and not card_data.flying:
-  entries.append({"name":"Voo temporário","badge":"Flying","icon":"flying-icon","description":"Ignora Bloqueio até o fim do turno."})
+  entries.append({"name":GameLocale.text("Voo temporário"),"badge":"Flying","icon":"flying-icon","description":GameLocale.text("Ignora Bloqueio até o fim do turno.")})
  if context.get("granted_impulsive",false) and not card_data.impulsive:
-  entries.append({"name":"Impulsivo","badge":"Impulsive","icon":"impulsive-icon","description":"Ataca automaticamente ao encerrar seu turno, se estiver apto."})
+  entries.append({"name":GameLocale.text("Impulsivo"),"badge":"Impulsive","icon":"impulsive-icon","description":GameLocale.text("Ataca automaticamente ao encerrar seu turno, se estiver apto.")})
  if context.get("turn_impulsive",false) and not card_data.impulsive and not context.get("granted_impulsive",false):
-  entries.append({"name":"Impulsivo temporário","badge":"Impulsive","icon":"impulsive-icon","description":"Até o fim deste turno, ataca automaticamente ao encerrar o turno se estiver apto."})
+  entries.append({"name":GameLocale.text("Impulsivo temporário"),"badge":"Impulsive","icon":"impulsive-icon","description":GameLocale.text("Até o fim deste turno, ataca automaticamente ao encerrar o turno se estiver apto.")})
  if int(context.get("bleeding",0))>0:
-  entries.append({"name":"Sangramento %d" % int(context.bleeding),"badge":"Bleeding","icon":"bleed-icon","value":int(context.bleeding),"description":"Após agir, perde vida igual ao Sangramento. Termina ao fim do turno do dono ou com Cura."})
+  entries.append({"name":GameLocale.text("Sangramento %d") % int(context.bleeding),"badge":"Bleeding","icon":"bleed-icon","value":int(context.bleeding),"description":GameLocale.text("Após agir, perde vida igual ao Sangramento. Termina ao fim do turno do dono ou com Cura.")})
  entries=entries.filter(func(e):return e.has("badge") and e.badge not in ["Entry","Swift","AuraBonus"])
  for entry in entries:
   var badge:=HBoxContainer.new()

@@ -41,7 +41,7 @@ func verify() -> void:
  var release:=InputEventMouseButton.new();release.button_index=MOUSE_BUTTON_LEFT;release.pressed=false;release.position=motion.position;scroll._input(release)
  assert(not scroll.drag_active and scroll.drag_moved)
  var selected: Array=[]
- var map=scroll.get_child(0);map.route_selected.disconnect(view.choose_route);map.route_selected.connect(func(index):selected.append(index))
+ var map=scroll.get_child(0);map.route_selected.disconnect(view.choose_map_node);map.route_selected.connect(func(_at,index):selected.append(index))
  map.find_child("Route_0_0",true,false).pressed.emit();assert(selected.is_empty())
  scroll._input(press);map.find_child("Route_0_0",true,false).pressed.emit();assert(selected==[0]);scroll._input(release)
  run.step=10;view.render()

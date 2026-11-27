@@ -12,6 +12,7 @@ artwork = ExtResource("2")
 creature_type = 4
 ephemeral = true
 faction = 7
+field_artwork_focus = Vector2(0.5, 0.34)
 flying = true
 lore = "O último suspiro ainda procura uma batalha para terminar."
 title = "Espectro Passageiro"

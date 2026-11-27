@@ -13,6 +13,7 @@ block = 3
 collectible = false
 creature_type = 3
 faction = 5
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Há quem procure a saída do labirinto. Ele prefere abrir outra."
 title = "Campeão da Fenda"
 trample = true

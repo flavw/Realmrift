@@ -62,7 +62,7 @@ func _ready() -> void:
  content.alignment = BoxContainer.ALIGNMENT_CENTER
  content.add_theme_constant_override("separation", 12)
  panel.add_child(content)
- content.add_child(label("D U E L O   E N C E R R A D O", 14, gold))
+ content.add_child(label(GameLocale.text("D U E L O   E N C E R R A D O"), 14, gold))
  var emblem := TextureRect.new()
  emblem.texture = CardSkin.texture("victory-medallion")
  emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -72,23 +72,23 @@ func _ready() -> void:
  if winner != 0:
   emblem.modulate = Color(0.7, 0.75, 0.9)
  content.add_child(emblem)
- var title := label(["VITÓRIA", "DERROTA", "EMPATE"][winner], 54, gold)
+ var title := label([GameLocale.text("VITÓRIA"), GameLocale.text("DERROTA"), GameLocale.text("EMPATE")][winner], 54, gold)
  title.name = "ResultTitle"
  title.add_theme_font_override("font", preload("res://assets/fonts/title_font.tres"))
  content.add_child(title)
- content.add_child(label(["O castelo inimigo caiu. A noite é sua.", "Seu castelo caiu. Um novo duelo espera por você.", "Os dois castelos caíram neste duelo."][winner], 21))
- var summary := label("Deck: %s   •   Vida restante: %d" % [deck_name, maxi(0, remaining_life)], 17, Color("91a8bb"))
+ content.add_child(label([GameLocale.text("O castelo inimigo caiu. A noite é sua."), GameLocale.text("Seu castelo caiu. Um novo duelo espera por você."), GameLocale.text("Os dois castelos caíram neste duelo.")][winner], 21))
+ var summary := label(GameLocale.text("Deck: %s   •   Vida restante: %d") % [deck_name, maxi(0, remaining_life)], 17, Color("91a8bb"))
  content.add_child(summary)
  var buttons := HBoxContainer.new()
  buttons.alignment = BoxContainer.ALIGNMENT_CENTER
  buttons.add_theme_constant_override("separation", 14)
  content.add_child(buttons)
- var replay := action("Jogar novamente", func(): replay_requested.emit())
+ var replay := action(GameLocale.text("Jogar novamente"), func(): replay_requested.emit())
  replay.name = "ReplayButton"
  UiTheme.primary(replay)
  buttons.add_child(replay)
- buttons.add_child(action("Menu inicial", func(): menu_requested.emit()))
- var view := action("Ver tabuleiro", func(): dismissed.emit())
+ buttons.add_child(action(GameLocale.text("Menu inicial"), func(): menu_requested.emit()))
+ var view := action(GameLocale.text("Ver tabuleiro"), func(): dismissed.emit())
  view.add_theme_font_size_override("font_size", 15)
  view.custom_minimum_size.y = 34
  content.add_child(view)

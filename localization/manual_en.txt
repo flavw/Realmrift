@@ -1,0 +1,30 @@
+REALMRIFT — HOW TO PLAY
+
+WINNING A DUEL
+Reduce the opposing castle to zero health. Regular castles start at 20. Adventure bosses can replace the castle with a creature. In those fights, defeat the boss to win. If both castles reach zero at once, the duel ends in a draw.
+
+OPENING HAND AND MANA
+The first player draws three opening cards, the second draws four. Both players get one free mulligan. Click any cards you want to replace, then confirm. The second player receives one extra temporary mana on their first turn. You draw one card per turn and refill your mana, gaining one maximum mana per turn up to ten. Temporary mana is spent first and expires at the end of the turn. The hand holds seven cards. Draws beyond the limit are discarded. If your deck is empty, drawing deals increasing fatigue damage to your castle.
+
+PLAYING CARDS
+Click a card in your hand to play it. The number at the top is its mana cost. Creatures take a space on the board and normally need to wait until your next turn to act. Spells resolve once and do not take up board space. For a targeted spell or entry ability, click a highlighted target. Canceling the selection leaves your card and mana available. Hover over a card to read its full rules and right-click to see its illustration. Click or press Esc to close the art view.
+
+ATTACKS AND ABILITIES
+Select a ready creature, then click an enemy creature or the opposing castle. In ordinary creature combat, the attacker and defender deal damage simultaneously. Defending does not exhaust the defender. A direct attack against a castle has no counterattack. An attack or an ability that says it exhausts uses the creature's action. Other abilities may have their own cost or once-per-turn limit. Attack All sends eligible creatures into combat. End Turn passes to the opponent. Enter or Numpad 0 can end your turn when the board accepts input.
+
+READING THE BOARD
+A highlighted target can be selected. Hover over a creature for current stats, its abilities and any temporary effects. Some targets display a damage preview before you commit. Green numbers indicate bonuses, red numbers indicate reduced stats or damage. You can open the battle history to review actions and inspect linked cards.
+
+COMMON ABILITIES
+Armor reduces physical damage. Block forces eligible physical attackers to target a creature with active Block charges. Each such attack consumes a charge; charges refresh at the start of each turn. Flying can bypass Block and reduces physical damage taken when defending. Reach can intercept flying attackers. Charge lets a newly summoned creature act immediately. First Strike deals damage before retaliation when attacking, while defensive priority applies when defending. Trample sends excess physical damage to the enemy castle. An entry ability triggers when the creature is played from hand.
+
+Magic damage ignores Armor and does not provoke retaliation. Antimagic and spell immunity can protect a creature. Poison and bleed have their own timing and immunity rules. Healing can remove them from living creatures and damages Undead instead. Necrotic damage restores Undead, ignores Artifacts and harms other targets without applying Armor. Radiant damage is doubled against Undead. Hover over the card or ability for its exact rules.
+
+DECKS AND GAME MODES
+My Decks opens the editor. A regular deck contains 22 cards, with at most two copies of each ordinary card and one of each legendary card. Choose a main faction and check its permitted supporting faction in the editor. Village and Wastes are supporting factions for different groups. Click collection cards to add them, click a deck entry to locate it, and use the minus button to remove a copy. The mana curve can filter the collection by cost. Save your deck before leaving. Play Solo offers an AI duel, and Multiplayer allows a direct connection to another player.
+
+ADVENTURE MODE
+Choose an expedition and faction, then draft 15 cards. Pick routes through battles, merchants, items and events. After a victory, choose a card reward. Expeditions can recruit from other factions and go beyond regular deck size and copy limits. Your castle carries its health between battles. Rest, use healing encounters and spend gold where it helps most. Route choices affect which encounters you can reach. Reroll dice can replace eligible draft, reward or power offers. The map has a Save and Exit button, and you can resume or abandon an expedition from the Adventure selection screen. Adventure experience is awarded when the expedition ends or is abandoned.
+
+OPTIONS
+Adjust music and sound volume independently. Use F11 to switch between fullscreen and windowed mode. Select your portrait on the main menu. The chosen battlefield setting applies to regular solo duels; some adventure battles use a dedicated board.

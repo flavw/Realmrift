@@ -60,8 +60,59 @@ func verify() -> void:
  assert(main.vfx_layer.find_child("ConeEffect_fire",true,false)!=null)
  await create_timer(1.0).timeout
  assert(main.vfx_layer.find_child("ConeEffect_fire",true,false)==null)
+ await verify_radiant_and_necrotic_projectiles(main)
+ verify_stealth_overlay(main)
  for player in main.sounds.values():player.stop();player.stream=null
  await create_timer(0.1).timeout
  main.queue_free();await process_frame;await process_frame
  print("OK: ícones de ambos os lados sem revelar segredos, cones de três alvos em três paletas e flecha até o impacto")
  quit()
+
+func verify_radiant_and_necrotic_projectiles(main) -> void:
+ var game:=Match.new([],[],0)
+ for player in game.players:
+  player.board.clear()
+  player.hand.clear()
+  player.mana=10
+ var cleric:=game.spawn_unit(0,"cleric")
+ cleric.ready=true
+ var necromancer:=game.spawn_unit(0,"ash_necromancer")
+ var zombie:=game.spawn_unit(1,"crypt_zombie")
+ zombie.health=8
+ zombie.max_health=8
+ game.spawn_unit(1,"warrior")
+ main.duel=game
+ main.redraw()
+ await process_frame
+ var snapshot: Array=main.field_nodes.duplicate()
+ assert(game.heal(0,0,0,1))
+ main.animate_action(game.last_action,snapshot)
+ assert(main.vfx_layer.find_child("CombatBolt_radiant",true,false)!=null and main.sound_counts.get("radiant_cure",0)==1)
+ await create_timer(0.8).timeout
+ game.players[0].hand=["restoring_light"]
+ assert(game.cast(0,0,1,0))
+ main.animate_action(game.last_action,snapshot)
+ assert(main.vfx_layer.find_child("CombatBolt_radiant",true,false)!=null and main.sound_counts.get("radiant_cure",0)==2)
+ await create_timer(0.8).timeout
+ for index in [1,0]:
+  necromancer.ready=true
+  assert(game.act(0,1,index,true))
+  main.animate_action(game.last_action,snapshot)
+  assert(main.vfx_layer.find_child("CombatBolt_necrotic",true,false)!=null)
+  await create_timer(0.9).timeout
+ assert(main.sound_counts.get("necrotic_shot",0)==2)
+
+func verify_stealth_overlay(main) -> void:
+ var game:=Match.new([],[],0)
+ var scout:=game.spawn_unit(0,"mist_alchemist")
+ scout.ready=true
+ main.duel=game
+ main.redraw()
+ var field: Control=main.field_nodes[0][scout.id]
+ assert(field.get_node("Canvas/StealthFog").visible)
+ assert(field.get_node("Canvas/Artwork").modulate!=Color.WHITE)
+ assert(game.act(0,0,-1))
+ main.redraw()
+ field=main.field_nodes[0][scout.id]
+ assert(not field.get_node("Canvas/StealthFog").visible)
+ assert(field.get_node("Canvas/Artwork").modulate==Color.WHITE)

@@ -75,7 +75,7 @@ func load_saved() -> void:
      var wild_cards:=Match.default_deck(6)
      slots[i]={"name":Match.default_deck_name(6),"cards":wild_cards,"cover":"wild_elf","base_faction":CardData.Faction.WILD}
      break
- var saved_active = data.get("active", 0)
+ var saved_active = data.get("active", active)
  if (saved_active is int or saved_active is float) and saved_active >= 0 and saved_active < SLOT_COUNT:
   active = int(saved_active)
  ensure_nonempty_active()
@@ -164,12 +164,12 @@ func clean_name(value: String, slot: int) -> String:
 func persist() -> bool:
  var file := FileAccess.open(path, FileAccess.WRITE)
  if not file:
-  error_message = "Não foi possível salvar os decks no computador."
+  error_message = GameLocale.text("Não foi possível salvar os decks no computador.")
   return false
  file.store_string(JSON.stringify({"version": DECKSET_VERSION, "active": active, "slots": slots}, "  "))
  file.flush()
  if file.get_error() != OK:
-  error_message = "Ocorreu um erro ao salvar os decks."
+  error_message = GameLocale.text("Ocorreu um erro ao salvar os decks.")
   return false
  error_message = ""
  return true
@@ -183,12 +183,12 @@ func save_slot(slot: int, name: String, cards: Array,base_faction: int=-3, cover
   if (cards.is_empty() or Match.deck_faction(cards) in [-1,CardData.Faction.WASTES]) and previous_base>=0 and accepts_base(previous_base,cards):base=previous_base
  if base not in [-1,0,1,2,3,4,5,6,7,8] or not accepts_base(base,cards) or (not cards.is_empty() and not Match.valid_deck(cards)):
   if not Match.villagers_allowed(base) and cards.any(func(key):return Match.CARD_DATA.has(key) and Match.CARD_DATA[key].faction==CardData.Faction.VILLAGER):
-   error_message="Esta facção não aceita Aldeia como complemento."
+   error_message=GameLocale.text("Esta facção não aceita Aldeia como complemento.")
    return false
   if cards.any(func(key):return Match.neutral_monster_forbidden(base,key)):
-   error_message="Monstros da Aldeia só entram em decks da Aldeia."
+   error_message=GameLocale.text("Monstros da Aldeia só entram em decks da Aldeia.")
    return false
-  error_message = "Use 22 cartas de uma facção com complementos compatíveis, até 2 cópias por carta (lendárias: 1). Respeite as cartas exclusivas da Aldeia."
+  error_message = GameLocale.text("Use 22 cartas de uma facção com complementos compatíveis, até 2 cópias por carta (lendárias: 1). Respeite as cartas exclusivas da Aldeia.")
   return false
  var previous_active:=active
  var previous: Dictionary = slots[slot].duplicate(true)
@@ -206,7 +206,7 @@ func delete_slot(slot: int) -> bool:
  if slot<0 or slot>=SLOT_COUNT:return false
  var previous: Dictionary=slots[slot].duplicate(true)
  var previous_active: int=active
- slots[slot]={"name":"Novo deck %d" % (slot+1),"cards":[],"cover":"","base_faction":-1}
+ slots[slot]={"name":GameLocale.text("Novo deck %d") % (slot+1),"cards":[],"cover":"","base_faction":-1}
  ensure_nonempty_active()
  if not persist():
   slots[slot]=previous
@@ -216,7 +216,7 @@ func delete_slot(slot: int) -> bool:
 
 func activate(slot: int) -> bool:
  if slot < 0 or slot >= SLOT_COUNT or not Match.valid_deck(slots[slot].cards) or not accepts_base(base_for(slot),slots[slot].cards):
-  error_message="Complete um deck de 22 cartas antes de jogar."
+  error_message=GameLocale.text("Complete um deck de 22 cartas antes de jogar.")
   return false
  var previous := active
  active = slot
@@ -230,14 +230,16 @@ func active_cards() -> Array:
 
 func reset_defaults() -> void:
  slots.clear()
- active=0
- var styles: Array[int]=[0,1,2,3,-1,4,6,7]
+ var styles: Array[int]=[0,1,2,3,5,4,Match.WILD_DECK_STYLE,Match.WASTES_DECK_STYLE,Match.NECROPOLIS_DECK_STYLE]
+ active=styles.find(Match.WILD_DECK_STYLE)
+ var covers: Dictionary={0:"bloodblade",Match.WILD_DECK_STYLE:"wild_elf",Match.WASTES_DECK_STYLE:"wastes_rescuer",Match.NECROPOLIS_DECK_STYLE:"silas_undead_apostle"}
  for i in range(SLOT_COUNT):
-  if i<styles.size() and styles[i]>=0:
-   var cards:=Match.default_deck(styles[i])
-   slots.append({"name":Match.default_deck_name(styles[i]),"cards":cards,"cover":"bloodblade" if i==0 else "wastes_ancient_worm" if styles[i]==7 else "","base_faction":infer_base(cards)})
+  if i<styles.size():
+   var style:=styles[i]
+   var cards:=Match.default_deck(style)
+   slots.append({"name":Match.default_deck_name(style),"cards":cards,"cover":covers.get(style,""),"base_faction":infer_base(cards)})
   else:
-   slots.append({"name":"Novo deck %d" % (i+1),"cards":[],"cover":"","base_faction":-1})
+   slots.append({"name":GameLocale.text("Novo deck %d") % (i+1),"cards":[],"cover":"","base_faction":-1})
 
 func reset_saved_decks() -> bool:
  reset_defaults()
@@ -267,7 +269,7 @@ func cover_for(index: int) -> String:
 func save_metadata(index: int,name: String,cover: String) -> bool:
  if index<0 or index>=SLOT_COUNT:return false
  if cover!="" and (not Match.CARD_DATA.has(cover) or cover not in slots[index].cards):
-  error_message="Escolha uma carta que faça parte deste deck para a capa."
+  error_message=GameLocale.text("Escolha uma carta que faça parte deste deck para a capa.")
   return false
  var previous: Dictionary=slots[index].duplicate(true)
  slots[index].name=clean_name(name,index)

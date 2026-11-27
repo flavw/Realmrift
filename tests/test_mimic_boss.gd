@@ -15,11 +15,15 @@ func verify() -> void:
   assert(m.end_turn(1) and m.end_turn(0))
   assert(m.players[1].mana==expected and m.players[1].max_mana==expected)
  assert(m.players[1].hand.size()==5 and m.players[1].deck.is_empty() and m.players[1].fatigue==0)
- m.turn=0;m.spawn_unit(0,"warrior").ready=true
+ m.turn=0
+ var warrior:=m.spawn_unit(0,"warrior")
+ warrior.ready=true
+ warrior.health=3
+ warrior.max_health=3
  assert(m.preferred_attack_target(0,0)==0 and not m.can_target(0,0,-1))
  m.turn=1;m.players[1].mana=3
  assert(m.can_cast(1,0,0,0) and m.cast(1,0,0,0))
- assert(m.players[0].board[0].rooted and m.players[1].hand.count("wild_roots")==2)
+ assert(warrior.rooted and warrior.health==2 and m.players[1].hand.count("wild_roots")==2)
  m.players[1].mana=3
  assert(m.cast(1,m.players[1].hand.find("horde_roar"),1,-1))
  assert(Match.physical_attack(boss)>1)

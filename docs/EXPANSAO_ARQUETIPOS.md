@@ -40,7 +40,7 @@ A restrição de uma única facção jogável + aldeões permanece planejada par
 
 Em CardData, Card Type escolhe Creature ou Spell. Spell Effect, Spell Value e Spell Secondary configuram os quatro efeitos implementados. Magic Power configura Amplificar; Affinity é um texto explicativo para aldeões. Atributos, nomes, descrições e arte continuam editáveis no Inspector. Efeitos inéditos exigem implementação no motor e na IA.
 
-Os SVGs de mana e ampulheta estão em assets/ui/. As 12 artes novas estão em assets/art/; foram geradas com imagegen, sem texto ou moldura. Prompts em docs/art-prompts/archetype-expansion.md. O número de mana é um Label preto em negrito sobre um círculo claro. O nome usa correção vertical de 6 px para alinhar visualmente a fonte At Dawn ao custo.
+Os SVGs de mana e ampulheta estão em assets/ui/. As 12 artes novas estão em assets/art/; foram geradas com imagegen, sem texto ou moldura. Prompts em docs/art-prompts/archetype-expansion.md. O número de mana é um Label preto em negrito sobre um círculo claro. O nome usa Source Serif 4 e fica alinhado ao custo.
 
 ## Verificações
 

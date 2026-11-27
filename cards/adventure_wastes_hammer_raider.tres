@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/adventure_wastes_hammer_raider.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 5
+attack = 4
+health = 4
+adventure_only = true
+artwork = ExtResource("2")
+block = 2
+collectible = false
+creature_type = 0
+faction = 3
+field_artwork_focus = Vector2(0.50, 0.26)
+lore = "Dizem que cobra pedágio. Os que tentaram passar pagaram uma carroça inteira."
+title = "Quebra-Carroças"

@@ -48,9 +48,10 @@ func verify() -> void:
   if row[0].kind=="combat":combats.append(row)
  assert(combats.size()==6)
  for node in combats[5]:assert(node.deck.size()==22)
- assert(run.route_rows.size()==12 and run.route_rows.back().size()==1 and run.route_rows.back()[0].kind=="boss")
- for at in [9,10]:
-  for node in run.route_rows[at]:assert(node.get("preparation",false) and node.kind in ["healer","shop","power_event","item"])
+ assert(run.route_rows.size()==State.STAGES.size() and run.route_rows.back().size()==1 and run.route_rows.back()[0].kind=="boss")
+ var preparation: Array=run.route_rows[State.STAGES.size()-2]
+ assert(preparation.map(func(node):return node.kind)==["item","power_event"])
+ for node in preparation:assert(node.get("preparation",false))
  run.preparation_active=true;run.current_life=1
  assert(run.visit_healer(false) and run.current_life==run.max_life())
  # Fixed milestones do not have minor choices; migrate any old choices away.
@@ -84,6 +85,6 @@ func verify() -> void:
  if DisplayServer.get_name()!="headless":get_root().get_texture().get_image().save_png("res://.local/black-dragon-boss.png")
  main.queue_free();await process_frame;await process_frame
  State.current=null
- print("OK: dragão, sopros adjacentes e exclusão de ataque, mana 0–4, resistência, 6º duelo completo, 2 reforços e marcos 3/5")
+ print("OK: dragão, sopros adjacentes, mana 0–4, resistência, 6º duelo completo, escolha de reforço e marcos 3/5")
  quit()
 

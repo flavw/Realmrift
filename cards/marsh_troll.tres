@@ -11,6 +11,7 @@ health = 5
 artwork = ExtResource("2")
 creature_type = 3
 faction = 5
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "O brejo cura quase tudo. O cheiro, infelizmente, permanece."
 regeneration = 2
 title = "Troll do Brejo"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c6ddiitg0xtlo"]
+
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cd70hx5br0uf5" path="res://assets/art/furious_ghoul.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 2
+artwork = ExtResource("2")
+creature_type = 4
+faction = 7
+field_artwork_focus = Vector2(0.5, 0.28)
+fury = 2
+lore = "O sino da cripta já tocou. Ela ainda está batendo na porta."
+title = "Carniçal do Ossário"

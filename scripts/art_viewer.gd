@@ -14,8 +14,8 @@ static func open(owner: Node, data: CardData) -> void:
  if data == null:return
  var viewer = open_artwork(owner,data.artwork,false)
  if viewer == null:return
- viewer.lore_title.text = data.title
- viewer.lore_text.text = data.lore
+ viewer.lore_title.text = data.display_title()
+ viewer.lore_text.text = data.display_lore()
 
 static func open_event(owner: Node, texture: Texture2D, caption: String) -> void:
  var viewer = open_artwork(owner,texture,true)

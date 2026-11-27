@@ -5,14 +5,14 @@
 
 [resource]
 script = ExtResource("1")
-creature_type = 2
-wide_entry_summary = null
-wall = true
-title = "Muralha da Aldeia"
-lore = "Não corre, não reclama e nunca esquece de bloquear a passagem."
 cost = 5
 attack = 0
 health = 5
 armor = 1
-block = 4
 artwork = ExtResource("2")
+block = 4
+creature_type = 2
+death_summon_key = null
+lore = "Não corre, não reclama e nunca esquece de bloquear a passagem."
+title = "Muralha da Aldeia"
+wall = true

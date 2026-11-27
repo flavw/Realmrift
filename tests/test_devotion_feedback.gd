@@ -24,7 +24,22 @@ func verify() -> void:
  main.animate_action({"kind":"turn_end","side":0,"healed":[],"devotion_buffs":[]},snapshot)
  await process_frame
  assert(main.sound_counts.devotion==old)
+ assert(main.sounds.holy_nova.stream is AudioStreamWAV)
+ main.duel.turn=0
+ main.duel.players[0].mana=6
+ main.duel.players[0].hand=["lia_dawn_voice"]
+ main.play(0)
+ await process_frame;await process_frame;await process_frame
+ var lia: Dictionary=main.duel.players[0].board.back()
+ var nova: Node2D=main.vfx_layer.get_node_or_null("HolyNova")
+ assert(nova!=null and nova.position.is_equal_approx(main.field_nodes[0][lia.id].get_global_rect().get_center()))
+ assert(nova.get("field_area")==Rect2(-nova.position,main.get_viewport_rect().size))
+ assert(main.sound_counts.get("holy_nova",0)==1)
+ await create_timer(0.72).timeout
+ assert(main.vfx_layer.get_node_or_null("HolyNova")==null)
+ for player in main.sounds.values():player.stop();player.stream=null
  main.queue_free()
- print("OK: animação de Devoção nos dois lados, sem falso gatilho e quatro sons Ogg")
+ await create_timer(0.35).timeout
+ print("OK: Devoção nos dois lados e nova sagrada originada na Lia, com som e remoção do efeito.")
  quit()
 

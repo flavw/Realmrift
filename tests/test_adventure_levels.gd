@@ -8,6 +8,20 @@ func verify() -> void:
  preload("res://scripts/adventure_save.gd").path="res://.local/tests-level-expedition.save"
  var profile=Profile.new(TEST_PATH,false)
  assert(profile.level()==1 and Profile.xp_cost(1)==5 and Profile.xp_cost(2)==8 and Profile.xp_cost(3)==12)
+ var max_profile=Profile.new(TEST_PATH,false)
+ max_profile.xp=2000
+ max_profile.ensure_offers()
+ assert(max_profile.level()==20 and max_profile.reward_for_level(21).is_empty())
+ assert(max_profile.initial_vitality_bonus()==5 and State.new(max_profile).max_life()==25)
+ for at in [6,9,12,15,18]:
+  assert(max_profile.reward_for_level(at).kind=="milestone")
+  assert(not max_profile.offers.has(str(at)))
+ assert(max_profile.reward_for_level(12).description.contains("+1 dado"))
+ assert(max_profile.offers.keys()==["2","14","19"])
+ for offer in max_profile.offers.values():assert(offer==["creature_life","creature_attack"])
+ for at in [7,10,11,13,17]:assert(max_profile.reward_for_level(at).title=="Economias")
+ assert(max_profile.totals().gold==5 and State.new(max_profile).gold==6)
+ assert(max_profile.rewards_since(0).size()==Profile.MAX_LEVEL-1)
  profile.persist()
  var run=State.new(profile);run.deck=Match.default_deck(0).slice(0,15)
  assert(run.gold==1 and run.max_life()==20 and run.retries_left==0)
@@ -27,8 +41,6 @@ func verify() -> void:
  var next_profile=Profile.new(TEST_PATH)
  assert(next_profile.pending_choice().is_empty() and next_profile.totals()[selected]==1)
  var next_run=State.new(next_profile)
- if selected=="life":assert(next_run.max_life()==21 and next_run.current_life==21)
- if selected=="gold":assert(next_run.gold==2)
  # Boss grants three XP total, not four.
  next_run.deck=Match.default_deck(0).slice(0,15);next_run.step=State.STAGES.size()-1
  next_run.finish_combat(true,15)
@@ -54,7 +66,7 @@ func verify() -> void:
  crossing.finish_combat(false,0)
  assert(crossing.phase=="defeat" and next_profile.xp==prior_xp)
  var future=State.new(Profile.new(TEST_PATH));assert(future.retries_left==1)
- # Isolate each bonus, including per-copy random training applied once per run.
+ # Each isolated training applies once to every copy of its chosen card.
  for perk in Profile.BONUSES:
   var isolated=Profile.new("user://tests-adventure-bonus.json",false);isolated.xp=5;isolated.claimed={"2":perk}
   var boosted=State.new(isolated);boosted.deck=Match.default_deck(0).slice(0,15)
@@ -65,13 +77,33 @@ func verify() -> void:
   assert(boosted.deck==after)
   if perk in ["creature_life","creature_attack"]:
    var altered: Array=boosted.deck.filter(func(key):return key.begins_with("adventure_item_"))
-   assert(altered.size()==1)
+   assert(not altered.is_empty())
    var data=Match.CARD_DATA[altered[0]]
-   var original=Match.CARD_DATA[State.Items.base_key(altered[0])]
+   var base: String=State.Items.base_key(altered[0])
+   assert(altered.size()==boosted.card_copies(base))
+   assert(altered.all(func(key):return key==altered[0]))
+   var original=Match.CARD_DATA[base]
    assert(data.health==original.health+(1 if perk=="creature_life" else 0))
    assert(data.attack==original.attack+(1 if perk=="creature_attack" else 0))
+ var training_profile=Profile.new(TEST_PATH,false)
+ training_profile.claimed={"2":"creature_life","6":"creature_life","7":"creature_attack"}
+ var trained=State.new(training_profile)
+ trained.deck=["squire","squire","warrior","warrior","astral_flame"]
+ trained.apply_account_creature_bonuses()
+ assert(trained.deck[0]==trained.deck[1] and trained.deck[2]==trained.deck[3])
+ assert(trained.account_creatures_applied=={"creature_life":2,"creature_attack":0})
+ assert(trained.add_card_to_deck("squire")==trained.deck[0])
+ var new_creature: String=trained.add_card_to_deck("sentinel")
+ assert(Match.CARD_DATA[new_creature].attack==Match.CARD_DATA.sentinel.attack+1)
+ assert(Match.CARD_DATA[new_creature].health==Match.CARD_DATA.sentinel.health)
+ for key in trained.deck:
+  assert(Match.CARD_DATA[key].get_meta("adventure_items",[]).size()<=1)
+ assert(trained.equipment.is_empty() and trained.account_creatures_applied==trained.account_creature_bonuses)
+ assert(trained.save_checkpoint())
+ var continued=preload("res://scripts/adventure_save.gd").load_run(training_profile)
+ assert(continued.add_card_to_deck("sentinel")==new_creature)
  assert(next_profile.pending_choice().is_empty())
- next_profile.gain_xp(12) # Level 4 has a normal choice; level 3 does not.
+ next_profile.gain_xp(572) # Level 14 is the next level with a choice.
  State.current=crossing
  var view=load("res://adventure.tscn").instantiate();root.add_child(view)
  await process_frame

@@ -1,5 +1,6 @@
 extends SceneTree
 const Match=preload("res://scripts/match.gd")
+const Network=preload("res://scripts/network_duel.gd")
 func fresh() -> DuelMatch:
  var m=Match.new()
  m.opening=false;m.turn=0
@@ -11,6 +12,8 @@ func arm(m: DuelMatch,ordinal: int,side: int=0) -> void:
  assert(m.players[side].mana==7 and m.players[side].hand.is_empty())
 func _initialize() -> void:call_deferred("verify")
 func verify() -> void:
+ verify_venom_trap()
+ verify_poison_immunity()
  var m=fresh()
  m.players[0].hand=["alley_ambush"]
  assert(m.has_spell_target(0,0) and not m.can_cast(0,0,1,-1))
@@ -76,8 +79,66 @@ func verify() -> void:
  await create_timer(0.5).timeout
  assert(main.find_child("CastleTrapMark",true,false)!=null)
  assert(main.find_child("CastleTrapMark",true,false).icon.resource_path=="res://assets/ui/trap-icon.svg")
+ main.duel=fresh();main.duel.players[0].hand=["thorn_snare"];main.redraw()
+ main.play(0)
+ dialog=main.find_child("CastleTrapChoice",true,false)
+ assert(dialog.title.contains("Laço de Espinhos"))
+ dialog.find_child("CastleTrapChoice_1",true,false).pressed.emit()
+ assert(main.duel.castle_traps[0][0].venom==2 and main.duel.players[0].mana==8)
+ await create_timer(0.5).timeout
+ main.duel=fresh();main.duel.players[0].hand=["wastes_spineback"]
+ var victim: Dictionary=main.duel.spawn_unit(1,"farmer")
+ victim.health=1
+ main.redraw()
+ await process_frame
+ main.play(0)
+ main.summon_target(1,0)
+ assert(main.duel.last_action.entry_arrow and main.duel.players[1].board.is_empty())
+ await create_timer(0.19).timeout
+ assert(main.vfx_layer.find_child("TrapArrowEffect",true,false)!=null)
+ await create_timer(0.5).timeout
  for player in main.sounds.values():player.stop();player.stream=null
  await create_timer(0.1).timeout
  main.queue_free();await process_frame;await process_frame
  print("OK: armadilha secreta, 1º/2º ataques, Armadura, morte antes do golpe, Disparo Místico, IA e escolha na interface")
  quit()
+
+func verify_venom_trap() -> void:
+ var game:=fresh()
+ game.players[0].hand=["thorn_snare"]
+ assert(not Network.execute(game,0,{"kind":"cast","hand":0,"target_side":0,"target":-1}))
+ assert(Network.execute(game,0,{"kind":"cast","hand":0,"target_side":0,"target":-1,"trap_choice":2}))
+ assert(Network.view(game,1).castle_traps[1][0].remaining==0 and not Network.view(game,1).castle_traps[1][0].has("venom"))
+ var attacker:=game.spawn_unit(1,"mage")
+ attacker.health=12;attacker.max_health=12;attacker.armor=3;attacker.ready=true
+ game.turn=1
+ assert(game.act(1,0,-1,true) and attacker.poison==0)
+ attacker.ready=true
+ assert(game.act(1,0,-1,true) and attacker.health==12 and attacker.poison==2)
+ assert(game.castle_traps[0].is_empty() and game.last_action.trap_hits[0].venom and not game.last_action.get("trap_stopped",false))
+ assert(Match.apply_poison(attacker,1))
+ game.resolve_poison(1)
+ assert(attacker.health==9 and attacker.poison==2)
+ game.resolve_poison(1)
+ assert(attacker.health==7 and attacker.poison==2)
+ game.apply_healing(1,attacker,1)
+ game.resolve_poison(1)
+ assert(attacker.health==8 and attacker.poison==0 and attacker.persistent_poison==0 and attacker.armor==3)
+
+func verify_poison_immunity() -> void:
+ for key in ["rotting_guardian","dawn_goddess_statue"]:
+  var game:=fresh()
+  game.players[0].hand=["thorn_snare"]
+  assert(game.cast(0,0,0,-1,1))
+  var immune:=game.spawn_unit(1,key)
+  immune.wall=false
+  immune.attack=1
+  immune.ready=true
+  var life: int=immune.health
+  assert(not Match.apply_poison(immune,2))
+  assert(game.entry_target_options(0,Match.CARDS.wastes_spitter).is_empty())
+  game.turn=1
+  assert(game.act(1,0,-1) and game.castle_traps[0].is_empty())
+  assert(game.last_action.trap_hits[0].amount==0)
+  game.resolve_poison(1)
+  assert(immune.health==life and immune.poison==0 and immune.persistent_poison==0)

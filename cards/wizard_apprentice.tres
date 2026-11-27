@@ -9,6 +9,6 @@ attack = 0
 artwork = ExtResource("2")
 faction = 1
 field_artwork_focus = Vector2(0.5, 0.3)
-lore = "A primeira faísca acendeu uma vela. A segunda encontrou as cortinas."
+lore = "Todo grande mago começou como alguém ousado o bastante para errar."
 magic_damage = 1
 title = "Aprendiz de Feiticeiro"

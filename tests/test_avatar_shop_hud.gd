@@ -5,15 +5,15 @@ const Identity=preload("res://scripts/player_identity.gd")
 const Profile=preload("res://scripts/adventure_profile.gd")
 func _initialize() -> void:call_deferred("verify")
 func verify() -> void:
- Identity.storage_path="res://.local/test_player_identity.json";Identity.loaded=true;Identity.selected="warrior"
+ Identity.storage_path="res://.local/test_player_identity.json";Identity.loaded=true;Identity.selected=Identity.DEFAULT_AVATAR
  var menu=load("res://start_menu.tscn").instantiate();root.add_child(menu)
  assert(menu.find_child("PlayerAvatarSelector",true,false)!=null)
  menu.show_avatar_selector()
- assert(menu.find_child("AvatarChoices",true,false).get_child_count()==10)
+ assert(menu.find_child("AvatarChoices",true,false).get_child_count()==18)
  await process_frame;await process_frame
  if DisplayServer.get_name()!="headless":root.get_texture().get_image().save_png("res://.local/avatar-selector.png")
- menu.select_avatar("mage");assert(Identity.avatar()=="mage")
- Identity.loaded=false;Identity.selected="warrior";assert(Identity.avatar()=="mage")
+ menu.select_avatar("anubita");assert(Identity.avatar()=="anubita")
+ Identity.loaded=false;Identity.selected=Identity.DEFAULT_AVATAR;assert(Identity.avatar()=="anubita")
  menu.queue_free();await process_frame;await process_frame
  var profile=Profile.new("res://.local/test_hud_profile.json",false);profile.xp=2
  var run=State.new(profile);run.faction=0;run.deck=Match.default_deck(0).slice(0,15)+["mage"];run.gold=12;run.current_life=17;run.step=6;run.generate_shop();State.current=run
@@ -30,7 +30,7 @@ func verify() -> void:
  assert(not view.deck_open and view.find_child("AdventureDeckSidebar",true,false)==null)
  assert(view.find_child("AdventureCompactHUD",true,false)!=null)
  var avatar=view.find_child("AdventureXPProgress",true,false)
- assert(avatar.avatar_key=="mage" and is_equal_approx(avatar.xp_progress,0.4))
+ assert(avatar.avatar_key=="anubita" and is_equal_approx(avatar.xp_progress,0.4))
  assert(view.find_child("HUDVida",true,false).get_node("Value").text=="17/20")
  assert(view.find_child("HUDOuro",true,false).get_node("Value").text=="12")
  assert(view.find_child("HUDDados",true,false).get_node("Value").text=="—")
@@ -46,5 +46,5 @@ func verify() -> void:
  view.queue_free();await process_frame;await process_frame;State.current=null
  DirAccess.remove_absolute(ProjectSettings.globalize_path(Identity.storage_path))
  Identity.storage_path="user://player_identity.json";Identity.loaded=false
- print("OK: dez avatares persistentes, HUD com vida/ouro/dados e XP circular, loja sem título/deck, animação lateral e pesos 40/40/10/10")
+ print("OK: 18 avatares persistentes, HUD com vida/ouro/dados e XP circular, loja sem título/deck, animação lateral e pesos 40/40/10/10")
  quit()

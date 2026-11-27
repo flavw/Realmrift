@@ -7,7 +7,7 @@
 
 ## Devota do Alvorecer
 
-Clérigo de custo 3, 1/4, **Cura 1** (0 mana + esgotar) e **Devoção 1**. Cada Cura aliada que recuperar vida de uma criatura aliada ou do próprio castelo, ou causar dano a um Morto-vivo, dá +1/+1 permanente, incluindo à própria Devota. O valor de vida recuperada não multiplica o gatilho; curas que restauram zero não contam. Reparos de Reconstrução contam se restaurarem vida. Ganho de vida máxima/atual por Chamado, Cultivo ou Colheita é bônus de atributos e não é cura.
+Clérigo de custo 3, 1/4, **Cura Célere 1** (1 mana, uma vez por turno, sem esgotar) e **Devoção 1**. Cada Cura aliada que recuperar vida de uma criatura aliada ou do próprio castelo, ou causar dano a um Morto-vivo, dá +1/+1 permanente, incluindo à própria Devota. O valor de vida recuperada não multiplica o gatilho; curas que restauram zero não contam. Reparos de Reconstrução contam se restaurarem vida. Ganho de vida máxima/atual por Chamado, Cultivo ou Colheita é bônus de atributos e não é cura.
 
 Apenas as Devotas do lado que usou a Cura respondem à recuperação de vida aliada ou ao dano efetivo em um Morto-vivo. Os bônus não são curas e não criam ciclos. O atributo `devotion` e o ícone correspondente estão disponíveis no CardData e no card reduzido. Multidão só copia aldeões aliados; portanto não herda a habilidade desta Clériga. Um eventual aldeão que tenha Devoção pode servir de fonte normalmente.
 
@@ -19,4 +19,4 @@ Base 1920×1080, proporção 16:9, tela cheia por padrão. F11 e o menu alternam
 
 `test_six_field_devotion.gd` cobre sexta/sétima vaga, invocação gerada, IA, Devoção nas curas aliadas, cura zero, ausência de gatilhos por bônus, restrição de Multidão, cliques reais na lista/biblioteca e castelos largos. `test_peasant_uprising.gd` confirma que habilidades de aliados de facção e de inimigos são ignoradas. `test_full_hd_layout.gd` verifica encaixe das telas; o F11 foi verificado com o renderizador de janela.
 
-Curas também removem todo o Veneno. Um alvo envenenado com vida cheia é válido para a limpeza; a limpeza sem recuperação não ativa Devoção. A própria Cura 1 da Devota pode ativar sua Devoção se recuperar vida.
+Curas também removem todo o Veneno. Um alvo envenenado com vida cheia é válido para a limpeza; a limpeza sem recuperação não ativa Devoção. A própria Cura Célere da Devota pode ativar sua Devoção se recuperar vida.

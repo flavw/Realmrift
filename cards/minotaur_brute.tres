@@ -12,6 +12,7 @@ artwork = ExtResource("2")
 block = 1
 creature_type = 3
 faction = 5
+field_artwork_focus = Vector2(0.5, 0.34)
 lore = "Há quem procure a saída do labirinto. Ele prefere abrir outra."
 title = "Minotauro da Ruína"
 trample = true

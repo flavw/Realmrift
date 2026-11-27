@@ -39,7 +39,7 @@ func verify() -> void:
  assert(run.phase=="map" and run.step==fortune_step+1 and run.gold==gold and run.permanent_life==0 and run.deck.size()==deck and run.equipment.is_empty())
  run.phase="healer";run.current_life=1;view.heal_at_node(false)
  assert(run.phase=="map" and run.step==fortune_step+2 and run.current_life==6 and run.gold==gold and run.permanent_life==0)
- var first_shop: int=State.STAGES.find("shop")
+ var first_shop: int=State.FIRST_MERCHANT_STEP
  run.step=first_shop;run.gold=10;view.open_shop()
  var premium: String=run.shop_premium_key
  var premium_price: int=run.market_price(run.shop_premium_key,true)
@@ -54,8 +54,9 @@ func verify() -> void:
  var equipment: int=run.equipment.size()
  view.finish_service_encounter()
  assert(run.phase=="map" and run.step==first_shop+1 and run.gold==expected_gold and run.permanent_life==0 and run.equipment.size()==equipment)
- var second_shop: int=State.STAGES.rfind("shop")
- run.step=second_shop;run.gold=1;run.chosen_routes.clear();view.render();view.choose_route(0)
+ var second_shop: int=State.SECOND_MERCHANT_STEP
+ run.step=second_shop;run.gold=1;run.chosen_routes.clear();view.render()
+ view.choose_route(run.route_rows[second_shop].find_custom(func(node):return node.kind=="shop"))
  assert(run.phase=="shop" and run.gold==1)
  await process_frame;await process_frame
  if DisplayServer.get_name()!="headless":root.get_texture().get_image().save_png("res://.local/adventure-shop-prices.png")

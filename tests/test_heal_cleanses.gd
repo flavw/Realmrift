@@ -8,37 +8,41 @@ func fixture():
  return m
 func verify() -> void:
  var data: CardData=Match.CARD_DATA.dawn_devotee
- assert(data.attack==1 and data.health==4 and data.heal_amount==1 and data.heal_cost==0 and data.cost==3)
+ assert(data.attack==1 and data.health==4 and data.heal_amount==0 and data.quick_heal_amount==1 and data.quick_heal_cost==1 and data.cost==3)
  assert(Match.CARD_DATA.cleric.heal_cost==1 and Match.CARD_DATA.dawn_warden.heal_amount==0)
  var m=fixture();var dev=m.spawn_unit(0,"dawn_devotee");var target=m.spawn_unit(0,"farmer")
  var enemy=m.spawn_unit(1,"dawn_devotee");dev.ready=true;target.health=2;target.poison=3;m.players[0].mana=0
- assert(m.heal(0,0,1) and target.health==3 and target.poison==0 and not dev.ready and m.players[0].mana==0)
- assert(not m.can_heal(0,0,1),"Cura gratuita ainda esgota")
+ assert(not m.can_heal(0,0,1,0,true))
+ m.players[0].mana=1
+ assert(m.heal(0,0,1,0,true) and target.health==3 and target.poison==0 and dev.ready and m.players[0].mana==0)
+ m.players[0].hp=17;m.players[0].mana=2;target.poison=1
+ assert(not m.can_heal(0,0,1,0,true) and not m.can_heal(0,0,-1,0,true))
  assert(dev.attack==2 and dev.health==5 and enemy.attack==1 and enemy.health==4)
  assert(m.last_action.healed[0].cleansed==3 and m.last_action.healed[0].amount==1)
  # Full health cleansing is legal, spends resources, but does not grant Devoção.
- dev.ready=true;target.poison=4
- assert(m.can_heal(0,0,1) and m.heal(0,0,1) and target.poison==0 and target.health==3 and m.players[0].mana==0)
+ dev.quick_heal_used=false;dev.ready=false;target.poison=4
+ assert(m.can_heal(0,0,1,0,true) and m.heal(0,0,1,0,true) and target.poison==0 and target.health==3 and m.players[0].mana==1 and not dev.ready)
+ assert(not m.can_heal(0,0,-1,0,true))
  assert(dev.attack==2 and enemy.attack==1 and not m.last_action.has("devotion_buffs"))
  assert(m.last_action.healed[0].amount==0 and m.last_action.healed[0].cleansed==4)
  # Healing magic and AI also cleanse a full-health target.
  m=fixture();target=m.spawn_unit(0,"farmer");target.poison=2;m.players[0].hand=["restoring_light"]
  assert(m.can_cast(0,0,0,0) and m.cast(0,0,0,0) and target.poison==0)
  m=fixture();m.turn=1;dev=m.spawn_unit(1,"dawn_devotee");dev.ready=true;target=m.spawn_unit(1,"farmer");target.poison=1
- assert(m.ai_step() and target.poison==0 and not dev.ready and dev.attack==1)
+ assert(m.ai_step() and target.poison==0 and dev.ready and dev.attack==1)
  m=fixture();m.turn=1;target=m.spawn_unit(1,"farmer");target.poison=1;m.players[1].hand=["restoring_light"]
  assert(m.ai_step() and target.poison==0)
  # Self-healing cleanses and grants the effective-heal bonus exactly once.
  m=fixture();dev=m.spawn_unit(0,"dawn_devotee");dev.ready=true;dev.health=3;dev.poison=2
- assert(m.heal(0,0,0) and dev.health==5 and dev.max_health==5 and dev.attack==2 and dev.poison==0)
+ assert(m.heal(0,0,0,0,true) and dev.health==5 and dev.max_health==5 and dev.attack==2 and dev.poison==0)
  # Attribute gains are not healing and leave poison in place.
  target=m.spawn_unit(0,"farmer");target.poison=2;Match.grant_stats(target,0,1)
  assert(target.poison==2)
  var main=load("res://main.tscn").instantiate();main.enable_opening=false;main.muted=true;root.add_child(main)
  main.duel=fixture();dev=main.duel.spawn_unit(0,"dawn_devotee");dev.ready=true;target=main.duel.spawn_unit(0,"farmer");target.poison=1
- main.duel.players[0].mana=0;main.redraw();main.select(0)
- assert(main.context_for(dev,0).heal_target and "usar habilidades" in main.remaining_actions())
+ main.duel.players[0].mana=1;main.redraw();main.select(0)
+ assert(main.context_for(dev,0).quick_heal_target and "usar habilidades" in main.remaining_actions())
  assert(main.find_child("Ability_heal-icon",true,false)!=null)
  main.queue_free();await process_frame;await create_timer(0.35).timeout
- print("OK: Cura remove Veneno, alvo cheio, magia/IA, gastos/esgotamento, Devota 1/4 Cura 1 e Devoção sem gatilhos extras.")
+ print("OK: Cura Célere da Devota, custo 1, limite por turno, limpeza de Veneno e Devoção.")
  quit()

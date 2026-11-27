@@ -1,6 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 [ext_resource type="Script" path="res://scripts/field_card.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/stat_line.gd" id="stats"]
+[ext_resource type="Shader" path="res://scripts/stealth_fog.gdshader" id="stealth_fog"]
+[ext_resource type="Texture2D" path="res://assets/ui/rooted-vines.webp" id="rooted_vines"]
+[sub_resource type="ShaderMaterial" id="StealthFogMaterial"]
+shader = ExtResource("stealth_fog")
 [sub_resource type="Gradient" id="FooterGradient"]
 offsets=PackedFloat32Array(0,1)
 colors=PackedColorArray(0.018,0.026,0.04,0,0.018,0.026,0.04,0.72)
@@ -33,6 +37,14 @@ offset_bottom=195.0
 mouse_filter=2
 expand_mode=1
 stretch_mode=6
+[node name="StealthFog" type="ColorRect" parent="Canvas"]
+visible=false
+material=SubResource("StealthFogMaterial")
+offset_left=5.0
+offset_top=5.0
+offset_right=195.0
+offset_bottom=195.0
+mouse_filter=2
 [node name="FooterFade" type="TextureRect" parent="Canvas"]
 offset_left=5.0
 offset_top=130.0
@@ -42,7 +54,19 @@ mouse_filter=2
 texture=SubResource("FooterFade")
 expand_mode=1
 stretch_mode=0
+[node name="RootedVines" type="TextureRect" parent="Canvas"]
+visible=false
+z_index=1
+offset_left=-20.0
+offset_top=-20.0
+offset_right=220.0
+offset_bottom=220.0
+mouse_filter=2
+texture=ExtResource("rooted_vines")
+expand_mode=1
+stretch_mode=5
 [node name="Stats" type="Control" parent="Canvas"]
+z_index=1
 offset_left=136.0
 offset_top=150.0
 offset_right=190.0
@@ -54,6 +78,7 @@ theme_override_colors/font_outline_color=Color(0.02, 0.015, 0.02, 1)
 theme_override_constants/outline_size=3
 script=ExtResource("stats")
 [node name="Exhausted" type="TextureRect" parent="Canvas"]
+z_index=1
 offset_left=128.0
 offset_top=10.0
 offset_right=190.0
@@ -63,6 +88,7 @@ expand_mode=1
 stretch_mode=5
 visible=false
 [node name="StatusIcons" type="GridContainer" parent="Canvas"]
+z_index=1
 offset_left=8.0
 offset_top=143.0
 offset_right=130.0

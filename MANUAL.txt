@@ -38,7 +38,7 @@ Feiticeira das Brasas: custo 4; 2/4; Mãos Flamejantes: pague 2 mana e esgote pa
 Aprendiz de Feiticeiro: custo 1; 0/2; Disparo Arcano 1 custa 1 mana e esgota. Atinge uma criatura ou o castelo inimigo, ignora Armadura e Bloqueio e não gera contra-ataque. Facção Arcano.
 
 Editor de decks
-Abra o menu pela engrenagem no canto superior direito ou Esc e escolha Meus decks. Há 15 espaços independentes para decks. Novos jogos incluem Baluarte das Cicatrizes, Caçada das Brumas, Círculo Arcano, Aurora Vital, União da Colheita, Aliança da Floresta e Ecos das Dunas; os demais espaços começam vazios. Cada deck deve conter 22 cartas, até 2 iguais. Escolha Editar cartas para abrir a tela de montagem; clique na coleção para adicionar; na lista, clique para localizar e use − para remover. Durante a montagem, a curva mostra quantas cartas existem em cada custo; altere o nome e escolha Alterar capa para selecionar uma carta do rascunho. Todas as cartas colecionáveis estão disponíveis e os decks usam uma facção com complementos compatíveis. Salvar deck grava neste computador; Jogar com este deck salva, ativa o espaço e inicia uma nova partida. Nova partida usa o espaço ativo. A IA usa um deck sugerido sujeito aos mesmos limites. Rascunhos não salvos são guardados durante a navegação entre as telas desse editor. Salve antes de fechar Meus decks ou voltar ao jogo. Limpar altera somente o rascunho até salvar. A seleção e os decks são preservados ao fechar o jogo.
+Abra o menu pela engrenagem no canto superior direito ou Esc e escolha Meus decks. Há 15 espaços independentes para decks. Novos jogos incluem Baluarte das Cicatrizes, Caçada das Brumas, Círculo Arcano, Aurora Vital, Ruína dos Ermos, União da Colheita e Aliança da Floresta. Os espaços 8 a 15 começam vazios. Cada deck deve conter 22 cartas, até 2 iguais. Escolha Editar cartas para abrir a tela de montagem; clique na coleção para adicionar; na lista, clique para localizar e use − para remover. Durante a montagem, a curva mostra quantas cartas existem em cada custo; altere o nome e escolha Alterar capa para selecionar uma carta do rascunho. Todas as cartas colecionáveis estão disponíveis e os decks usam uma facção com complementos compatíveis. Salvar deck grava neste computador; Jogar com este deck salva, ativa o espaço e inicia uma nova partida. Nova partida usa o espaço ativo. A IA usa um deck sugerido sujeito aos mesmos limites. Rascunhos não salvos são guardados durante a navegação entre as telas desse editor. Salve antes de fechar Meus decks ou voltar ao jogo. Limpar altera somente o rascunho até salvar. A seleção e os decks são preservados ao fechar o jogo.
 
 Controles
 Para invocar ou conjurar, clique diretamente na carta da mão. Selecione uma criatura pronta em campo e clique em um alvo permitido. A Maga já seleciona sua magia automaticamente. Para o Lobo, selecione-o e use o botão Fúria. Para atacar diretamente, selecione um atacante e clique no castelo da IA. Alvos inválidos ficam desabilitados. Passe o mouse sobre uma carta para ver sua versão completa e os atributos atuais. Encerre o turno para a IA jogar.
@@ -254,11 +254,11 @@ Clérigo, custo 3, 1/4, Cura 1 por 0 mana e esgotamento. Devoção 1: quando sua
 
 Cura e limpeza de Veneno
 Habilidades de Cura, Luz Restauradora e outros efeitos de recuperação removem todo o Veneno da criatura alvo. É permitido curar uma criatura envenenada mesmo com vida cheia; mana e esgotamento continuam sendo gastos. Limpar apenas Veneno, sem recuperar vida, não ativa Devoção. Bônus de vida de Chamado, Cultivo e Colheita não são curas e não limpam Veneno. Muralhas continuam sem receber cura comum; Reconstrução mantém a exceção de reparo.
-Devota do Alvorecer permanece custo 3 e Devoção 1, agora com atributos 1/4 e Cura 1 por 0 mana + esgotar. Uma cura efetiva feita por ela também ativa sua Devoção uma vez.
+Devota do Alvorecer permanece custo 3 e Devoção 1, agora com atributos 1/4 e Cura Célere 1 por 1 mana. Uma cura efetiva feita por ela também ativa sua Devoção uma vez.
 
 
 Custos das habilidades de Cura
-Nos cards atuais, Cura 1 custa 0 mana e esgota; Cura 2 custa 1 mana e esgota. Devota do Alvorecer usa Cura 1 gratuita; Clériga da Aurora mantém Cura 2 por 1 mana; Guardião da Aurora não tem Cura. O custo é definido por carta em Heal Cost, permitindo exceções futuras. O custo de invocação da Devota continua 3.
+Nos cards atuais, Cura 1 custa 0 mana e esgota; Cura 2 custa 1 mana e esgota. Devota do Alvorecer usa Cura Célere 1 por 1 mana; Clériga da Aurora mantém Cura 2 por 1 mana; Guardião da Aurora não tem Cura. O custo é definido por carta em Heal Cost, permitindo exceções futuras. O custo de invocação da Devota continua 3.
 
 Tipos de criaturas e facção Ruína
 Tipo é independente da facção: Humano, Fera, Artefato, Monstro e Morto-vivo. Aparece na carta completa e nos filtros da coleção. Magias não têm tipo de criatura.
@@ -271,7 +271,7 @@ Zumbi Serviçal: Ermos, Morto-vivo, 2 mana, 2/1. Chamado: conceda +1/+1 permanen
 
 Necromancia e Mortos-vivos
 Zumbi Serviçal e Carniçal são Mortos-vivos. Cura causa neles dano mágico igual ao valor da Cura: ignora Armadura, sem contra-ataque, respeitando Resistência à Magia. Não remove Veneno; se causar dano, ativa a Devoção do lado que usou a Cura. Amplificar não altera o valor convertido. Bônus de atributos e Cultivo não são Cura. Pode selecionar Mortos-vivos dos dois lados, mesmo com vida cheia. Alvos vivos e castelos continuam aliados.
-Necromante do Véu: 4 mana, 2/4, Humana da Necrópole. Não conta como Monstro. Chamado: se um Humano inimigo já morreu nesta partida, invoque um Carniçal 2/2 Morto-vivo, se houver espaço. A condição persiste; mortes aliadas e de outros tipos não contam. O Carniçal entra esgotado e é apenas invocado, não pode entrar no deck.
+Necromante do Véu: 4 mana, 2/4, Humana da Necrópole. Não conta como Monstro. Chamado: se um Humano aliado ou inimigo já morreu nesta partida, invoque um Carniçal 3/2 Morto-vivo, se houver espaço. A condição persiste até o fim da partida. O Carniçal entra esgotado e é apenas invocado, não pode entrar no deck.
 
 Ruína (novo nome da facção antes chamada Monstros)
 Clamor da Ruína: magia da Ruína, 3 mana. Monstros aliados em campo ganham +2 de ataque até o fim do turno atual. Não afeta outros tipos, não deixa criaturas prontas e não beneficia criaturas invocadas depois. Duas conjurações acumulam +4 e expiram juntas. Bônus permanentes permanecem. Clique na carta para conjurar sem escolher alvo; requer ao menos um Monstro aliado.
@@ -303,7 +303,7 @@ Jogar contra IA: escolha o deck adversário no seletor acima das capas e clique 
 
 O Sombra: Submundo, Humano lendário, custo 5, 3/3, Voo. Chamado: aplica Veneno 1 a todas as criaturas inimigas que não sejam imunes; não afeta castelos. Apenas uma cópia por deck.
 
-Paladino da Alvorada: Luminares, Humano lendário, custo 5, 2/5, Bloqueio 2, Cura Célere 1 e Devoção 2. Cura Célere custa 1 mana, pode ser usada uma vez por turno sem esgotar, inclusive se a criatura estiver esgotada, e não atinge castelos. Cura uma criatura aliada, removendo Veneno e Sangramento; em Mortos-vivos de qualquer lado causa 1 de dano mágico. Devoção ativa quando sua Cura recupera vida de uma criatura aliada ou do próprio castelo, ou causa dano a um Morto-vivo.
+Paladino da Alvorada: Luminares, Humano, custo 5, 2/5, Cura Célere 1 e Devoção 2. Cura Célere custa 1 mana, pode ser usada uma vez por turno sem esgotar, inclusive se a criatura estiver esgotada, e não atinge castelos. Cura uma criatura aliada, removendo Veneno e Sangramento; em Mortos-vivos de qualquer lado causa 1 de dano mágico. Devoção ativa quando sua Cura recupera vida de uma criatura aliada ou do próprio castelo, ou causa dano a um Morto-vivo.
 
 IA: prioriza ataques que encerrem a partida; avalia dano após Armadura, risco de contra-ataque e Resistência à Magia ao escolher alvos. Usa Cura, Disparo Arcano e Fúria, inclusive Fúria em criaturas esgotadas, e escolhe alvos distintos para Mísseis Mágicos. Suas decisões usam heurísticas e não garantem a jogada ótima.
 
@@ -404,7 +404,7 @@ Caçador Anubita: Monstro dos Ermos, custo 5, 5/3 e Furtivo. Como os demais, per
 
 Meus decks: selecione um deck e escolha Excluir deck para removê-lo após confirmação; o espaço fica livre e o rascunho correspondente também é removido. Se o deck ativo for excluído, outro deck completo é selecionado.
 
-Aventura: cada expedição começa com 2 dados; os níveis 4 e 8 concedem cada um +1 dado inicial em novas expedições, no lugar da melhoria de escolha. No recrutamento inicial, gaste 1 dado para trocar as três ofertas por cartas de qualquer custo da facção escolhida e seu complemento. Dados e ofertas são salvos com a expedição. Os ícones no canto superior permitem salvar e sair ou abandonar a expedição.
+Aventura: cada expedição começa com 2 dados; os níveis 4, 8, 12, 16 e 20 concedem cada um +1 dado inicial em novas expedições, no lugar da melhoria de escolha. No recrutamento inicial, gaste 1 dado para trocar as três ofertas por cartas de qualquer custo da facção escolhida e seu complemento. Dados e ofertas são salvos com a expedição. O ícone no canto superior permite salvar e sair. A opção Abandonar expedição fica na tela de continuar a aventura.
 
 Worg da Ruína: Fera da Ruína, custo 3, 2/3. Montaria 1 concede +1 de ataque enquanto houver pelo menos um aliado vivo imediatamente ao lado; aliados dos dois lados não duplicam o bônus. Ao perder o último vizinho, o bônus termina.
 

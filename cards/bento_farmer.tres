@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cplopljqa0w8a"]
+
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bhabw8t7bbj53" path="res://assets/art/bento_farmer.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 5
+attack = 4
+health = 4
+armor = 1
+artwork = ExtResource("2")
+death_summon_key = null
+entry_effect = 13
+field_artwork_focus = Vector2(0.42, 0.2)
+legendary = true
+lore = "— Sou apenas um simples camponês — diz Bento, sem tirar os olhos da estrada."
+title = "Bento, o Camponês"

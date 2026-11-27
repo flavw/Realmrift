@@ -12,11 +12,11 @@ A coleção reúne criaturas e magias de diferentes facções e cartas aldeãs. 
 
 1. Clone ou baixe este repositório.
 2. Importe `project.godot` no Godot 4.7 e aguarde a importação dos recursos.
-3. Pressione F5 para abrir a tela inicial. Escolha vs IA, Multiplayer, Modo Aventura ou Meus decks.
+3. Pressione F5 para abrir a tela inicial. Escolha Jogar solo, Multijogador, Modo Aventura ou Meus decks.
 
 ### Multiplayer por IP
 
-No menu inicial, abra **Multiplayer**. Escolha um deck válido e seu nome. Um jogador clica em **Criar partida**. O outro informa o IP do anfitrião, mantém a mesma porta e clica em **Entrar pelo IP**. A porta padrão é **24567/UDP**. Para jogar no mesmo computador, abra duas instâncias e conecte a segunda a `127.0.0.1`.
+No menu inicial, abra **Multijogador**. Escolha um deck válido e seu nome. Um jogador clica em **Criar partida**. O outro informa o IP do anfitrião, mantém a mesma porta e clica em **Entrar pelo IP**. A porta padrão é **24567/UDP**. Para jogar no mesmo computador, abra duas instâncias e conecte a segunda a `127.0.0.1`.
 
 Na rede local, use um dos IPs mostrados no lobby. Pela internet, o anfitrião precisa liberar o aplicativo no firewall e encaminhar a porta UDP no roteador, ou os dois devem usar uma VPN de rede local. Conexões sob CGNAT podem precisar dessa VPN. O jogo não abre portas nem modifica o firewall automaticamente.
 
@@ -80,7 +80,7 @@ Todos os arquivos necessários para abrir e continuar o projeto estão neste rep
 
 ## Visual e trabalho local
 
-A carta completa usa gema de mana de 40 px, nome de 20–24 px na fonte At Dawn, borda fina e degradê suave na base para as habilidades. A faixa do título e o pergaminho foram removidos para dar espaço à arte. Os atributos ficam somente em texto no canto inferior direito. Os ícones gerados de esgotar e fúria aparecem nas habilidades e ações; Bloqueio usa um rótulo textual na versão reduzida. Os prompts estão em `docs/art-prompts/minimal-icons.md`.
+A carta completa usa gema de mana de 40 px, nome de 15–22 px na fonte Source Serif 4, borda fina e degradê suave na base para as habilidades. A faixa do título e o pergaminho foram removidos para dar espaço à arte. Os atributos ficam somente em texto no canto inferior direito. Os ícones gerados de esgotar e fúria aparecem nas habilidades e ações; Bloqueio usa um rótulo textual na versão reduzida. Os prompts estão em `docs/art-prompts/minimal-icons.md`.
 
 A pasta local do projeto se chama `Realmrift`. Atualizações do GitHub exigem pedido explícito do usuário; consulte `AGENTS.md`.
 
@@ -104,7 +104,7 @@ Habilidades ativáveis ganham um ponto verde quando disponíveis. Ficam apagadas
 
 Prévia e ajuda aguardam 250 ms de hover; sair ou trocar de carta cancela a abertura pendente. O custo superior usa gema azul clara de 40 px e número de 26 px com contorno; o custo de habilidade usa gema azul clara de 28 px e número de 20 px.
 
-Botão direito em uma carta da mão, campo, galeria ou editor abre a ilustração original grande, sem recorte ou UI. Clique esquerdo/direito ou Esc fecha. A visualização bloqueia seleção, ataques e atalhos de turno. A ampulheta indica esgotar; a antiga lua está preservada em assets/ui/moon-reserved.webp para uma habilidade futura. Prompt em docs/art-prompts/hourglass.md.
+Botão direito em uma carta da mão, campo, galeria ou editor abre a ilustração original grande, sem recorte ou UI. Clique esquerdo/direito ou Esc fecha. A visualização bloqueia seleção, ataques e atalhos de turno. A ampulheta indica esgotar. Prompt em docs/art-prompts/hourglass.md.
 
 `tests/test_card_polish.gd` verifica cores, disponibilidade, atraso, botão direito, arte sem textos e entrada modal.
 
@@ -112,7 +112,7 @@ Botão direito em uma carta da mão, campo, galeria ou editor abre a ilustraçã
 
 Nome e linhas de habilidades ficam centralizados no eixo da carta. Os ícones de custo e esgotar acompanham a mesma linha vertical do texto. O degradê inferior inicia transparente e termina com opacidade de 78%, preservando mais da ilustração. Ataque/vida usam posições explícitas e uma linha de base compartilhada; o grupo permanece alinhado no canto inferior direito, tanto no modelo completo quanto na versão reduzida. `tests/test_card_alignment.gd` verifica os alinhamentos e o degradê.
 
-Os nomes usam a fonte At Dawn Regular fornecida pelo usuário, incorporada em `assets/fonts/At-Dawn-Regular.otf`; não é necessário instalar a fonte no sistema. O tamanho se ajusta entre 20 e 24 px para nomes longos. Os nomes usam sombra sutil, sem contorno pesado. Vanguarda, Arcano, Aldeão, Submundo e Luminares são identificados pela borda fina vermelha, roxa, cinza, verde e branca/dourada. Ataque/vida continuam coloridos por bônus/dano, mas sem escudos.
+Os nomes usam a fonte Source Serif 4, incorporada em `assets/fonts/SourceSerif4.ttf`; não é necessário instalar a fonte no sistema. O tamanho se ajusta entre 15 e 22 px para nomes longos. Os nomes usam sombra sutil, sem contorno pesado. Vanguarda, Arcano, Aldeão, Submundo e Luminares são identificados pela borda fina vermelha, roxa, cinza, verde e branca/dourada. Ataque/vida continuam coloridos por bônus/dano, mas sem escudos.
 
 ## Expansão de arquétipos e magias
 
@@ -169,9 +169,9 @@ Guardião Arcano: Guerreiro 3 mana, 2/3, Resistência a Magia 1. Anula uma ocorr
 
 Layout 1920×1080 em tela cheia, com F11 para modo janela. Campo com seis criaturas por lado e [Devota do Alvorecer, novos cliques e revisão da herança aldeã](docs/SEIS_CRIATURAS_E_DEVOCAO.md).
 
-Curas agora removem Veneno, inclusive em criaturas com vida cheia. Devota do Alvorecer: 3 mana, 1/4, Devoção 1 e Cura 1 por 0 mana + esgotar. Limpar apenas Veneno não ativa Devoção.
+Curas agora removem Veneno, inclusive em criaturas com vida cheia. Devota do Alvorecer: 3 mana, 1/4, Devoção 1 e Cura Célere 1 por 1 mana. Limpar apenas Veneno não ativa Devoção.
 
-Necromante do Véu (4 mana, 2/4, Humana da Necrópole) possui Chamado condicional de Carniçal 2/2. Cura agora causa dano mágico em Mortos-vivos. Veja [regras de Necromancia](docs/NECROMANCIA.md).
+Necromante do Véu (4 mana, 2/4, Humana da Necrópole) invoca um Carniçal 3/2 com Chamado se um Humano aliado ou inimigo já morreu na partida. Cura agora causa dano mágico em Mortos-vivos. Veja [regras de Necromancia](docs/NECROMANCIA.md).
 
 A facção Ruína mantém o tipo Monstro separado da facção. Clamor da Ruína (3 mana) dá +2 de ataque aos Monstros aliados em campo até o fim do turno atual. Veja [regras e validação](docs/CLAMOR_DA_HORDA.md).
 
@@ -192,7 +192,7 @@ Verificações: `tests/test_adventure_state.gd`, `tests/test_adventure_combat.gd
 
 A jornada tem nodos circulares ligados por caminhos, com retratos de criaturas dos decks inimigos. Os inimigos começam com listas de 15 cartas de baixo custo/atributos, passam por listas de 18 e 20 e chegam aos decks padrão de 22; o chefe mantém suas cartas exclusivas. O percurso é sorteado uma vez por expedição.
 
-O jogador começa com 1 ouro e recebe 1 por vitória, além da escolha de uma carta (Tesouro de Guerra acrescenta seu bônus). A vida é persistente: cada vitória recupera 20% da vida máxima, arredondados para cima, até o máximo. Após a segunda, quarta e sexta lutas, a rota oferece uma curandeira em alternativa ao encontro de tesouro ou loja: cura grátis de 25% do máximo ou cura total por ouro igual a 10% do máximo, sempre arredondando para cima. O tesouro dá uma rolagem de 1d6 ouro, realizada uma única vez ao entrar no nodo.
+O jogador começa com 1 ouro e recebe 1 por vitória, além da escolha de uma carta (Tesouro de Guerra acrescenta seu bônus). A vida é persistente: cada vitória e a visita à fazenda recuperam 20% da vida máxima, arredondados para cima, até o máximo. A ponte e o vau levam à mesma curandeira. As rotas da etapa de Sorte ou Revés voltam a convergir numa curandeira. Nesses dois encontros, a cura grátis é de 25% do máximo e a cura total custa 10% da vida máxima em ouro, sempre arredondando para cima. O tesouro dá uma rolagem de 1d6 ouro, realizada uma única vez ao entrar no nodo.
 
 Mana temporária aparece como gemas douradas na mesma barra de reservas e continua sendo gasta antes da mana normal, incluindo a prévia do custo ao passar o mouse.
 
@@ -214,7 +214,7 @@ O mapa abre até quatro rotas em algumas etapas e volta a duas entre as seções
 
 O perfil começa no nível 1, com zero XP. Cada vitória em combate (inclusive bandidos e mímicos) concede 1 XP; vencer o chefe final concede 3 XP no total. Derrotas e novas expedições não removem o XP já obtido. O perfil é salvo em `user://adventure_profile.json`, separado dos decks comuns e da expedição em andamento.
 
-Os primeiros marcos acumulados são nível 2 em 5 XP, nível 3 em 13 XP, nível 4 em 25 XP e nível 5 em 42 XP. O custo do próximo nível cresce em cada etapa. Nos níveis comuns, o jogador escolhe uma entre duas melhorias permanentes: +1 vida máxima inicial, +1 ouro inicial, +1 vida em uma criatura aleatória do deck ou +1 ataque em uma criatura aleatória do deck. As escolhas são salvas e se acumulam para as expedições seguintes. Os bônus de criatura são aplicados depois das 15 escolhas iniciais, em uma cópia aleatória, uma vez por melhoria desbloqueada. Se não houver criaturas, o bônus fica pendente até a primeira criatura ser recrutada.
+Os primeiros marcos acumulados são nível 2 em 5 XP, nível 3 em 13 XP, nível 4 em 25 XP e nível 5 em 42 XP. O custo do próximo nível cresce em cada etapa. O nível máximo é 20. A Vitalidade concede automaticamente +1 de vida máxima inicial nos níveis 6, 9, 12, 15 e 18. Economias concede automaticamente +1 ouro inicial nos níveis 7, 10, 11, 13 e 17. Nos níveis 2, 14 e 19, o jogador escolhe entre Treino de resistência e Treino de força. As escolhas são salvas para as expedições seguintes. Depois das 15 escolhas iniciais, cada treino escolhe uma carta de criatura aleatória que ainda não tenha recebido treino. O bônus vale para todas as cópias, incluindo as que entrarem no deck mais tarde. Treinos sem alvo disponível ficam pendentes até o recrutamento de outra criatura elegível.
 
 O nível 3 desbloqueia automaticamente uma vida extra por expedição e substitui a escolha de melhoria menor. Ao perder um combate, é possível consumi-la para repetir o mesmo encontro com a vida que havia antes da luta e o mesmo deck. A segunda derrota encerra a expedição. A vida extra é renovada na expedição seguinte; ao atingir o nível 3 durante uma expedição, ela já fica disponível. Os bônus comuns escolhidos ao subir de nível começam na próxima expedição.
 
@@ -225,7 +225,7 @@ Verificação específica: `tests/test_adventure_levels.gd` cobre XP, persistên
 
 ### Dragão Negro, preparativos finais e nível 5
 
-O 6º duelo usa um deck padrão completo de 22 cartas. Depois dele há duas etapas consecutivas de reforço, seguidas pelo chefe. A primeira oferece poder bônus, cura total grátis ou loja (com 3 ouro de apoio); a segunda oferece item ou cura total grátis. São rotas benéficas, sem bandidos ou mímicos nessas duas etapas. O mapa converge para um único nodo final de dragão. A aventura mantém sete combates fixos e pode ter até duas lutas opcionais adicionais (ponte e um baú-mímico).
+O 6º duelo oferece um único oponente com um deck padrão completo de 22 cartas. Vencer restaura toda a vida e abre a escolha de um reforço entre item ou poder. Os dois caminhos seguem direto para o Dragão Negro. A aventura mantém sete combates fixos e pode ter até duas lutas opcionais adicionais (ponte e um baú-mímico).
 
 Dragão Negro da Fenda: 3 de ataque, 24 de vida, Envenenar 2, Voo, Armadura 1 e Resistência a Magia 1. Não tem castelo, mão ou compras, nem sofre fadiga. Começa com zero mana no primeiro turno e cresce até quatro, com uma barra de quatro gemas. Sua representação central é maior que a do mímico. A vitória exige derrotar a criatura, e os ataques automáticos válidos do jogador têm ela como alvo.
 
@@ -257,7 +257,7 @@ Cada visita ao mercador mantém seis ofertas comuns de 3 ouro e uma oferta espec
 
 O mapa tem um fundo panorâmico próprio, da Vila do Vale, fazendas e ponte, passando pelos bosques e ruínas, até as montanhas da fenda. Trilhas percorridas/disponíveis usam dourado, encontros benéficos têm bordas verdes e o chefe tem destaque vermelho quando ainda está adiante. A tela ganhou títulos de fantasia, barra de XP e uma disposição própria para a oferta aprimorada do mercador.
 
-Asset e prompt: `assets/ui/adventure-world-map.webp` e `docs/art-prompts/adventure-world-map.md`. Ícone vetorial: `assets/ui/item-boots.svg`. Verificação específica: `tests/test_adventure_merchant_items.gd`.
+O mapa de Da Vila à Fenda usa `assets/ui/adventure-world-map-expanded.webp`. O prompt da primeira versão está em `docs/art-prompts/adventure-world-map.md`. Ícone vetorial: `assets/ui/item-boots.svg`. Verificação específica: `tests/test_adventure_merchant_items.gd`.
 
 
 ### Iluminação da viagem, presentes da fazenda e Valéria

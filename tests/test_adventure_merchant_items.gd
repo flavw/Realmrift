@@ -15,7 +15,7 @@ func verify() -> void:
  assert(Match.CARD_DATA[faster].swift and Match.CARD_DATA[faster].attack==Match.CARD_DATA[haste].attack+1)
  assert(Match.CARD_DATA[faster].get_meta("adventure_items").back()=="boots_attack")
  var run=State.new();run.deck=Match.default_deck(0).slice(0,15);run.step=4;run.encounter="mimic"
- run.finish_combat(true,10)
+ run.finish_combat(true,20)
  assert(run.gold==5 and run.extra_item_reward and not run.reward_message.is_empty()) # 1 initial + 4 prize
  State.current=run
  var view=load("res://adventure.tscn").instantiate();root.add_child(view)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cpgotqnve5hl"]
+
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://clbrvyaxlaiww" path="res://assets/art/silas_undead_apostle.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 6
+attack = 2
+health = 5
+artwork = ExtResource("2")
+aura_effect = 1
+aura_targets = 4
+aura_value = 1
+death_summon_key = null
+entry_effect = 15
+faction = 7
+field_artwork_focus = Vector2(0.53, 0.19)
+legendary = true
+lore = "Silas nunca pergunta aos vivos se querem ouvir o sermão. Logo estarão de pé para ouvi-lo outra vez."
+title = "Silas, Apóstolo dos Mortos"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/vanguard_spearman.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 3
+attack = 2
+health = 3
+artwork = ExtResource("2")
+creature_type = 0
+faction = 0
+field_artwork_focus = Vector2(0.48, 0.25)
+first_counter = true
+lore = "A primeira fileira espera. A segunda aprende a esperar."
+title = "Lanceiro da Muralha"

@@ -14,7 +14,7 @@ Selecione uma carta e expanda Card Data no Inspector. Nome, custo, ataque, vida,
 
 Todas as ilustrações de criaturas e magias usadas pelo jogo ficam em `assets/art/`. Não há versões antigas duplicadas. Os recursos em `cards/` apontam para essas imagens. Os prompts de geração ficam em `docs/art-prompts/`.
 
-A camada Artwork preenche todo o fundo da carta completa. Nome, custo, regras e atributos são sobrepostos à ilustração. O círculo de custo ocupa 40 × 40 px, com número de 26 px, contorno escuro e fonte sem serifa centralizada, e o nome usa 20–24 px na fonte At Dawn, com sombra discreta. Não há faixa atrás do título; a base usa um degradê suave para preservar a leitura das habilidades sem um painel de pergaminho. Artwork Zoom amplia a arte (1 = enquadramento mínimo que preenche a carta) e Artwork Focus define o centro do recorte em coordenadas entre 0 e 1. X controla esquerda/direita e Y cima/baixo. O enquadramento é limitado para nunca revelar áreas vazias. Para mover o recorte, pode ser necessário aumentar um pouco o zoom. Cada recurso guarda seu próprio enquadramento, com atualização no editor.
+A camada Artwork preenche todo o fundo da carta completa. Nome, custo, regras e atributos são sobrepostos à ilustração. O círculo de custo ocupa 40 × 40 px, com número de 26 px, contorno escuro e fonte sem serifa centralizada, e o nome usa 15–22 px na fonte Source Serif 4, com sombra discreta. Não há faixa atrás do título; a base usa um degradê suave para preservar a leitura das habilidades sem um painel de pergaminho. Artwork Zoom amplia a arte (1 = enquadramento mínimo que preenche a carta) e Artwork Focus define o centro do recorte em coordenadas entre 0 e 1. X controla esquerda/direita e Y cima/baixo. O enquadramento é limitado para nunca revelar áreas vazias. Para mover o recorte, pode ser necessário aumentar um pouco o zoom. Cada recurso guarda seu próprio enquadramento, com atualização no editor.
 
 `field_card.tscn` é a versão quadrada usada em campo. Ela compartilha a ilustração da carta completa e mostra ataque/vida atuais. O enquadramento do modelo completo não muda o recorte quadrado do campo. Passe o mouse para abrir a carta completa. As cartas completas também são usadas na mão e no editor de decks.
 
@@ -38,11 +38,11 @@ O nó Ability agora é um VBoxContainer de linhas compactas. O exemplo da Maga �
 
 Ability Name Override e Ability Help Override são campos opcionais do Inspector para personalizar o resumo e a explicação da primeira habilidade. Valores vazios usam o texto padrão de `ability_entries()` em `scripts/card_data.gd`. Ability Text é fallback para uma habilidade não catalogada. Esses textos não mudam as regras.
 
-A caixa flutuante é criada pelo CardView numa CanvasLayer, tem tamanho independente da miniatura, evita as bordas da tela e ignora o mouse para preservar seleção e ataques. Na partida, a carta original delega essa caixa à prévia ampliada para evitar explicações duplicadas. Os símbolos novos ficam em `assets/ui/card-mana-disc.svg` e `assets/ui/arcane-icon.webp`.
+A caixa flutuante é criada pelo CardView numa CanvasLayer, tem tamanho independente da miniatura, evita as bordas da tela e ignora o mouse para preservar seleção e ataques. Na partida, a carta original delega essa caixa à prévia ampliada para evitar explicações duplicadas. O custo de mana é desenhado como um número contornado. O ícone de Disparo Arcano fica em `assets/ui/arcane-icon.webp`.
 
 O nó Stats usa `scripts/stat_line.gd`: ataque e vida são Labels separados para cores independentes. `ability_context` carrega turno, mana, prontidão, alvos válidos e vida máxima para mostrar os estados reais. Sem contexto, as galerias e o editor mostram as habilidades como referência. `scripts/art_viewer.gd` abre a imagem original sem molduras, textos, escudos ou recorte.
 
-A ampulheta substitui a lua no custo de esgotar. A imagem anterior fica reservada em assets/ui/moon-reserved.webp, sem habilidade atribuída.
+A ampulheta substitui a lua no custo de esgotar. A arte da lua pertencia a uma versão anterior.
 
 ## Alinhamento e degradê
 
@@ -54,7 +54,7 @@ Stats é um Control com três Labels. O script mede as larguras usando a mesma f
 
 Card Type seleciona Creature ou Spell. Magias escondem Stats e mostram TypeLabel como MAGIA. Spell Effect, Spell Value e Spell Secondary configuram efeitos existentes. Magic Power controla Amplificar; Affinity identifica a sinergia de um aldeão. O editor e a galeria usam a mesma apresentação, e a partida direciona cartas de magia para Conjurar.
 
-Mana Cost Symbol é uma gema PNG azul clara; Tap Icon é uma ampulheta SVG em assets/ui/. CardSkin prefere SVG quando existe. O número de mana usa fonte sem serifa preta de peso 800, separado da gema. Seu Label sobe 3 px no custo superior e 2 px no custo de habilidade para centralização óptica. O nome At Dawn usa Y=15..42 para compensar sua linha de base e alinhar o texto ao custo superior.
+Mana Cost Symbol é uma gema PNG azul clara; Tap Icon é uma ampulheta SVG em assets/ui/. CardSkin prefere SVG quando existe. O número de mana usa fonte sem serifa preta de peso 800, separado da gema. Seu Label sobe 3 px no custo superior e 2 px no custo de habilidade para centralização óptica. O título usa alinhamento vertical pelo centro do custo superior.
 
 
 ### Vigor, Veneno e magias novas

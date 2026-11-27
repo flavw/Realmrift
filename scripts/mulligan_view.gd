@@ -32,12 +32,12 @@ func render() -> void:
  var page:=VBoxContainer.new()
  page.add_theme_constant_override("separation",20)
  center.add_child(page)
- var heading:=text_label("MÃO INICIAL · MULLIGAN GRÁTIS",28)
+ var heading:=text_label(GameLocale.text("MÃO INICIAL · MULLIGAN GRÁTIS"),28)
  heading.name="MulliganHeading"
  heading.modulate=Color("e5d2a4")
  page.add_child(heading)
- page.add_child(text_label("Você começa com 3 cartas." if game.first_player==0 else "Você joga em segundo: 4 cartas e 1 mana temporária no primeiro turno."))
- page.add_child(text_label("Clique nas cartas que deseja trocar.",17))
+ page.add_child(text_label(GameLocale.text("Você começa com 3 cartas.") if game.first_player==0 else GameLocale.text("Você joga em segundo: 4 cartas e 1 mana temporária no primeiro turno.")))
+ page.add_child(text_label(GameLocale.text("Clique nas cartas que deseja trocar."),17))
  var row:=HBoxContainer.new()
  row.alignment=BoxContainer.ALIGNMENT_CENTER
  row.add_theme_constant_override("separation",18)
@@ -65,12 +65,12 @@ func render() -> void:
    arrow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  var confirm:=Button.new()
  confirm.name="ConfirmMulligan"
- confirm.text=("Confirmar troca · %d carta(s)" % selected.size()) if not selected.is_empty() else "Manter mão e começar"
+ confirm.text=(GameLocale.text("Confirmar troca · %d carta(s)") % selected.size()) if not selected.is_empty() else GameLocale.text("Manter mão e começar")
  confirm.custom_minimum_size.y=48
  confirm.pressed.connect(func():confirmed.emit(selected.duplicate()))
  UiTheme.primary(confirm)
  page.add_child(confirm)
- var tip:=text_label("A compra normal começa após as trocas.",14)
+ var tip:=text_label(GameLocale.text("A compra normal começa após as trocas."),14)
  tip.modulate=Color("91a7bc")
  page.add_child(tip)
  confirm.grab_focus()

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/thorn_snare.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 2
+attack = 0
+health = 0
+artwork = ExtResource("2")
+card_type = 1
+faction = 6
+lore = "Quem pisa no laço leva a floresta consigo."
+spell_effect = 21
+spell_value = 2
+title = "Laço de Espinhos"

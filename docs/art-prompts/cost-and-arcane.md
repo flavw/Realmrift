@@ -1,6 +1,6 @@
 # Custo e Disparo Arcano
 
-O custo usa o disco azul vetorial nativo em assets/ui/card-mana-disc.svg. O número é desenhado separadamente e centralizado pela área visível dos caracteres.
+A primeira versão usava um disco azul. O card atual mostra um número contornado, centralizado pela área visível dos caracteres.
 
 O prompt abaixo registra a arte de Disparo Arcano.
 

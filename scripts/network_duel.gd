@@ -2,7 +2,7 @@ extends RefCounted
 # The host owns the only rules simulation. Views contain no draw order or enemy hand.
 const Match=preload("res://scripts/match.gd")
 const PROTOCOL=1
-const FIELDS=["players","turn","winner","first_player","opening","mulligan_done","mulligan_rounds","history","history_sides","human_deaths","last_action","draw_events","castle_traps","next_id"]
+const FIELDS=["players","turn","winner","first_player","opening","mulligan_done","mulligan_rounds","history","history_sides","human_deaths","last_action","draw_events","castle_traps","next_id","discovery_side","discovery_options"]
 
 static func fingerprint() -> String:
  var catalog: Dictionary={}
@@ -36,7 +36,8 @@ static func view(m,viewer: int) -> Dictionary:
   # Even the owner's draw pile remains secret: only its size is sent.
   state.players[side].deck.fill("")
   if side==1:state.players[side].hand.fill("")
- for key in ["turn","winner","first_player"]:state[key]=map_side(state[key],viewer)
+ for key in ["turn","winner","first_player","discovery_side"]:state[key]=map_side(state[key],viewer)
+ if state.discovery_side!=0:state.discovery_options.clear()
  for key in ["mulligan_done","mulligan_rounds","human_deaths"]:
   state[key]=[state[key][viewer],state[key][1-viewer]]
  state.history_sides=[]
@@ -59,7 +60,9 @@ static func apply_view(m,state: Dictionary) -> void:
 
 static func valid_command(command: Dictionary) -> bool:
  if command.size()>10 or not command.get("kind") is String:return false
- if command.kind not in ["play","act","cast","cast_multiple","heal","fury","end_turn","attack_all","mulligan","surrender"]:return false
+ if command.kind not in ["play","act","cast","cast_multiple","heal","fury","end_turn","attack_all","mulligan","surrender","discover"]:return false
+ if command.kind=="discover":
+  return command.size()==2 and command.get("card") is String and Match.CARD_DATA.has(command.card)
  for key in ["hand","index","target","target_side","trap_choice"]:
   if command.has(key) and (not command[key] is int or command[key]<-1 or command[key]>64):return false
  for key in ["magical","quick"]:
@@ -83,24 +86,26 @@ static func execute(m,side: int,command: Dictionary) -> bool:
  if kind=="surrender":
   m.winner=1-side;m.opening=false
   m.last_action={"kind":"surrender","side":side,"dead":[]}
-  m.log_event("%s desistiu do duelo." % m.side_name(side),side)
+  m.log_event(GameLocale.text("%s desistiu do duelo.") % m.side_name(side),side)
   return true
  if kind=="mulligan":return m.mulligan(side,command.get("indices",[]))
  if m.opening or m.turn!=side:return false
+ if kind=="discover":return m.resolve_discovery(side,command.card)
+ if m.discovery_side>=0:return false
  var index: int=int(command.get("index",-1))
  var target: int=int(command.get("target",-1))
  var owner: int=int(command.get("target_side",1))
  if owner not in [-1,0,1]:return false
  if owner>=0:owner=map_side(owner,side)
  match kind:
-  "play":return m.play(side,int(command.get("hand",-1)),target,String(command.get("choice","")))
+  "play":return m.play(side,int(command.get("hand",-1)),target,String(command.get("choice","")),owner if command.has("target_side") else -1)
   "act":return m.act(side,index,target,bool(command.get("magical",false)),owner)
   "cast":
    var hand: int=int(command.get("hand",-1))
    if hand<0 or hand>=m.players[side].hand.size():return false
    if m.spell_target_count(side,hand)>1:return false
    # A human must explicitly choose their secret; never use the AI's random choice.
-   if Match.CARDS[m.players[side].hand[hand]].spell_effect==CardData.SpellEffect.CASTLE_TRAP and command.get("trap_choice",0) not in [1,2]:return false
+   if CardData.is_castle_trap(Match.CARDS[m.players[side].hand[hand]].spell_effect) and command.get("trap_choice",0) not in [1,2]:return false
    return m.cast(side,hand,owner,target,int(command.get("trap_choice",0)))
   "cast_multiple":
    var targets: Array=[]
