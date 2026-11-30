@@ -9,7 +9,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyProduct("Realmrift")]
 [assembly: AssemblyCompany("Flavw")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
 
 internal static class RealmriftInstaller
 {
@@ -106,7 +106,7 @@ internal static class RealmriftInstaller
         using (var key = Registry.CurrentUser.CreateSubKey(RegistryPath))
         {
             key.SetValue("DisplayName", "Realmrift");
-            key.SetValue("DisplayVersion", "0.1.0");
+            key.SetValue("DisplayVersion", "0.1.1");
             key.SetValue("Publisher", "Flavw");
             key.SetValue("InstallLocation", path);
             key.SetValue("DisplayIcon", Path.Combine(path, Files[0]));

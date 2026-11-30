@@ -1,40 +1,49 @@
 extends SceneTree
 const Match=preload("res://scripts/match.gd")
-func fresh():
+
+func fresh(side: int):
  var m=Match.new()
- for p in m.players:p.board.clear();p.hand.clear();p.mana=10
+ for p in m.players:
+  p.board.clear()
+  p.hand.clear()
+  p.mana=10
+ m.turn=side
+ m.players[side].hand.assign(["moon_herald"])
  return m
-func _initialize():call_deferred("verify")
-func verify():
- var data=Match.CARD_DATA.moon_herald
- assert(data.entry_human_only and data.entry_summary()=="+1/+1 aliado humano" and "Humano" in data.entry_prompt())
+
+func _initialize() -> void:
+ call_deferred("verify")
+
+func verify() -> void:
+ var data: CardData=Match.CARD_DATA.moon_herald
+ assert(not data.entry_human_only and data.entry_health_village_only)
+ for locale in ["pt_BR","en"]:
+  TranslationServer.set_locale(locale)
+  assert(data.entry_summary().contains("Aldeia" if locale=="pt_BR" else "Village"))
+  assert(not data.entry_prompt().contains("Humano") and not data.entry_prompt().contains("Human"))
  for side in [0,1]:
-  var m=fresh();m.turn=side
-  var wolf=m.spawn_unit(side,"wolf")
-  var human=m.spawn_unit(side,"squire")
-  var dual=m.spawn_unit(side,"necromancer_summoner")
-  var elf=m.spawn_unit(side,"wild_elf")
-  m.players[side].hand=["moon_herald"]
-  assert(m.entry_valid_targets(side,Match.CARDS.moon_herald)==[1,2])
-  assert(not m.play(side,0,0) and not m.play(side,0,3) and m.players[side].mana==10)
-  assert(m.play(side,0,1) and human.attack==2 and human.health==3 and wolf.attack==Match.CARD_DATA.wolf.attack and elf.attack==Match.CARD_DATA.wild_elf.attack)
-  assert(m.last_action.buff_target==human.id and Match.has_type(dual,CardData.CreatureType.HUMAN) and not Match.has_type(dual,CardData.CreatureType.MONSTER))
-  m=fresh();m.turn=side
-  m.spawn_unit(side,"wolf");m.players[side].hand=["moon_herald"]
-  assert(m.play(side,0) and m.players[side].board.size()==2 and not m.last_action.has("buff_target"))
- var m=fresh();m.turn=1
- var beast=m.spawn_unit(1,"wolf")
- var ai_human=m.spawn_unit(1,"squire")
- m.players[1].hand=["moon_herald"];m.players[1].mana=2
- assert(m.ai_step() and ai_human.attack==2 and beast.attack==Match.CARD_DATA.wolf.attack)
- var main=load("res://main.tscn").instantiate();main.enable_opening=false;main.muted=true;root.add_child(main);await process_frame
- for player in main.duel.players:player.board.clear();player.hand.clear();player.mana=10
- main.duel.turn=0
- var w=main.duel.spawn_unit(0,"wolf")
- var h=main.duel.spawn_unit(0,"squire")
- main.duel.players[0].hand=["moon_herald"];main.redraw();await process_frame
- main.play(0)
- assert(main.summoning==0 and not main.field_nodes[0][w.id].available and main.field_nodes[0][h.id].available)
- main.queue_free();await process_frame
- print("OK: Humanos, alvos inválidos, sem alvo, IA e interface.")
+  var m=fresh(side)
+  var wolf: Dictionary=m.spawn_unit(side,"wolf")
+  var wolf_health: int=wolf.health
+  var wolf_attack: int=wolf.attack
+  m.spawn_unit(1-side,"squire")
+  assert(m.entry_valid_targets(side,Match.CARDS.moon_herald)==[0])
+  assert(not m.play(side,0,0,"",1-side))
+  assert(m.play(side,0,0) and wolf.attack==wolf_attack+1 and wolf.health==wolf_health and wolf.max_health==wolf_health)
+  assert(m.last_action.buff_health==0)
+  m=fresh(side)
+  var hawk: Dictionary=m.spawn_unit(side,"messenger_hawk")
+  var hawk_health: int=hawk.health
+  var hawk_attack: int=hawk.attack
+  assert(m.play(side,0,0) and hawk.attack==hawk_attack+1 and hawk.health==hawk_health+1 and hawk.max_health==hawk_health+1)
+  assert(m.last_action.buff_health==1)
+  m=fresh(side)
+  assert(m.play(side,0) and m.players[side].board.size()==1 and not m.last_action.has("buff_target"))
+ var ai=fresh(1)
+ ai.players[1].mana=2
+ var ai_wolf: Dictionary=ai.spawn_unit(1,"wolf")
+ var ai_wolf_health: int=ai_wolf.health
+ var ai_wolf_attack: int=ai_wolf.attack
+ assert(ai.ai_step() and ai_wolf.attack==ai_wolf_attack+1 and ai_wolf.health==ai_wolf_health)
+ print("OK: Chamado bilíngue, alvos aliados, bônus por facção, entrada sem alvo e IA.")
  quit()

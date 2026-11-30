@@ -537,7 +537,7 @@ messages = {
 [&"", &"Ataque %d (base %d) / Vida %d de %d (base %d)"]: [&"Attack %d (base %d) / Health %d of %d (base %d)"],
 [&"", &"Escolha seu avatar"]: [&"Choose your avatar"],
 [&"", &"Seu avatar\nAlterar"]: [&"Your avatar\nChange"],
-[&"", &"[center][font_size=24]REALMRIFT[/font_size]\n\nCriação do jogo\n[b]Flavw[/b]\nAuxiliado pelo ChatGPT\n\nFonte\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMúsica do menu\n[b]Moonlit Tavern[/b]\nflavioj · criada com Suno\n\nMúsica de combate\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nAgradecimentos aos artistas e criadores cujos créditos acompanham os recursos usados no projeto.[/center]"]: [&"[center][font_size=24]REALMRIFT[/font_size]\n\nGame created by\n[b]Flavw[/b]\nWith help from ChatGPT\n\nFont\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMenu music\n[b]Moonlit Tavern[/b]\nflavioj · made with Suno\n\nCombat music\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nThanks to the artists and creators credited alongside the assets used in the project.[/center]"],
+[&"", &"[center][font_size=24]REALMRIFT[/font_size]\n\nCriação do jogo\n[b]Flavw[/b]\nAuxiliado pelo ChatGPT\n\nFonte\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMúsica do menu\n[b]Moonlit Tavern[/b]\nflavioj · criada com Suno\n\nMúsica de combate\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nMúsica do Modo Aventura\n[b]Aldeia ao Amanhecer[/b] · trilha original do Realmrift\n\nFeito com Godot Engine · licença MIT\n\nAgradecimentos aos artistas e criadores cujos créditos acompanham os recursos usados no projeto.[/center]"]: [&"[center][font_size=24]REALMRIFT[/font_size]\n\nGame created by\n[b]Flavw[/b]\nWith help from ChatGPT\n\nFont\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMenu music\n[b]Moonlit Tavern[/b]\nflavioj · made with Suno\n\nCombat music\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nAdventure Mode music\n[b]Village at Dawn[/b] · original Realmrift soundtrack\n\nMade with Godot Engine · MIT license\n\nThanks to the artists and creators credited alongside the assets used in the project.[/center]"],
 [&"", &"Créditos — Realmrift"]: [&"Credits — Realmrift"],
 [&"", &"Como jogar — Realmrift"]: [&"How to Play — Realmrift"],
 [&"", &"Nenhum deck completo disponível. Monte um deck de 22 cartas primeiro."]: [&"No complete decks available. Build a 22-card deck first."],
@@ -1387,5 +1387,9 @@ messages = {
 [&"", &"\nLento: sua criatura golpeia por último"]: [&"\nSlow: your creature strikes last"],
 [&"", &"\nLento: o defensor golpeia por último"]: [&"\nSlow: the defender strikes last"],
 [&"", &"Multijogador por IP disponível no Windows."]: [&"Direct-IP multiplayer is available on Windows."],
-[&"", &"[center][font_size=24]REALMRIFT[/font_size]\n\nJogo por [b]Flavw[/b] · auxiliado pelo ChatGPT\n\nFonte [b]Source Serif 4[/b] · Frank Grießhammer / Adobe\nSIL Open Font License 1.1\n\nTrilha e efeitos sonoros originais do Realmrift\n\nFeito com Godot Engine · licença MIT[/center]"]: [&"[center][font_size=24]REALMRIFT[/font_size]\n\nGame by [b]Flavw[/b] · with help from ChatGPT\n\n[b]Source Serif 4[/b] font · Frank Grießhammer / Adobe\nSIL Open Font License 1.1\n\nOriginal Realmrift soundtrack and sound effects\n\nMade with Godot Engine · MIT license[/center]"]
+[&"", &"+%d ataque a um aliado;\n+%d/+%d se for da Aldeia"]: [&"+%d attack to an ally;\n+%d/+%d if they’re from the Village"],
+[&"", &"\nEscolha outro aliado. Ele ganha +%d de ataque permanentemente e, se for da Aldeia, também ganha +%d de vida."]: [&"\nChoose another ally. They gain +%d attack permanently and, if they’re from the Village, also gain +%d health."],
+[&"", &"Escolha outro aliado para o Chamado."]: [&"Choose another ally for the Call."],
+[&"", &"Chamado: %s concede +%d de ataque a %s."]: [&"Call: %s grants +%d attack to %s."],
+[&"", &"Chamado: %s concede +%d de vida a %s."]: [&"Call: %s grants +%d health to %s."]
 }

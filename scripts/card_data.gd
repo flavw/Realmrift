@@ -170,6 +170,8 @@ enum EntryEffect { NONE, BUFF_ALLY, ARMOR_ALLY, SUMMON, POISON_ENEMY, BUFF_OTHER
 		entry_health = value
 		emit_changed()
 
+@export var entry_health_village_only: bool = false
+
 @export var entry_human_only: bool=false
 
 @export_range(0,10) var entry_secondary: int = 0:
@@ -434,7 +436,7 @@ func is_human() -> bool:
 	return card_type==CardType.CREATURE and creature_type==CreatureType.HUMAN
 
 func combat_data() -> Dictionary:
-	return {"death_summon_key":death_summon_key,"first_counter":first_counter,"first_strike":first_strike,"slow":slow,"mount_attack":mount_attack,"stealth":stealth,"end_random_attack":end_random_attack,"ephemeral":ephemeral,"wounded_entry":wounded_entry,"end_turn_attack":end_turn_attack,"impulsive":impulsive,"necrotic_damage":necrotic_damage,"carrion":carrion,"soul_harvest":soul_harvest,"dragon_breaths":dragon_breaths,"reach":reach,"spell_immune":spell_immune,"poison_immune":poison_immune,"root_power":root_power,"trample":trample,"entry_human_only":entry_human_only,"turn_blessing":turn_blessing,"turn_castle_damage":turn_castle_damage,"turn_draw":turn_draw,"turn_summon_key":turn_summon_key,"pack":pack,"name": title,"creature_type":creature_type,"legendary":legendary,"collective":collective, "faction":faction, "neutral_deck_only":neutral_deck_only, "cost": cost, "attack": attack, "health": health, "armor": armor, "antimagic":antimagic, "block": block, "fury": fury, "swift": swift, "flying": flying, "magic_damage": magic_damage,"magic_splash":magic_splash, "magic_cost": magic_cost, "growth": growth,"resonance":resonance,"rural_pride":rural_pride,"spores":spores,"regeneration":regeneration,"harvest":harvest,"commerce":commerce,"devotion":devotion, "heal_amount": heal_amount, "heal_cost": heal_cost, "quick_heal_amount":quick_heal_amount,"quick_heal_cost":quick_heal_cost, "card_type":card_type, "spell_effect":spell_effect, "spell_value":spell_value, "spell_secondary":spell_secondary, "magic_power":magic_power,"wall":wall,"vigor":vigor,"envenom":envenom,"loot":loot,"bleed":bleed,"entry_attack":entry_attack,"entry_health":entry_health,"entry_effect":entry_effect,"entry_value":entry_value,"entry_secondary":entry_secondary,"entry_summon_key":entry_summon_key,"aura_effect":aura_effect,"aura_value":aura_value,"aura_targets":aura_targets,"aura_includes_self":aura_includes_self}
+	return {"death_summon_key":death_summon_key,"first_counter":first_counter,"first_strike":first_strike,"slow":slow,"mount_attack":mount_attack,"stealth":stealth,"end_random_attack":end_random_attack,"ephemeral":ephemeral,"wounded_entry":wounded_entry,"end_turn_attack":end_turn_attack,"impulsive":impulsive,"necrotic_damage":necrotic_damage,"carrion":carrion,"soul_harvest":soul_harvest,"dragon_breaths":dragon_breaths,"reach":reach,"spell_immune":spell_immune,"poison_immune":poison_immune,"root_power":root_power,"trample":trample,"entry_human_only":entry_human_only,"entry_health_village_only":entry_health_village_only,"turn_blessing":turn_blessing,"turn_castle_damage":turn_castle_damage,"turn_draw":turn_draw,"turn_summon_key":turn_summon_key,"pack":pack,"name": title,"creature_type":creature_type,"legendary":legendary,"collective":collective, "faction":faction, "neutral_deck_only":neutral_deck_only, "cost": cost, "attack": attack, "health": health, "armor": armor, "antimagic":antimagic, "block": block, "fury": fury, "swift": swift, "flying": flying, "magic_damage": magic_damage,"magic_splash":magic_splash, "magic_cost": magic_cost, "growth": growth,"resonance":resonance,"rural_pride":rural_pride,"spores":spores,"regeneration":regeneration,"harvest":harvest,"commerce":commerce,"devotion":devotion, "heal_amount": heal_amount, "heal_cost": heal_cost, "quick_heal_amount":quick_heal_amount,"quick_heal_cost":quick_heal_cost, "card_type":card_type, "spell_effect":spell_effect, "spell_value":spell_value, "spell_secondary":spell_secondary, "magic_power":magic_power,"wall":wall,"vigor":vigor,"envenom":envenom,"loot":loot,"bleed":bleed,"entry_attack":entry_attack,"entry_health":entry_health,"entry_effect":entry_effect,"entry_value":entry_value,"entry_secondary":entry_secondary,"entry_summon_key":entry_summon_key,"aura_effect":aura_effect,"aura_value":aura_value,"aura_targets":aura_targets,"aura_includes_self":aura_includes_self}
 static func is_castle_trap(effect: int) -> bool:
 	return effect in [SpellEffect.CASTLE_TRAP,SpellEffect.VENOM_TRAP]
 
@@ -502,7 +504,9 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 		entries.append({"name":"Aura","icon":"aura-icon","badge":"Aura","value":aura_value,"summary":aura_summary(),"description":GameLocale.text("Enquanto estiver em campo, %s recebem +%d de ataque.%s Acumula com outras Auras; termina quando a fonte sai do campo.") % [group,aura_value,self_note]})
 	if entry_effect!=EntryEffect.NONE:
 		var details: String=GameLocale.text("Ao jogar esta criatura da mão:")
-		if entry_effect==EntryEffect.BUFF_ALLY:
+		if entry_effect==EntryEffect.BUFF_ALLY and entry_health_village_only:
+			details+=GameLocale.text("\nEscolha outro aliado. Ele ganha +%d de ataque permanentemente e, se for da Aldeia, também ganha +%d de vida.") % [entry_attack,entry_health]
+		elif entry_effect==EntryEffect.BUFF_ALLY:
 			details+=GameLocale.text("\nConcede %s permanentemente a %s.") % [entry_bonus_description(),GameLocale.text("outro Humano aliado") if entry_human_only else GameLocale.text("outro aliado")]
 		elif entry_effect==EntryEffect.GRANT_ROGUE_CHOICE:
 			details+=GameLocale.text("\nEscolha: outro aliado ganha Punga %d ou Envenenar %d permanentemente.") % [entry_value,entry_secondary]
@@ -674,6 +678,7 @@ func entry_needs_target() -> bool:
 func entry_summary() -> String:
 	match entry_effect:
 		EntryEffect.BUFF_ALLY:
+			if entry_health_village_only:return GameLocale.text("+%d ataque a um aliado;\n+%d/+%d se for da Aldeia") % [entry_attack,entry_attack,entry_health]
 			var target: String=GameLocale.text("aliado humano") if entry_human_only else GameLocale.text("aliado")
 			if entry_attack==0:return GameLocale.text("+%d vida %s") % [entry_health,target]
 			if entry_health==0:return GameLocale.text("+%d ataque %s") % [entry_attack,target]
@@ -708,6 +713,8 @@ func entry_prompt() -> String:
 		return GameLocale.text("Escolha outra criatura para causar %d de dano físico.") % entry_value
 	if entry_effect==EntryEffect.TRANSFORM_INTO_ZOMBIES:
 		return GameLocale.text("Chamado: escolha um aliado que não seja Morto-vivo para transformá-lo em Zumbi 2/2.")
+	if entry_effect==EntryEffect.BUFF_ALLY and entry_health_village_only:
+		return GameLocale.text("Escolha outro aliado para o Chamado.")
 	if entry_effect==EntryEffect.BUFF_ALLY and entry_human_only:
 		return GameLocale.text("Chamado: escolha outro Humano aliado para receber +%d/+%d.") % [entry_attack,entry_health]
 	if entry_effect==EntryEffect.WHIP_ALLY:

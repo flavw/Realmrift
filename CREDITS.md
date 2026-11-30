@@ -4,4 +4,5 @@
 - **Source Serif 4**, criada por **Frank Grießhammer / Adobe**, usada nos títulos dos cards e da aventura Da Vila à Fenda. Licença: [SIL Open Font License 1.1](assets/fonts/SourceSerif4-OFL.txt).
 - Música do menu: **Moonlit Tavern**, de **flavioj**, criada com o Suno (plano gratuito; uso pessoal e não comercial).
 - Música de combate: **Chariots Of War**, de **Aakash Gandhi**.
-- Trilha ambiente e efeitos sonoros originais sintetizados para o projeto.
+- Música do Modo Aventura: **Aldeia ao Amanhecer**, trilha original do Realmrift.
+- Efeitos sonoros originais sintetizados para o projeto.

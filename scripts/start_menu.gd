@@ -368,9 +368,7 @@ func show_credits() -> void:
   var content:=RichTextLabel.new()
   content.custom_minimum_size=Vector2(620,440)
   content.bbcode_enabled=true
-  content.text=GameLocale.text("[center][font_size=24]REALMRIFT[/font_size]\n\nCriação do jogo\n[b]Flavw[/b]\nAuxiliado pelo ChatGPT\n\nFonte\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMúsica do menu\n[b]Moonlit Tavern[/b]\nflavioj · criada com Suno\n\nMúsica de combate\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nAgradecimentos aos artistas e criadores cujos créditos acompanham os recursos usados no projeto.[/center]")
-  if OS.has_feature("public_release"):
-   content.text=GameLocale.text("[center][font_size=24]REALMRIFT[/font_size]\n\nJogo por [b]Flavw[/b] · auxiliado pelo ChatGPT\n\nFonte [b]Source Serif 4[/b] · Frank Grießhammer / Adobe\nSIL Open Font License 1.1\n\nTrilha e efeitos sonoros originais do Realmrift\n\nFeito com Godot Engine · licença MIT[/center]")
+  content.text=GameLocale.text("[center][font_size=24]REALMRIFT[/font_size]\n\nCriação do jogo\n[b]Flavw[/b]\nAuxiliado pelo ChatGPT\n\nFonte\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMúsica do menu\n[b]Moonlit Tavern[/b]\nflavioj · criada com Suno\n\nMúsica de combate\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nMúsica do Modo Aventura\n[b]Aldeia ao Amanhecer[/b] · trilha original do Realmrift\n\nFeito com Godot Engine · licença MIT\n\nAgradecimentos aos artistas e criadores cujos créditos acompanham os recursos usados no projeto.[/center]")
   credits_dialog.add_child(content)
   add_child(credits_dialog)
  credits_dialog.popup_centered(Vector2i(680,540))

@@ -120,7 +120,7 @@ Guardião da Aurora: custo 4, 2/5, Vigor e Bloqueio 3. Recupera todas as cargas 
 
 Chamado — gatilho genérico de entrada
 Quando uma criatura entra em campo pela mão, ativa uma vez o efeito de Chamado descrito naquela carta. A palavra-chave indica QUANDO o efeito acontece; o efeito pode variar entre cartas, como conceder atributos, invocar criaturas ou conceder vida. Não representa um valor de ataque e não repete a cada turno. Cada novo efeito terá suas próprias regras e alvos.
-Arauto da Lua: aldeão (borda cinza), custo 2, ataque/vida 1/2. Chamado — conceda +1/+1 permanente a OUTRO Humano aliado escolhido, enquanto o alvo permanecer no campo. Isso concede +1 de ataque e +1 de vida atual e máxima. Preserva o dano sofrido antes do bônus: uma criatura ferida com 1/4 de vida passa a 2/5 de vida. Cura posterior pode preencher essa vida máxima maior. Não remove Veneno nem altera prontidão. Bônus de invocações distintas acumulam.
+Arauto da Lua: Aldeia, custo 2, ataque/vida 1/2. Chamado — escolha outro aliado. Ele ganha +1 de ataque permanentemente. Se for da Aldeia, também ganha +1 de vida enquanto estiver em campo.
 Não pode escolher a si mesmo, inimigos nem castelos. Alvos esgotados são permitidos. Se não houver outro aliado, entra normalmente sem aplicar o bônus. Se houver, escolha o aliado antes de confirmar a invocação; mana e carta só são gastas com alvo válido. Cancelar não gasta recursos. O limite de seis criaturas continua valendo. O Arauto entra esgotado normalmente.
 
 Regra de decks: uma facção com complementos compatíveis

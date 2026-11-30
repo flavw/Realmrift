@@ -644,12 +644,17 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
    if target>=0:
     var ally: Dictionary=p.board[target]
     var attack_bonus: int=card.get("entry_attack",0)
-    var health_bonus: int=card.get("entry_health",0)
+    var health_bonus:=entry_health_bonus(card,ally)
     grant_stats(ally,attack_bonus,health_bonus)
     last_action["buff_target"]=ally.id
     last_action["buff_attack"]=attack_bonus
     last_action["buff_health"]=health_bonus
-    log_event(GameLocale.text("Chamado: %s concede +%d/+%d a %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
+    if health_bonus==0:
+     log_event(GameLocale.text("Chamado: %s concede +%d de ataque a %s.") % [GameLocale.text(card.name),attack_bonus,GameLocale.text(ally.name)])
+    elif attack_bonus!=0:
+     log_event(GameLocale.text("Chamado: %s concede +%d/+%d a %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
+    else:
+     log_event(GameLocale.text("Chamado: %s concede +%d de vida a %s.") % [GameLocale.text(card.name),health_bonus,GameLocale.text(ally.name)])
   CardData.EntryEffect.GRANT_ROGUE_CHOICE:
    if target>=0:
     var ally: Dictionary=p.board[target]
@@ -2081,12 +2086,17 @@ func entry_target(side: int,card: Dictionary,owner: int=-1) -> int:
    _:
     var boosted: Dictionary=ally.duplicate()
     boosted.attack+=int(card.get("entry_attack",0))
-    boosted.health+=int(card.get("entry_health",0))
+    boosted.health+=entry_health_bonus(card,ally)
     value=(physical_attack(boosted)-physical_attack(ally))*5+ally.health+(3 if ally.ready else 0)+(2 if ally.get("flying",false) else 0)
+    if card.get("entry_health_village_only",false):value+=entry_health_bonus(card,ally)
   if value>score:
    score=value
    best=i
  return best
+
+static func entry_health_bonus(card: Dictionary, ally: Dictionary) -> int:
+ if card.get("entry_health_village_only",false) and unit_faction(ally)!=CardData.Faction.VILLAGER:return 0
+ return int(card.get("entry_health",0))
 
 static func unit_faction(unit: Dictionary) -> int:
  if unit.has("faction"):return int(unit.faction)

@@ -6,7 +6,7 @@ var profile
 
 func _ready() -> void:
  theme=preload("res://scripts/ui_theme.gd").build()
- preload("res://scripts/game_music.gd").ensure(get_tree()).play_menu()
+ preload("res://scripts/game_music.gd").ensure(get_tree()).play_adventure()
  if State.current==null:State.current=Save.load_run()
  profile=State.current.profile if State.current!=null and State.current.profile!=null else Profile.new()
  render()

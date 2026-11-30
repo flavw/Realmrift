@@ -51,7 +51,7 @@ static func open_chinjorin_playtest(tree: SceneTree,return_scene: String) -> voi
 
 func _ready() -> void:
 	theme=preload("res://scripts/ui_theme.gd").build()
-	Music.ensure(get_tree()).play_menu()
+	Music.ensure(get_tree()).play_adventure()
 	if chinjorin_playtest_return.is_empty():
 		if State.current==null:State.current=Save.load_run()
 		if State.current==null:State.current=State.new(Profile.new())
