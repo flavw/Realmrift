@@ -77,8 +77,13 @@ func _ready() -> void:
  title.add_theme_font_override("font", preload("res://assets/fonts/title_font.tres"))
  content.add_child(title)
  content.add_child(label([GameLocale.text("O castelo inimigo caiu. A noite é sua."), GameLocale.text("Seu castelo caiu. Um novo duelo espera por você."), GameLocale.text("Os dois castelos caíram neste duelo.")][winner], 21))
- var summary := label(GameLocale.text("Deck: %s   •   Vida restante: %d") % [deck_name, maxi(0, remaining_life)], 17, Color("91a8bb"))
- content.add_child(summary)
+ content.add_child(UiTheme.gold_divider())
+ var summary_badge := PanelContainer.new()
+ summary_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+ summary_badge.add_theme_stylebox_override("panel", UiTheme.pill(Color(0.05, 0.10, 0.16, 0.90), Color(gold.r, gold.g, gold.b, 0.45), 16, 6))
+ var summary := label(GameLocale.text("Deck: %s   •   Vida restante: %d") % [deck_name, maxi(0, remaining_life)], 17, Color("bfd4e6"))
+ summary_badge.add_child(summary)
+ content.add_child(summary_badge)
  var buttons := HBoxContainer.new()
  buttons.alignment = BoxContainer.ALIGNMENT_CENTER
  buttons.add_theme_constant_override("separation", 14)

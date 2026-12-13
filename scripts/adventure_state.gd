@@ -7,7 +7,7 @@ const WASTES_ADVENTURE="wastes_buried_king"
 const Chinjorin=preload("res://scripts/chinjorin.gd")
 const ADVENTURES={
  DEFAULT_ADVENTURE:{"title":"Da Vila à Fenda","art":"res://assets/ui/adventure-opening.webp","description":"Reúna aliados da vila até a fenda do Dragão Negro."},
- WASTES_ADVENTURE:{"title":"Sob as Areias dos Ermos","art":"res://assets/ui/adventure-wastes-opening.png","description":"Cruze o deserto e enfrente o rei que guarda a necrópole soterrada."},
+ WASTES_ADVENTURE:{"title":"Sob as Areias dos Ermos","art":"res://assets/ui/adventure-wastes-opening.webp","description":"Cruze o deserto e enfrente o rei que guarda a necrópole soterrada."},
 }
 const WASTES_INTRO="As caravanas dos Ermos voltam com os alforjes vazios e histórias de soldados saindo da areia. Entre as dunas, Nádir, o Rei Sepultado, abriu o portão da sua necrópole e convocou a guarda que jurou servi-lo em vida. Parta do acampamento e siga os marcos de pedra até o oásis. A estrada pelas dunas é mais segura, mas as ruínas guardam tesouros para quem ousar enfrentar a Necrópole. Para reabrir a rota das caravanas, você terá de derrotar o rei diante dos portões que ele se recusa a fechar."
 var adventure_id: String=DEFAULT_ADVENTURE
@@ -967,7 +967,7 @@ static func merchant_at(at: int) -> Dictionary:
  return MERCHANTS[0 if at<=FIRST_MERCHANT_STEP else 1]
 
 func expedition_merchant(at: int) -> Dictionary:
- if is_wastes():return {"name":GameLocale.text("Kharim das Dunas"),"location":GameLocale.text("Caravana dos Ermos"),"art":"res://assets/ui/adventure-wastes-merchant.png","greeting":GameLocale.text("Compre agora. A próxima tempestade não espera por ninguém.")}
+ if is_wastes():return {"name":GameLocale.text("Kharim das Dunas"),"location":GameLocale.text("Caravana dos Ermos"),"art":"res://assets/ui/adventure-wastes-merchant.webp","greeting":GameLocale.text("Compre agora. A próxima tempestade não espera por ninguém.")}
  return merchant_at(at)
 
 func premium_pool_for_roll(available: Array,roll: float) -> Array:

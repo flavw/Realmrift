@@ -1223,6 +1223,7 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
  if magical:
   if unit.get("root_power",false):
    spend_mana(p,1)
+   last_action["root_power"]=true
    var victim: Dictionary=foe.board[target]
    if int(victim.get("antimagic",0))>0:
     victim.antimagic-=1
@@ -1618,7 +1619,7 @@ func cast_multiple(side: int,hand_index: int,targets: Array) -> bool:
   var victim: Dictionary={} if is_castle else players[target.side].board[target.index]
   var dealt: int=amount if is_castle else damage(victim,amount,true)
   if is_castle:players[target.side].hp-=dealt
-  last_action.missile_hits.append({"side":target.side,"id":-1 if is_castle else victim.id,"castle":is_castle,"amount":dealt})
+  last_action.missile_hits.append({"side":target.side,"id":-1 if is_castle else victim.id,"castle":is_castle,"amount":dealt,"antimagic_blocked":not is_castle and dealt==0 and amount>0})
   log_event(GameLocale.text("Míssil atinge %s: %d de dano mágico.") % [castle_name(target.side) if is_castle else GameLocale.text(victim.name),dealt])
  trigger_resonance(side)
  remove_dead();refresh_auras();check_winner()
@@ -1727,6 +1728,7 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
    last_action["armor_gain"]=int(card.spell_secondary)
   CardData.SpellEffect.ARCANE, CardData.SpellEffect.CONDUCTIVE:
    var total: int=spell_damage(side,card,unit)
+   last_action["conductive_boosted"]=card.spell_effect==CardData.SpellEffect.CONDUCTIVE and target>=0 and int(unit.get("armor",0))>0
    var dealt: int=total if target<0 else damage(unit,total,true)
    if target<0:players[target_side].hp-=dealt
    last_action["amount"]=dealt

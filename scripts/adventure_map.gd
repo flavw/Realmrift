@@ -21,7 +21,7 @@ func configure(state) -> void:
  custom_minimum_size=MAP_SIZE
  var backdrop:=TextureRect.new()
  backdrop.name="AdventureMapBackdrop"
- backdrop.texture=load("res://assets/ui/adventure-wastes-map.png") if run.is_wastes() else MapTexture
+ backdrop.texture=load("res://assets/ui/adventure-wastes-map.webp") if run.is_wastes() else MapTexture
  backdrop.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
  backdrop.stretch_mode=TextureRect.STRETCH_SCALE
  backdrop.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -59,7 +59,7 @@ func configure(state) -> void:
    art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;art.mouse_filter=Control.MOUSE_FILTER_IGNORE
    var special: String={"bridge":"res://assets/ui/adventure-bridge.webp","fortune":"res://assets/ui/fortune-icon.svg","treasure":"res://assets/ui/adventure-treasure-icon.svg","healer":"res://assets/ui/adventure-healer-icon.svg","power_event":"res://assets/ui/adventure-power-sanctuary.webp","chest":"res://assets/ui/adventure-chest.webp","item":"res://assets/ui/adventure-items.webp"}.get(data.kind,"")
    if data.kind=="shop":special=run.expedition_merchant(at).art
-   if run.is_wastes() and data.kind=="healer":special="res://assets/ui/adventure-wastes-healer.png"
+   if run.is_wastes() and data.kind=="healer":special="res://assets/ui/adventure-wastes-healer.webp"
    if run.is_wastes() and data.kind=="power_event":special=""
    if data.kind=="wastes_salvage":special="res://assets/ui/adventure-wastes-salvage.webp"
    if data.kind=="chinjorin":special="res://assets/ui/adventure-wastes-gambler.webp"

@@ -216,7 +216,7 @@ func render() -> void:
 			text(GameLocale.text("Há um confronto em andamento neste caminho."))
 			action(GameLocale.text("Retomar confronto"),resume_encounter)
 		"healer":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-healer.png",GameLocale.text("Sáfira do Oásis"),GameLocale.text("A esfinge tritura ervas junto à água.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-healer.webp",GameLocale.text("Curandeira"),GameLocale.text("À sombra da tenda, a curandeira recebe os feridos."))
+			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-healer.webp",GameLocale.text("Sáfira do Oásis"),GameLocale.text("A esfinge tritura ervas junto à água.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-healer.webp",GameLocale.text("Curandeira"),GameLocale.text("À sombra da tenda, a curandeira recebe os feridos."))
 			text(GameLocale.text("Vida atual: %d/%d") % [run.current_life,run.max_life()],22,choices)
 			if run.preparation_active:
 				action(GameLocale.text("Recuperar toda a vida · grátis"),heal_at_node.bind(false),"hud-life",choices)
@@ -227,7 +227,7 @@ func render() -> void:
 				full_heal.disabled=run.gold<run.healer_cost()
 				full_heal.visible=heal_amount>0 and run.current_life+heal_amount<run.max_life()
 		"treasure":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.png",GameLocale.text("Tesouro das Dunas"),GameLocale.text("A areia revela o que os viajantes perderam.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-chest.webp",GameLocale.text("Tesouro da estrada"),GameLocale.text("O brilho do ouro denuncia o esconderijo."))
+			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.webp",GameLocale.text("Tesouro das Dunas"),GameLocale.text("A areia revela o que os viajantes perderam.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-chest.webp",GameLocale.text("Tesouro da estrada"),GameLocale.text("O brilho do ouro denuncia o esconderijo."))
 			text(GameLocale.text("Você encontrou %d ouro no tesouro.") % run.treasure_roll,22,choices)
 			action(GameLocale.text("Prosseguir"),finish_service_encounter,"",choices)
 		"reward":
@@ -325,7 +325,7 @@ func render() -> void:
 			action(GameLocale.text("Encerrar expedição"),decline_retry)
 		"victory","defeat","abandoned":
 			if run.phase=="victory":
-				var epilogue:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.png",GameLocale.text("A rota reaberta"),GameLocale.text("As caravanas voltam a atravessar os Ermos.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-epilogue.webp",GameLocale.text("O retorno à Vila do Vale"),GameLocale.text("Os sinos da vila anunciam a volta dos viajantes."))
+				var epilogue:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.webp",GameLocale.text("A rota reaberta"),GameLocale.text("As caravanas voltam a atravessar os Ermos.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-epilogue.webp",GameLocale.text("O retorno à Vila do Vale"),GameLocale.text("Os sinos da vila anunciam a volta dos viajantes."))
 				text(GameLocale.text("Com a queda de Nádir, a guarda volta às tumbas. Ao anoitecer, as primeiras caravanas retomam a estrada.") if run.is_wastes() else GameLocale.text("Sem o dragão, a Fenda enfim se fecha. Quando os sinos anunciam a chegada da expedição, o povo da vila sai para receber quem reabriu a estrada."),22,epilogue)
 				action(GameLocale.text("Repetir aventura"),new_run,"",epilogue)
 			else:text(GameLocale.text("Você abandonou a expedição.") if run.phase=="abandoned" else GameLocale.text("A expedição terminou."),30)

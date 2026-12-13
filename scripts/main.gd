@@ -128,6 +128,10 @@ func is_enemy_target_hovered() -> bool:
 
 func _exit_tree() -> void:
 	for shape in [Input.CURSOR_ARROW,Input.CURSOR_POINTING_HAND]:Input.set_custom_mouse_cursor(null,shape)
+	for player in sounds.values():
+		if is_instance_valid(player):
+			player.stop()
+			player.stream=null
 var selected := -1
 var magic := false
 var healing := false
@@ -151,7 +155,10 @@ var sounds: Dictionary = {}
 const Music=preload("res://scripts/game_music.gd")
 var music: Node
 const StatusVfx=preload("res://scripts/status_vfx.gd")
+const SpellVfx=preload("res://scripts/spell_vfx.gd")
 const HolyNovaVfx=preload("res://scripts/holy_nova_vfx.gd")
+const ManaGemSocket=preload("res://scripts/mana_gem_socket.gd")
+const TitleFont=preload("res://assets/fonts/title_font.tres")
 var block_feedback_until: int=0
 var vfx_layer: CanvasLayer
 var muted := false
@@ -253,6 +260,7 @@ func sync_playtest_turn() -> void:
 func play_sound(kind: String) -> void:
 	if sounds.has(kind) and not muted:
 		sound_counts[kind] = int(sound_counts.get(kind, 0)) + 1
+		sounds[kind].pitch_scale = 1.0 if kind in ["victory"] else randf_range(0.96, 1.04)
 		sounds[kind].play()
 
 func toggle_sound() -> void:
@@ -304,7 +312,7 @@ func _ready() -> void:
 	input_shield.mouse_filter = Control.MOUSE_FILTER_STOP
 	input_shield.hide()
 	lock_layer.add_child(input_shield)
-	for kind in ["summon","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow","holy_nova","radiant_cure","necrotic_shot"]:
+	for kind in ["summon","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow","holy_nova","radiant_cure","necrotic_shot","astral","lightning","fireball","sandstorm","necrotic","roots","holy_beam","shadow","fortify","roar","antimagic","acid"]:
 		var player := AudioStreamPlayer.new()
 		player.stream = load("res://assets/audio/%s.%s" % [kind,"wav" if kind in ["trap_arrow","holy_nova","radiant_cure","necrotic_shot"] else "ogg"])
 		player.volume_db = Music.volume_db(music.effects_volume,-10.0)
@@ -438,33 +446,47 @@ func redraw() -> void:
 	enemy_identity.alignment=BoxContainer.ALIGNMENT_CENTER
 	enemy_identity.add_theme_constant_override("separation",3)
 	center.add_child(enemy_identity)
-	var enemy_name:=label_text(opponent_label(),22)
+	var enemy_hud_plate:=PanelContainer.new()
+	enemy_hud_plate.name="EnemyHudBackdrop"
+	enemy_hud_plate.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var enemy_plate_style:=UiTheme.pill(Color(0.04,0.08,0.14,0.74),Color(0.76,0.46,0.52,0.45),10,6,9)
+	enemy_plate_style.border_width_left=3
+	enemy_hud_plate.add_theme_stylebox_override("panel",enemy_plate_style)
+	enemy_hud_plate.position=Vector2(0,2)
+	enemy_hud_plate.size=Vector2(540,94)
+	header.add_child(enemy_hud_plate)
+	var enemy_name:=label_text(opponent_label(),21)
 	enemy_name.name="EnemyDeckName"
-	enemy_name.modulate=Color("e5c7d5")
+	enemy_name.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	enemy_name.modulate=Color("f3d8e2")
+	enemy_name.add_theme_color_override("font_outline_color",Color("060d16"))
+	enemy_name.add_theme_constant_override("outline_size",3)
 	header.add_child(enemy_name)
-	enemy_name.position=Vector2(4,5)
+	enemy_name.position=Vector2(12,6)
 	var enemy_counts:=label_text(GameLocale.text("Mão %d · Baralho %d") % [duel.players[1].hand.size(),duel.players[1].deck.size()],14)
 	enemy_counts.name="EnemyCardCounts"
 	enemy_counts.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	enemy_counts.modulate=Color("a6b8ca")
+	enemy_counts.modulate=Color("b8cce0")
 	header.add_child(enemy_counts)
-	enemy_counts.position=Vector2(4,36)
+	enemy_counts.position=Vector2(12,36)
 	var last_enemy_action:=label_text(latest_enemy_action(),15)
 	last_enemy_action.name="LastEnemyAction"
 	last_enemy_action.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 	last_enemy_action.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	last_enemy_action.modulate=Color("c7dce6")
+	last_enemy_action.modulate=Color("d4e8f2")
 	last_enemy_action.tooltip_text=last_enemy_action.text+GameLocale.text("\nUse o olho para abrir o histórico completo.")
 	header.add_child(last_enemy_action)
-	last_enemy_action.position=Vector2(4,65)
-	last_enemy_action.size=Vector2(660,28)
-	var enemy_mana:=label_text("✦ %d / %d%s" % [int(duel.players[1].mana)-int(duel.players[1].get("temporary_mana",0)),duel.players[1].max_mana," +%d" % duel.players[1].temporary_mana if int(duel.players[1].get("temporary_mana",0))>0 else ""],20)
+	last_enemy_action.position=Vector2(12,62)
+	last_enemy_action.size=Vector2(516,28)
+	var enemy_mana:=label_text("✦ %d / %d%s" % [int(duel.players[1].mana)-int(duel.players[1].get("temporary_mana",0)),duel.players[1].max_mana," +%d" % duel.players[1].temporary_mana if int(duel.players[1].get("temporary_mana",0))>0 else ""],19)
 	enemy_mana.name="EnemyMana"
-	enemy_mana.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	enemy_mana.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	enemy_mana.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	enemy_mana.add_theme_stylebox_override("normal",UiTheme.pill(Color(0.05,0.11,0.19,0.84),Color(0.45,0.72,0.92,0.58),10,2,8))
 	header.add_child(enemy_mana)
 	enemy_mana.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	enemy_mana.offset_left=-215;enemy_mana.offset_right=-50;enemy_mana.offset_top=3;enemy_mana.offset_bottom=37
-	enemy_mana.modulate=Color("a8cfe8")
+	enemy_mana.offset_left=-212;enemy_mana.offset_right=-48;enemy_mana.offset_top=2;enemy_mana.offset_bottom=36
+	enemy_mana.modulate=Color("bce4ff")
 	enemy_mana.tooltip_text=GameLocale.text("Mana disponível do oponente / reserva máxima")
 	if duel.creature_boss_id>=0:
 		var objective_text: String=GameLocale.text("CONDIÇÃO DE VITÓRIA: DERROTE NÁDIR") if duel.is_buried_king() else GameLocale.text("CONDIÇÃO DE VITÓRIA: DERROTE O DRAGÃO") if duel.is_dragon_boss() else GameLocale.text("CONDIÇÃO DE VITÓRIA: DERROTE O MÍMICO")
@@ -502,7 +524,9 @@ func redraw() -> void:
 	add_board(1)
 	var status:=selection_hint()
 	var status_panel := PanelContainer.new()
-	status_panel.add_theme_stylebox_override("panel",UiTheme.panel(Color("152c37"),Color("5cbfb9"),8) if casting>=0 or summoning>=0 else StyleBoxEmpty.new())
+	var active_aim: bool = casting>=0 or summoning>=0
+	var hint_style: StyleBox = UiTheme.pill(Color(0.07,0.20,0.25,0.92),Color("64e3d6"),14,6,8) if active_aim else (UiTheme.pill(Color(0.04,0.08,0.14,0.74),Color(0.55,0.68,0.82,0.36),14,6,8) if not status.is_empty() else StyleBoxEmpty.new())
+	status_panel.add_theme_stylebox_override("panel",hint_style)
 	var command_bar:=HBoxContainer.new()
 	command_bar.name="BattleCommands"
 	command_bar.custom_minimum_size.y=48
@@ -552,14 +576,19 @@ func redraw() -> void:
 		actions.add_child(button(GameLocale.text("Cancelar"), func(): selected = -1; casting = -1; summoning = -1; magic = false; healing = false; redraw()))
 	var pass_turn := button(GameLocale.text("Encerrar turno →"), end_turn, can_act())
 	pass_turn.name="EndTurn"
+	pass_turn.custom_minimum_size.x=168
 	pass_turn.tooltip_text = GameLocale.text("Encerrar turno: Enter ou 0 do teclado numérico")
 	UiTheme.primary(pass_turn)
 	var remaining:=remaining_actions()
 	pass_turn.set_meta("actions_remaining",not remaining.is_empty())
 	if not remaining.is_empty():
-		pass_turn.add_theme_stylebox_override("normal",UiTheme.panel(Color("5b4518"),Color("e3bb59"),8))
-		pass_turn.add_theme_stylebox_override("hover",UiTheme.panel(Color("7a5b20"),Color("ffe193"),8))
-		pass_turn.add_theme_color_override("font_color",Color("ffe49b"))
+		var warn_normal:=UiTheme.panel(Color("574014"),Color("ecc362"),9)
+		warn_normal.set_border_width_all(2)
+		var warn_hover:=UiTheme.panel(Color("73551c"),Color("ffe59c"),9)
+		warn_hover.set_border_width_all(2)
+		pass_turn.add_theme_stylebox_override("normal",warn_normal)
+		pass_turn.add_theme_stylebox_override("hover",warn_hover)
+		pass_turn.add_theme_color_override("font_color",Color("ffebb0"))
 		pass_turn.tooltip_text=GameLocale.text("Ainda pode: %s.\nEnter ou 0 do teclado numérico para encerrar.") % ", ".join(remaining)
 	actions.add_child(all_attack)
 	actions.add_child(pass_turn)
@@ -578,7 +607,10 @@ func redraw() -> void:
 	life_column.alignment=BoxContainer.ALIGNMENT_CENTER
 	life_panel.add_child(life_column)
 	var life_caption:=label_text(GameLocale.text("SEU CASTELO"),15)
-	life_caption.modulate=Color("95aabd")
+	life_caption.add_theme_font_override("font",TitleFont)
+	life_caption.modulate=Color("dec896")
+	life_caption.add_theme_color_override("font_outline_color",Color("060c14"))
+	life_caption.add_theme_constant_override("outline_size",3)
 	life_column.add_child(life_caption)
 	add_hero(0,life_column)
 	if duel.is_raider_encounter():
@@ -604,22 +636,29 @@ func redraw() -> void:
 	mana_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hand_area.add_child(mana_panel)
 	mana_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	mana_panel.offset_left=-240;mana_panel.offset_right=0
-	mana_panel.offset_top=-126;mana_panel.offset_bottom=-5
+	mana_panel.offset_left=-242;mana_panel.offset_right=0
+	mana_panel.offset_top=-132;mana_panel.offset_bottom=-4
 	var mana_column:=VBoxContainer.new()
 	mana_column.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	mana_column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mana_column.alignment=BoxContainer.ALIGNMENT_END
-	mana_column.add_theme_constant_override("separation",3)
+	mana_column.add_theme_constant_override("separation",4)
 	mana_panel.add_child(mana_column)
-	add_mana(0,mana_column,240.0)
+	add_mana(0,mana_column,242.0)
+	var counts_plate:=PanelContainer.new()
+	counts_plate.name="PlayerCardCountsPlate"
+	counts_plate.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	counts_plate.add_theme_stylebox_override("panel",UiTheme.pill(Color(0.04,0.09,0.15,0.78),Color(0.62,0.52,0.34,0.42),10,2,7))
+	hand_area.add_child(counts_plate)
+	counts_plate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	counts_plate.offset_left=-242;counts_plate.offset_right=0;counts_plate.offset_top=-172;counts_plate.offset_bottom=-138
 	var counts:=HBoxContainer.new()
 	counts.name="PlayerCardCounts"
-	counts.alignment=BoxContainer.ALIGNMENT_END
+	counts.alignment=BoxContainer.ALIGNMENT_CENTER
 	counts.add_theme_constant_override("separation",18)
 	hand_area.add_child(counts)
 	counts.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	counts.offset_left=-240;counts.offset_right=0;counts.offset_top=-174;counts.offset_bottom=-140
+	counts.offset_left=-242;counts.offset_right=0;counts.offset_top=-172;counts.offset_bottom=-138
 	for kind in ["hand","deck"]:
 		var counter:=HBoxContainer.new()
 		counter.name="PlayerDeckCount" if kind=="deck" else "PlayerHandCount"
@@ -883,22 +922,40 @@ func open_combat_menu() -> void:
 	center.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	surface.add_child(center)
 	var panel:=PanelContainer.new()
-	panel.custom_minimum_size.x=340
-	panel.add_theme_stylebox_override("panel",UiTheme.panel(Color("101e2d"),Color("7c8d9e"),20))
+	panel.custom_minimum_size.x=380
+	var pause_style:=UiTheme.panel(Color("0d1a29"),Color("c4a162"),24)
+	pause_style.set_border_width_all(2)
+	pause_style.shadow_size=22
+	panel.add_theme_stylebox_override("panel",pause_style)
 	center.add_child(panel)
 	var content:=VBoxContainer.new()
-	content.add_theme_constant_override("separation",10)
+	content.add_theme_constant_override("separation",11)
 	panel.add_child(content)
-	content.add_child(label_text("MENU",23))
+	var menu_heading:=label_text(GameLocale.text("MENU"),25)
+	menu_heading.add_theme_font_override("font",TitleFont)
+	menu_heading.modulate=Color("f0d89e")
+	content.add_child(menu_heading)
+	content.add_child(UiTheme.gold_divider())
 	var resume:=button(GameLocale.text("Continuar · Esc"),close_combat_menu)
 	resume.name="ResumeCombat"
+	resume.custom_minimum_size.y=44
+	UiTheme.primary(resume)
 	content.add_child(resume)
-	content.add_child(button(GameLocale.text("Início"),combat_menu_action.bind("start"),not busy))
-	if network_mode and duel.winner==-1:content.add_child(button(GameLocale.text("Desistir do duelo"),network_surrender,not busy and DuelNetwork.connected))
-	content.add_child(button(GameLocale.text("Nova partida"),combat_menu_action.bind("restart"),not busy and not adventure_active() and not network_mode))
-	content.add_child(button(GameLocale.text("Meus decks"),combat_menu_action.bind("decks"),not busy and not adventure_active() and not network_mode))
+	for item in [
+		[GameLocale.text("Início"),combat_menu_action.bind("start"),not busy,""],
+		[GameLocale.text("Nova partida"),combat_menu_action.bind("restart"),not busy and not adventure_active() and not network_mode,""],
+		[GameLocale.text("Meus decks"),combat_menu_action.bind("decks"),not busy and not adventure_active() and not network_mode,""]
+	]:
+		var btn:=button(item[0],item[1],item[2])
+		btn.custom_minimum_size.y=42
+		content.add_child(btn)
+	if network_mode and duel.winner==-1:
+		var surrender_btn:=button(GameLocale.text("Desistir do duelo"),network_surrender,not busy and DuelNetwork.connected)
+		surrender_btn.custom_minimum_size.y=42
+		content.add_child(surrender_btn)
 	var options:=button(GameLocale.text("Opções"),show_options)
 	options.name="CombatOptions"
+	options.custom_minimum_size.y=42
 	content.add_child(options)
 	resume.grab_focus()
 
@@ -1133,10 +1190,14 @@ func add_hero(side: int, parent: Node = null) -> void:
 	castle.add_theme_color_override("font_disabled_color",Color("f28e82") if p.hp<=5 else Color("fff1d5"))
 	castle.add_theme_color_override("font_color",Color("f28e82") if p.hp<=5 else Color("fff1d5"))
 	for state in ["normal","hover","pressed","focus","disabled"]:castle.add_theme_color_override("icon_"+state+"_color",Color.WHITE)
-	var castle_bg: Color=Color("38202c") if side==1 else Color("152d47")
-	var castle_edge: Color=Color("c76d79") if side==1 else Color("70b7e7")
-	castle.add_theme_stylebox_override("normal",UiTheme.panel(castle_bg,castle_edge,6))
-	castle.add_theme_stylebox_override("disabled",UiTheme.panel(castle_bg,castle_edge.darkened(0.3),6))
+	var castle_bg: Color=Color("2e1722") if side==1 else Color("10253b")
+	var castle_edge: Color=Color("d6828e") if side==1 else Color("82c5f0")
+	var castle_normal:=UiTheme.panel(castle_bg,castle_edge,6)
+	castle_normal.set_border_width_all(2)
+	var castle_disabled:=UiTheme.panel(castle_bg,castle_edge.darkened(0.28),6)
+	castle_disabled.set_border_width_all(2)
+	castle.add_theme_stylebox_override("normal",castle_normal)
+	castle.add_theme_stylebox_override("disabled",castle_disabled)
 	castle.tooltip_text = GameLocale.text("Ataque direto ao castelo do oponente") if side == 1 else (GameLocale.text("Curar seu castelo") if healing else GameLocale.text("Seu castelo"))
 	var castle_allowed: bool = (healing and duel.can_heal(0, selected, -1,0,quick_healing)) if side == 0 else (not healing and duel.can_target(0, selected, -1, magic))
 	if casting >= 0:
@@ -1166,6 +1227,16 @@ func add_hero(side: int, parent: Node = null) -> void:
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.offset_left=6;art.offset_right=-66;art.offset_top=6;art.offset_bottom=-6
 	castle.add_child(art)
+	var life_plate:=PanelContainer.new()
+	life_plate.name="CastleLifePlate"
+	life_plate.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var plate_col:=Color(0.14,0.06,0.10,0.92) if side==1 else Color(0.05,0.11,0.19,0.92)
+	var plate_border:=Color(0.84,0.52,0.58,0.55) if side==1 else Color(0.52,0.78,0.96,0.55)
+	life_plate.add_theme_stylebox_override("panel",UiTheme.pill(plate_col,plate_border,2,2,6))
+	life_plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	life_plate.anchor_left=1.0
+	life_plate.offset_left=-63;life_plate.offset_right=-5;life_plate.offset_top=6;life_plate.offset_bottom=-6
+	castle.add_child(life_plate)
 	var life:=label_text(str(p.hp),36)
 	life.name="CastleLife"
 	life.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -1173,7 +1244,9 @@ func add_hero(side: int, parent: Node = null) -> void:
 	life.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	life.anchor_left=1.0
 	life.offset_left=-64;life.offset_right=-4
-	life.add_theme_color_override("font_color",Color("f28e82") if p.hp<=5 else Color("fff1d5"))
+	life.add_theme_color_override("font_color",Color("ff9085") if p.hp<=5 else Color("fff4dc"))
+	life.add_theme_color_override("font_outline_color",Color("060b12"))
+	life.add_theme_constant_override("outline_size",4)
 	castle.add_child(life)
 	if int(p.get("armor",0))>0:
 		var badge:=HBoxContainer.new();badge.name="CastleArmor";badge.position=Vector2(8,8);badge.mouse_filter=Control.MOUSE_FILTER_IGNORE;castle.add_child(badge)
@@ -1201,24 +1274,27 @@ func add_hero(side: int, parent: Node = null) -> void:
 		blocked.gui_input.connect(blocked_castle_input)
 		castle.add_child(blocked)
 
-func add_mana(side: int, parent: Node = null, bar_width: float = 240.0) -> void:
+func add_mana(side: int, parent: Node = null, bar_width: float = 242.0) -> void:
 	var p: Dictionary=duel.players[side]
 	var box:=VBoxContainer.new()
 	box.name="EnemyMana" if side==1 else "PlayerMana"
-	box.add_theme_constant_override("separation",3)
+	box.add_theme_constant_override("separation",4)
 	(root if parent==null else parent).add_child(box)
 	var temporary: int=int(p.get("temporary_mana",0))
 	var capacity: int=duel.boss_mana_cap() if side==1 and duel.creature_boss_id>=0 else 10
 	var base_mana: int=maxi(0,int(p.mana)-temporary)
 	if side==0:
-		var amount:=label_text("Mana %d/%d%s" % [base_mana,int(p.max_mana),GameLocale.text(" + %d temporária") % temporary if temporary>0 else ""],18)
+		var amount:=label_text("Mana %d/%d%s" % [base_mana,int(p.max_mana),GameLocale.text(" + %d temporária") % temporary if temporary>0 else ""],17)
 		amount.name="ManaAmount"
-		amount.modulate=Color("b4e8ff")
+		amount.add_theme_stylebox_override("normal",UiTheme.pill(Color(0.05,0.12,0.20,0.88),Color(0.84,0.68,0.40,0.68) if temporary>0 else Color(0.46,0.74,0.95,0.58),10,2,7))
+		amount.modulate=Color("ffe9a8") if temporary>0 else Color("c9eeff")
+		amount.add_theme_color_override("font_outline_color",Color("050c15"))
+		amount.add_theme_constant_override("outline_size",3)
 		amount.tooltip_text=GameLocale.text("Mana disponível / máxima. A mana temporária é gasta primeiro.")
 		box.add_child(amount)
 	var bar:=Control.new()
 	bar.name="ManaBar"
-	bar.custom_minimum_size=Vector2(bar_width,maxf(90,ceilf(maxi(capacity,int(p.max_mana)+temporary)/5.0)*35+20))
+	bar.custom_minimum_size=Vector2(bar_width,maxf(94,ceilf(maxi(capacity,int(p.max_mana)+temporary)/5.0)*36+22))
 	box.add_child(bar)
 	var frame_art:=TextureRect.new()
 	frame_art.name="ManaBarArtwork"
@@ -1232,23 +1308,31 @@ func add_mana(side: int, parent: Node = null, bar_width: float = 240.0) -> void:
 	gems.name="ManaGems"
 	gems.columns=mini(capacity,5)
 	gems.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	gems.offset_left=22;gems.offset_right=-22;gems.offset_top=10;gems.offset_bottom=-10
-	gems.add_theme_constant_override("h_separation",5)
-	gems.add_theme_constant_override("v_separation",4)
+	gems.offset_left=20;gems.offset_right=-20;gems.offset_top=11;gems.offset_bottom=-11
+	gems.add_theme_constant_override("h_separation",6)
+	gems.add_theme_constant_override("v_separation",6)
 	bar.add_child(gems)
 	for i in range(maxi(capacity,int(p.max_mana)+temporary)):
 		var gem:=TextureRect.new()
 		gem.name="ManaGem%d" % i
 		var is_temporary: bool=i>=int(p.max_mana) and i<int(p.max_mana)+temporary
+		var gem_state: int = 3 if is_temporary else (2 if i<base_mana else (1 if i<int(p.max_mana) else 0))
 		gem.set_meta("temporary",is_temporary)
 		gem.texture=CardVfxSkin.texture("mana-crystal-gold" if is_temporary else "mana-crystal-blue")
 		gem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		gem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		gem.custom_minimum_size=Vector2(31,31)
+		gem.custom_minimum_size=Vector2(32,32)
 		gem.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		gem.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		gem.modulate=Color.WHITE if is_temporary or i<base_mana else Color(0.37,0.42,0.52) if i<p.max_mana else Color(0.18,0.22,0.28)
+		gem.self_modulate=Color(1.08,1.08,1.12,1.0) if gem_state>=2 else (Color(0.32,0.42,0.54,0.52) if gem_state==1 else Color(0.15,0.20,0.28,0.28))
 		gem.tooltip_text=GameLocale.text("Mana temporária · gasta primeiro e termina no fim do turno") if is_temporary else GameLocale.text("Disponível") if i<base_mana else GameLocale.text("Gasta neste turno") if i<p.max_mana else GameLocale.text("Ainda bloqueada")
+		var socket:=Control.new()
+		socket.name="ManaSocket"
+		socket.set_script(ManaGemSocket)
+		socket.show_behind_parent=true
+		socket.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		socket.set("state",gem_state)
+		gem.add_child(socket)
 		gems.add_child(gem)
 		add_mana_spend_ring(gem)
 
@@ -1653,10 +1737,50 @@ func status_effect(kind: String,node: Control,amount: int=0) -> Tween:
 	effect.name="StatusEffect_"+kind
 	effect.configure(kind,node.get_global_rect(),amount)
 	vfx_layer.add_child(effect)
-	var tween:=create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(effect,"progress",1.0,0.38 if kind=="block" else 0.45)
+	var tween:=effect.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var dur: float = 0.38 if kind=="block" else (0.50 if kind in ["antimagic","roots","fortify","reconstruct","shadow","vigor","war_paint","roar","pack"] else 0.44)
+	tween.tween_property(effect,"progress",1.0,dur)
 	tween.finished.connect(effect.queue_free)
 	return tween
+
+func spawn_cast_sigil(source: Control,school: String) -> void:
+	if not is_instance_valid(source):return
+	var sigil=SpellVfx.new()
+	sigil.name="CastSigil_"+school
+	sigil.configure_sigil(source.get_global_rect().get_center(),school)
+	vfx_layer.add_child(sigil)
+	var tween:=sigil.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sigil,"progress",1.0,0.34)
+	tween.finished.connect(sigil.queue_free)
+
+func jolt_arena(intensity: float=5.5) -> void:
+	if not is_instance_valid(board_background):return
+	var tween:=create_tween()
+	tween.tween_property(board_background,"position",Vector2(intensity,-intensity*0.7),0.035)
+	tween.tween_property(board_background,"position",Vector2(-intensity*0.8,intensity*0.5),0.04)
+	tween.tween_property(board_background,"position",Vector2(intensity*0.4,-intensity*0.3),0.04)
+	tween.tween_property(board_background,"position",Vector2.ZERO,0.045)
+
+func pulse_hit_card(destination: Control,flash_color: Color,jolt: float=4.0) -> void:
+	if not is_instance_valid(destination):return
+	var hit: Control=destination.get_node("Canvas") if destination.has_node("Canvas") else destination
+	var original:=hit.modulate
+	var pulse:=create_tween()
+	pulse.tween_property(hit,"modulate",flash_color,0.05)
+	pulse.tween_property(hit,"modulate",original,0.13)
+	if destination.has_node("Canvas") and jolt>0.0:
+		var canvas: Control=destination.get_node("Canvas")
+		var start:=canvas.position
+		var shake:=create_tween()
+		shake.tween_property(canvas,"position",start+Vector2(jolt,-jolt*0.6),0.035)
+		shake.tween_property(canvas,"position",start+Vector2(-jolt*0.7,jolt*0.4),0.04)
+		shake.tween_property(canvas,"position",start,0.05)
+
+func animate_antimagic_ward(node: Control,play_cue: bool=true) -> Tween:
+	if not is_instance_valid(node):return null
+	if play_cue:play_sound("antimagic")
+	float_result(node,GameLocale.text("Antimagia"),Color("8ceeff"))
+	return status_effect("antimagic",node)
 
 func float_result(node: Control, value: String, color: Color, vertical_offset: float=0.0) -> void:
 	if not is_instance_valid(node):return
@@ -1818,39 +1942,115 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 	else:
 		destination = snapshot[int(action.get("target_side",side if kind == "heal" else 1-side))].get(action.target)
 	if kind == "spell":
+		var source: Control = spell_source(side)
 		if int(action.effect)==CardData.SpellEffect.MAGIC_MISSILES:
-			var source:Control=spell_source(side)
-			for hit in action.get("missile_hits",[]):
-				var victim:Control=find_child("PlayerCastle" if hit.side==0 else "EnemyCastle",true,false) if hit.get("castle",false) else snapshot[hit.side].get(hit.id)
+			spawn_cast_sigil(source,"arcane")
+			var hits: Array=action.get("missile_hits",[])
+			var last_flight: Tween
+			for idx in range(hits.size()):
+				var hit: Dictionary=hits[idx]
+				var victim: Control=find_child("PlayerCastle" if hit.side==0 else "EnemyCastle",true,false) if hit.get("castle",false) else snapshot[hit.side].get(hit.id)
 				if is_instance_valid(source) and is_instance_valid(victim):
-					await animate_missile(source,victim)
-					float_result(victim,"−%d" % int(hit.amount),Color("ff8d86"))
-		elif int(action.effect) in [CardData.SpellEffect.RUIN_ROAR,CardData.SpellEffect.GRANT_PACK]:
-			await animate_records(action.get("buffs",[]),snapshot,"fury","fury")
+					var curve: float=76.0 if idx%2==0 else -76.0
+					last_flight=launch_curved_missile(source,victim,curve,hit,idx)
+					if idx+1<hits.size():
+						await get_tree().create_timer(0.13).timeout
+			if last_flight:await last_flight.finished
+		elif int(action.effect)==CardData.SpellEffect.RUIN_ROAR:
+			spawn_cast_sigil(source,"war")
+			jolt_arena(4.5)
+			await animate_records(action.get("buffs",[]),snapshot,"roar","roar")
+		elif int(action.effect)==CardData.SpellEffect.GRANT_PACK:
+			spawn_cast_sigil(source,"nature")
+			await animate_records(action.get("buffs",[]),snapshot,"pack","roar")
 		elif int(action.effect) in [CardData.SpellEffect.DRAGON_POISON,CardData.SpellEffect.DRAGON_ACID]:
-			await animate_cone(spell_source(side),action.get("cone_targets",action.get("area_hits",[])),snapshot,"poison" if int(action.effect)==CardData.SpellEffect.DRAGON_POISON else "acid")
+			await animate_cone(source,action.get("cone_targets",action.get("area_hits",[])),snapshot,"poison" if int(action.effect)==CardData.SpellEffect.DRAGON_POISON else "acid")
 			if int(action.effect)==CardData.SpellEffect.DRAGON_ACID:
 				for hit in action.get("area_hits",[]):
 					var victim: Control=record_target(hit,snapshot)
-					if is_instance_valid(victim):float_result(victim,"−%d" % int(hit.amount),Color("d9f58a"))
+					if is_instance_valid(victim):
+						if hit.get("antimagic_blocked",false):animate_antimagic_ward(victim)
+						else:float_result(victim,"−%d" % int(hit.amount),Color("d9f58a"))
 		elif int(action.effect)==CardData.SpellEffect.AREA_ARCANE:
-			await animate_records(action.get("area_hits",[]),snapshot,"fire","fire")
+			await animate_fireball_spell(source,action.get("area_hits",[]),snapshot)
 		elif int(action.effect)==CardData.SpellEffect.SANDSTORM:
-			await animate_records(action.get("area_hits",[]),snapshot,"arcane_area","magic")
+			await animate_sandstorm_spell(source,side,action.get("area_hits",[]),snapshot)
 		elif int(action.effect)==CardData.SpellEffect.SEPULCHRAL_TIDE:
+			spawn_cast_sigil(source,"necrotic")
+			play_sound("necrotic")
 			await animate_sepulchral_tide(action,snapshot)
-		elif int(action.effect) in [CardData.SpellEffect.SHADOW_STEP,CardData.SpellEffect.FORTIFY,CardData.SpellEffect.VIGOR,CardData.SpellEffect.WAR_PAINT] and is_instance_valid(destination):
+		elif int(action.effect)==CardData.SpellEffect.ROOTS and is_instance_valid(destination):
+			spawn_cast_sigil(source,"nature")
+			play_sound("roots")
+			if action.get("antimagic_blocked",false):
+				var ward:=animate_antimagic_ward(destination)
+				if ward:await ward.finished
+			else:
+				float_result(destination,"−%d" % int(action.get("amount",0)),Color("c2db94"))
+				pulse_hit_card(destination,Color(1.2,1.6,1.15),3.5)
+				var vine:=status_effect("roots",destination)
+				if vine:await vine.finished
+		elif int(action.effect)==CardData.SpellEffect.NATURE_REGEN and is_instance_valid(destination):
+			spawn_cast_sigil(source,"nature")
+			play_sound("regeneration")
+			var sap:=status_effect("regeneration",destination)
+			if sap:await sap.finished
+		elif int(action.effect)==CardData.SpellEffect.CASTLE_TRAP:
+			play_sound("shadow")
+			var veil:=status_effect("shadow",source)
+			if veil:await veil.finished
+		elif int(action.effect)==CardData.SpellEffect.VENOM_TRAP:
+			play_sound("roots")
+			var snare:=status_effect("roots",source)
+			if snare:await snare.finished
+		elif int(action.effect)==CardData.SpellEffect.SHADOW_STEP and is_instance_valid(destination):
+			spawn_cast_sigil(source,"shadow")
+			play_sound("shadow")
+			var step_vfx:=status_effect("shadow",destination)
+			if step_vfx:await step_vfx.finished
+		elif int(action.effect)==CardData.SpellEffect.FORTIFY and is_instance_valid(destination):
+			spawn_cast_sigil(source,"iron")
+			play_sound("fortify")
+			var armor_vfx:=status_effect("fortify",destination)
+			if int(action.get("armor_gain",0))>0:float_result(destination,GameLocale.text("+%d armadura") % int(action.armor_gain),Color("ffe294"))
+			if armor_vfx:await armor_vfx.finished
+		elif int(action.effect)==CardData.SpellEffect.VIGOR and is_instance_valid(destination):
+			spawn_cast_sigil(source,"holy")
 			play_sound("buff")
-			var effect:Tween=status_effect("spell_buff",destination)
-			if int(action.get("armor_gain",0))>0:float_result(destination,GameLocale.text("+%d armadura") % int(action.armor_gain),Color("e8d18a"))
-			if effect:await effect.finished
-		elif int(action.effect) in [CardData.SpellEffect.RESTORE,CardData.SpellEffect.RECONSTRUCT]:
+			var vow:=status_effect("vigor",destination)
+			if vow:await vow.finished
+		elif int(action.effect)==CardData.SpellEffect.WAR_PAINT and is_instance_valid(destination):
+			spawn_cast_sigil(source,"war")
+			play_sound("roar")
+			var paint:=status_effect("war_paint",destination)
+			if paint:await paint.finished
+		elif int(action.effect)==CardData.SpellEffect.RECONSTRUCT:
+			spawn_cast_sigil(source,"iron")
+			play_sound("fortify")
+			if is_instance_valid(destination):status_effect("reconstruct",destination)
+			if action.get("healed",[]).is_empty():
+				await get_tree().create_timer(0.35).timeout
+			else:
+				await animate_records(action.healed,snapshot,"heal","heal")
+		elif int(action.effect)==CardData.SpellEffect.RESTORE:
+			spawn_cast_sigil(source,"holy")
 			if action.get("undead_damage",false) and is_instance_valid(destination):
-				await animate_cure_against_undead(spell_source(side),destination,action)
-			elif action.get("healed",[]).is_empty():play_sound("magic")
-			else:await animate_records(action.healed,snapshot,"heal","heal")
-		elif int(action.effect) in [CardData.SpellEffect.ARCANE,CardData.SpellEffect.CONDUCTIVE,CardData.SpellEffect.CARAVAN_RAID] and is_instance_valid(destination):
-			var source: Control = spell_source(side)
+				play_sound("holy_beam")
+				spawn_holy_pillar(destination,true)
+				await animate_cure_against_undead(source,destination,action)
+			elif action.get("healed",[]).is_empty():
+				play_sound("heal")
+				if is_instance_valid(destination):await spawn_holy_pillar(destination,false).finished
+			else:
+				if is_instance_valid(destination):spawn_holy_pillar(destination,false)
+				await animate_records(action.healed,snapshot,"heal","heal")
+		elif int(action.effect)==CardData.SpellEffect.ARCANE and is_instance_valid(destination):
+			await animate_astral_flame(source,destination,int(action.get("amount",0)),bool(action.get("antimagic_blocked",false)))
+		elif int(action.effect)==CardData.SpellEffect.CONDUCTIVE and is_instance_valid(destination):
+			await animate_conductive_bolt(source,destination,int(action.get("amount",0)),bool(action.get("conductive_boosted",false)),bool(action.get("antimagic_blocked",false)))
+		elif int(action.effect)==CardData.SpellEffect.CARAVAN_RAID and is_instance_valid(destination):
+			spawn_cast_sigil(source,"shadow")
+			play_sound("shadow")
 			await animate_missile(source,destination)
 			float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
 			if int(action.get("gold_stolen",0))>0:
@@ -1858,34 +2058,67 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 		else:
 			play_sound("magic")
 			if is_instance_valid(destination):
-				if int(action.effect)==CardData.SpellEffect.ROOTS:
-					var feedback: String=GameLocale.text("Antimagia") if action.get("antimagic_blocked",false) else "−%d" % int(action.amount)
-					float_result(destination,feedback,Color("c2db94"))
-				var glow: Control = destination.get_node("Canvas") if destination.has_node("Canvas") else destination
-				var original: Color = glow.modulate
-				var pulse := create_tween()
-				pulse.tween_property(glow,"modulate",Color(1.15,1.5,1.25),0.08)
-				pulse.tween_property(glow,"modulate",original,0.18)
-				await pulse.finished
+				var fallback:=status_effect("spell_buff",destination)
+				if fallback:await fallback.finished
+	elif kind=="magic" and action.get("root_power",false):
+		spawn_cast_sigil(attacker,"nature")
+		play_sound("roots")
+		if is_instance_valid(destination):
+			if action.get("antimagic_blocked",false):
+				var ward:=animate_antimagic_ward(destination)
+				if ward:await ward.finished
+			else:
+				var vine:=status_effect("roots",destination)
+				if vine:await vine.finished
 	elif kind=="magic" and int(action.get("damage_type",-1))==CardData.DamageType.NECROTIC:
+		if is_instance_valid(attacker):spawn_cast_sigil(attacker,"necrotic")
+		play_sound("necrotic")
 		await animate_special_projectile(attacker,destination,"necrotic","necrotic_shot")
 		if action.get("necrotic_healing",false):
 			for recovery in action.get("healed",[]):
-				float_result(record_target(recovery,snapshot),"+%d" % int(recovery.amount),Color("7bf2b0"))
+				var rec_node:=record_target(recovery,snapshot)
+				if is_instance_valid(rec_node):status_effect("necrotic",rec_node)
+				float_result(rec_node,"+%d" % int(recovery.amount),Color("7bf2b0"))
 		elif is_instance_valid(destination):
-			float_result(destination,"−%d" % int(action.get("amount",0)),Color("a4f989"))
+			if action.get("antimagic_blocked",false):animate_antimagic_ward(destination)
+			else:
+				status_effect("necrotic",destination)
+				float_result(destination,"−%d" % int(action.get("amount",0)),Color("a4f989"))
 	elif kind=="magic" and action.get("undead_damage",false):
+		if is_instance_valid(attacker):spawn_cast_sigil(attacker,"holy")
+		play_sound("holy_beam")
+		if is_instance_valid(destination):spawn_holy_pillar(destination,true)
 		await animate_cure_against_undead(attacker,destination,action)
 	elif kind == "heal":
-		await animate_records(action.get("healed",[]),snapshot,"heal","heal")
+		if is_instance_valid(attacker):spawn_cast_sigil(attacker,"holy")
+		if action.get("undead_damage",false) and is_instance_valid(destination):
+			play_sound("holy_beam")
+			spawn_holy_pillar(destination,true)
+			await animate_cure_against_undead(attacker,destination,action)
+		else:
+			if is_instance_valid(destination):spawn_holy_pillar(destination,false)
+			await animate_records(action.get("healed",[]),snapshot,"heal","heal")
 	elif kind=="magic" and action.has("fire_hits"):
+		if is_instance_valid(attacker):spawn_cast_sigil(attacker,"fire")
 		await animate_cone(attacker,action.fire_hits,snapshot,"fire")
+		var ward_played:=false
 		for hit in action.fire_hits:
 			var victim: Control=record_target(hit,snapshot)
-			if is_instance_valid(victim):float_result(victim,"−%d" % int(hit.amount),Color("ffd393"))
+			if is_instance_valid(victim):
+				if hit.get("antimagic_blocked",false):
+					animate_antimagic_ward(victim,not ward_played)
+					ward_played=true
+				else:
+					pulse_hit_card(victim,Color(1.5,0.95,0.55),3.5)
+					float_result(victim,"−%d" % int(hit.amount),Color("ffd393"))
 	elif kind == "magic" and is_instance_valid(attacker) and is_instance_valid(destination):
+		spawn_cast_sigil(attacker,"arcane")
 		await animate_missile(attacker, destination)
-		float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
+		if action.get("antimagic_blocked",false):
+			var ward:=animate_antimagic_ward(destination)
+			if ward:await ward.finished
+		else:
+			float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
 	elif is_instance_valid(attacker) and is_instance_valid(destination):
 		var canvas: Control = attacker.get_node("Canvas")
 		var start := canvas.position
@@ -2049,7 +2282,7 @@ func animate_sepulchral_tide(action: Dictionary,snapshot: Array) -> void:
 		if not is_instance_valid(target):continue
 		var delay: float=tide.crossing(target.get_global_rect().get_center().y)*DURATION
 		if record.get("antimagic_blocked",false):
-			surge.tween_callback(float_result.bind(target,GameLocale.text("Antimagia"),Color("a6ddff"))).set_delay(delay)
+			surge.tween_callback(animate_antimagic_ward.bind(target)).set_delay(delay)
 		else:
 			surge.tween_callback(status_effect.bind("necrotic",target,int(record.amount))).set_delay(delay)
 	for record in action.get("healed",[]):
@@ -2063,7 +2296,10 @@ func animate_sepulchral_tide(action: Dictionary,snapshot: Array) -> void:
 
 func animate_cure_against_undead(source: Control,target: Control,action: Dictionary) -> void:
 	await animate_special_projectile(source,target,"radiant","radiant_cure")
-	float_result(target,"−%d" % int(action.get("amount",0)),Color("fff4d7"))
+	if action.get("antimagic_blocked",false):
+		animate_antimagic_ward(target)
+	else:
+		float_result(target,"−%d" % int(action.get("amount",0)),Color("fff4d7"))
 
 func animate_special_projectile(source: Control,target: Control,palette: String,sound: String) -> void:
 	if not is_instance_valid(source) or not is_instance_valid(target):return
@@ -2078,30 +2314,149 @@ func animate_special_projectile(source: Control,target: Control,palette: String,
 	effect.queue_free()
 
 func animate_missile(attacker: Control, destination: Control) -> void:
-	var missile := TextureRect.new()
-	missile.name = "MagicMissile"
-	missile.texture = CardVfxSkin.texture("magic-missile")
-	missile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	missile.stretch_mode = TextureRect.STRETCH_SCALE
-	missile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	missile.size = Vector2(130, 52)
-	missile.pivot_offset = missile.size * 0.5
-	var source := attacker.get_global_rect().get_center()
-	var target_point := destination.get_global_rect().get_center()
-	missile.position = source - missile.pivot_offset
-	missile.rotation = (target_point - source).angle()
-	vfx_layer.add_child(missile)
+	if not is_instance_valid(attacker) or not is_instance_valid(destination):return
+	var bolt := SpellVfx.new()
+	bolt.name = "MagicMissile"
+	bolt.configure_missile(attacker.get_global_rect().get_center(), destination.get_global_rect().get_center(), 46.0, "arcane", 0.0)
+	vfx_layer.add_child(bolt)
 	play_sound("magic")
-	var flight := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	flight.tween_property(missile, "position", target_point - missile.pivot_offset, 0.38)
+	var flight := bolt.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	flight.tween_property(bolt, "progress", 1.0, 0.44)
+	get_tree().create_timer(0.30).timeout.connect(func():
+		if is_inside_tree() and is_instance_valid(destination):
+			pulse_hit_card(destination, Color(1.35, 0.85, 1.9), 4.0))
 	await flight.finished
-	missile.queue_free()
-	var hit: Control = destination.get_node("Canvas") if destination.has_node("Canvas") else destination
-	var original := hit.modulate
-	var impact := create_tween()
-	impact.tween_property(hit, "modulate", Color(1.3, 0.8, 1.8), 0.06)
-	impact.tween_property(hit, "modulate", original, 0.12)
-	await impact.finished
+	if is_instance_valid(bolt):bolt.queue_free()
+
+func launch_curved_missile(source: Control, victim: Control, curve: float, hit: Dictionary, idx: int) -> Tween:
+	var bolt := SpellVfx.new()
+	bolt.name = "MagicMissile_%d" % idx
+	bolt.configure_missile(source.get_global_rect().get_center(), victim.get_global_rect().get_center(), curve, "arcane", float(idx) * 1.7)
+	vfx_layer.add_child(bolt)
+	play_sound("magic")
+	var flight := bolt.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	flight.tween_property(bolt, "progress", 1.0, 0.45)
+	flight.finished.connect(bolt.queue_free)
+	get_tree().create_timer(0.31).timeout.connect(func():
+		if not is_inside_tree() or not is_instance_valid(victim):return
+		if hit.get("antimagic_blocked", false):
+			animate_antimagic_ward(victim)
+		else:
+			pulse_hit_card(victim, Color(1.35, 0.85, 1.9), 4.5)
+			float_result(victim, "−%d" % int(hit.get("amount", 0)), Color("ff8d86")))
+	return flight
+
+func animate_astral_flame(source: Control, destination: Control, amount: int, blocked: bool) -> void:
+	if is_instance_valid(source):spawn_cast_sigil(source, "astral")
+	var src_pt: Vector2 = source.get_global_rect().get_center() if is_instance_valid(source) else destination.get_global_rect().get_center() - Vector2(0, 240)
+	var comet := SpellVfx.new()
+	comet.name = "AstralFlameVfx"
+	comet.configure_astral(src_pt, destination.get_global_rect().get_center())
+	vfx_layer.add_child(comet)
+	play_sound("astral")
+	var tween := comet.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(comet, "progress", 1.0, 0.50)
+	get_tree().create_timer(0.31).timeout.connect(func():
+		if not is_inside_tree() or not is_instance_valid(destination):return
+		if blocked:
+			animate_antimagic_ward(destination)
+		else:
+			pulse_hit_card(destination, Color(1.6, 0.95, 1.5), 5.5)
+			float_result(destination, "−%d" % amount, Color("ffbe78")))
+	await tween.finished
+	if is_instance_valid(comet):comet.queue_free()
+
+func animate_conductive_bolt(source: Control, destination: Control, amount: int, boosted: bool, blocked: bool) -> void:
+	if is_instance_valid(source):spawn_cast_sigil(source, "lightning")
+	var src_pt: Vector2 = source.get_global_rect().get_center() if is_instance_valid(source) else destination.get_global_rect().get_center() - Vector2(0, 240)
+	var bolt := SpellVfx.new()
+	bolt.name = "ConductiveBoltVfx"
+	bolt.configure_lightning(src_pt, destination.get_global_rect().get_center(), boosted)
+	vfx_layer.add_child(bolt)
+	play_sound("lightning")
+	var tween := bolt.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(bolt, "progress", 1.0, 0.46)
+	get_tree().create_timer(0.10).timeout.connect(func():
+		if not is_inside_tree() or not is_instance_valid(destination):return
+		if boosted:jolt_arena(5.5)
+		if blocked:
+			animate_antimagic_ward(destination)
+		else:
+			pulse_hit_card(destination, Color(1.3, 1.8, 2.3), 7.0 if boosted else 4.5)
+			float_result(destination, ("⚡ −%d" if boosted else "−%d") % amount, Color("96f2ff") if boosted else Color("ff8d86")))
+	await tween.finished
+	if is_instance_valid(bolt):bolt.queue_free()
+
+func animate_fireball_spell(source: Control, hits: Array, snapshot: Array) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(source):spawn_cast_sigil(source, "fire")
+	var rects: Array = []
+	for hit in hits:
+		var victim := record_target(hit, snapshot)
+		if is_instance_valid(victim):rects.append(victim.get_global_rect())
+	var src_pt: Vector2 = source.get_global_rect().get_center() if is_instance_valid(source) else get_viewport_rect().size * Vector2(0.5, 0.8)
+	var fallback_pt := get_viewport_rect().size * Vector2(0.5, 0.32)
+	var blast := SpellVfx.new()
+	blast.name = "FireballBlastVfx"
+	blast.configure_fireball(src_pt, rects, fallback_pt)
+	vfx_layer.add_child(blast)
+	play_sound("fireball")
+	var tween := blast.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(blast, "progress", 1.0, 0.68)
+	get_tree().create_timer(0.22).timeout.connect(func():
+		if not is_inside_tree():return
+		play_sound("fire")
+		jolt_arena(6.5)
+		var ward_played := false
+		for hit in hits:
+			var victim := record_target(hit, snapshot)
+			if not is_instance_valid(victim):continue
+			if hit.get("antimagic_blocked", false):
+				animate_antimagic_ward(victim, not ward_played)
+				ward_played = true
+			else:
+				pulse_hit_card(victim, Color(1.7, 0.85, 0.45), 5.0)
+				status_effect("fire", victim, int(hit.get("amount", 0))))
+	await tween.finished
+	if is_instance_valid(blast):blast.queue_free()
+
+func animate_sandstorm_spell(source: Control, side: int, hits: Array, snapshot: Array) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(source):spawn_cast_sigil(source, "sand")
+	var gale := SpellVfx.new()
+	gale.name = "SandstormVfx"
+	gale.configure_sandstorm(get_viewport_rect(), side)
+	vfx_layer.add_child(gale)
+	play_sound("sandstorm")
+	var tween := gale.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(gale, "progress", 1.0, 0.72)
+	get_tree().create_timer(0.22).timeout.connect(func():
+		if not is_inside_tree():return
+		jolt_arena(4.0)
+		var ward_played := false
+		for hit in hits:
+			var victim := record_target(hit, snapshot)
+			if not is_instance_valid(victim):continue
+			if hit.get("antimagic_blocked", false):
+				animate_antimagic_ward(victim, not ward_played)
+				ward_played = true
+			else:
+				pulse_hit_card(victim, Color(1.45, 1.2, 0.75), 3.5)
+				status_effect("arcane_area", victim, int(hit.get("amount", 0))))
+	await tween.finished
+	if is_instance_valid(gale):gale.queue_free()
+
+func spawn_holy_pillar(destination: Control, is_offensive: bool) -> Tween:
+	var pillar := SpellVfx.new()
+	pillar.name = "HolyBeamVfx"
+	pillar.configure_holy_beam(destination.get_global_rect(), is_offensive)
+	vfx_layer.add_child(pillar)
+	var tween := pillar.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pillar, "progress", 1.0, 0.50)
+	tween.finished.connect(pillar.queue_free)
+	return tween
 
 func adventure_active() -> bool:
 	return not network_mode and Adventure.current!=null and Adventure.current.in_combat
@@ -2693,8 +3048,8 @@ func create_cone_effect(source: Control,records: Array,snapshot: Array,palette: 
 func animate_cone(source: Control,records: Array,snapshot: Array,palette: String) -> void:
 	var effect:=create_cone_effect(source,records,snapshot,palette)
 	if not effect:return
-	play_sound("fire" if palette=="fire" else "magic")
-	var tween:=create_tween();tween.tween_property(effect,"progress",1.0,0.7)
+	play_sound("fire" if palette=="fire" else ("acid" if palette=="acid" else "poison_apply"))
+	var tween:=effect.create_tween();tween.tween_property(effect,"progress",1.0,0.68)
 	await tween.finished
 	effect.queue_free()
 

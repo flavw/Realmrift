@@ -55,6 +55,19 @@ func build_menu() -> void:
  arena.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  arena.mouse_filter = Control.MOUSE_FILTER_IGNORE
  menu_ui.add_child(arena)
+ var vignette := TextureRect.new()
+ vignette.name = "MenuVignette"
+ var vig_grad := Gradient.new()
+ vig_grad.offsets = PackedFloat32Array([0.0, 0.38, 0.65, 1.0])
+ vig_grad.colors = PackedColorArray([Color(0.02, 0.04, 0.08, 0.82), Color(0.03, 0.06, 0.11, 0.52), Color(0.03, 0.06, 0.11, 0.12), Color(0.02, 0.04, 0.08, 0.32)])
+ var vig_tex := GradientTexture2D.new()
+ vig_tex.gradient = vig_grad
+ vig_tex.fill_to = Vector2.RIGHT
+ vignette.texture = vig_tex
+ vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ menu_ui.add_child(vignette)
  var center := CenterContainer.new()
  center.name="MenuComposition"
  center.anchor_bottom=1.0
@@ -168,13 +181,15 @@ func menu_style(fill: Color,border: Color) -> StyleBoxFlat:
  style.bg_color=fill
  style.border_color=border
  style.set_border_width_all(1)
- style.set_corner_radius_all(6)
+ style.border_width_top=2
+ style.set_corner_radius_all(8)
  style.content_margin_left=28
  style.content_margin_right=28
  style.content_margin_top=10
  style.content_margin_bottom=10
- style.shadow_color=Color(0,0,0,0.35)
- style.shadow_size=10
+ style.shadow_color=Color(0,0,0,0.48)
+ style.shadow_size=12
+ style.shadow_offset=Vector2(0,3)
  return style
 
 func text_label(value: String, font_size: int, color: Color) -> Label:
@@ -378,14 +393,19 @@ func show_credits() -> void:
 
 func build_avatar_button() -> void:
  var selector:=Button.new();selector.name="PlayerAvatarSelector";selector.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
- selector.offset_left=-310;selector.offset_right=-38;selector.offset_top=28;selector.offset_bottom=196
- selector.add_theme_stylebox_override("normal",UiTheme.panel(Color(0.06,0.1,0.14,0.94),Color("b79a62"),8))
+ selector.offset_left=-326;selector.offset_right=-38;selector.offset_top=28;selector.offset_bottom=202
+ selector.add_theme_stylebox_override("normal",UiTheme.panel(Color(0.05,0.09,0.15,0.92),Color("b79a62"),10))
+ selector.add_theme_stylebox_override("hover",UiTheme.panel(Color(0.10,0.17,0.26,0.96),Color("f0d596"),10))
+ selector.add_theme_stylebox_override("pressed",UiTheme.panel(Color(0.04,0.08,0.13,0.96),Color("dfbe78"),10))
  selector.pressed.connect(show_avatar_selector);menu_ui.add_child(selector)
- var row:=HBoxContainer.new();row.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);row.offset_left=10;row.offset_right=-10;row.offset_top=8;row.offset_bottom=-8;selector.add_child(row)
+ var row:=HBoxContainer.new();row.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_theme_constant_override("separation",14);row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);row.offset_left=12;row.offset_right=-12;row.offset_top=10;row.offset_bottom=-10;selector.add_child(row)
+ var frame:=PanelContainer.new();frame.mouse_filter=Control.MOUSE_FILTER_IGNORE;frame.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+ frame.add_theme_stylebox_override("panel",UiTheme.panel(Color("08111b"),Color("c9ab6e"),3));row.add_child(frame)
  menu_avatar=make_avatar_portrait(Identity.avatar());menu_avatar.name="MenuPlayerAvatar"
- menu_avatar.custom_minimum_size=Vector2(144,144);menu_avatar.size_flags_vertical=Control.SIZE_SHRINK_CENTER
- row.add_child(menu_avatar)
- var label:=Label.new();label.text=GameLocale.text("Seu avatar\nAlterar");label.add_theme_font_size_override("font_size",20);label.mouse_filter=Control.MOUSE_FILTER_IGNORE;row.add_child(label)
+ menu_avatar.custom_minimum_size=Vector2(144,144)
+ frame.add_child(menu_avatar)
+ var info:=VBoxContainer.new();info.mouse_filter=Control.MOUSE_FILTER_IGNORE;info.alignment=BoxContainer.ALIGNMENT_CENTER;info.add_theme_constant_override("separation",4);row.add_child(info)
+ var label:=Label.new();label.text=GameLocale.text("Seu avatar\nAlterar");label.add_theme_font_size_override("font_size",19);label.add_theme_color_override("font_color",Color("f2e3c2"));label.mouse_filter=Control.MOUSE_FILTER_IGNORE;info.add_child(label)
 
 func show_avatar_selector() -> void:
  if is_instance_valid(avatar_dialog):avatar_dialog.queue_free()

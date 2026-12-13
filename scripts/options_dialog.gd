@@ -4,6 +4,7 @@ signal solo_board_changed
 signal language_changed
 const GameDisplaySettings=preload("res://scripts/game_display.gd")
 const BattleBoard=preload("res://scripts/board.gd")
+const UiTheme=preload("res://scripts/ui_theme.gd")
 
 
 var music: Node
@@ -23,15 +24,17 @@ func refresh_content() -> void:
   remove_child(content)
   content.queue_free()
  content=VBoxContainer.new()
- content.custom_minimum_size=Vector2(540,384)
- content.add_theme_constant_override("separation",16)
+ content.custom_minimum_size=Vector2(548,396)
+ content.add_theme_constant_override("separation",14)
  add_child(content)
  var music_slider:=add_slider(content,GameLocale.text("Música"),"MusicVolume",music.music_volume)
  music_slider.value_changed.connect(func(value):music.set_music_volume(value/100.0))
  var effects_slider:=add_slider(content,GameLocale.text("Efeitos sonoros"),"EffectsVolume",music.effects_volume)
  effects_slider.value_changed.connect(func(value):music.set_effects_volume(value/100.0))
+ content.add_child(UiTheme.gold_divider(0.35))
  add_language_selector()
  add_board_selector(content)
+ content.add_child(UiTheme.gold_divider(0.35))
  var display:=Button.new()
  display.name="DisplayMode"
  display.add_to_group("display_mode_buttons")
@@ -119,7 +122,10 @@ func add_slider(parent: VBoxContainer,caption: String,node_name: String,initial:
  row.add_child(slider)
  var amount:=Label.new()
  amount.text="%d%%" % int(slider.value)
- amount.custom_minimum_size.x=55
+ amount.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ amount.add_theme_stylebox_override("normal",UiTheme.pill(Color("091420"),Color("6f5d3c"),8,3,6))
+ amount.add_theme_color_override("font_color",Color("f0dfb8"))
+ amount.custom_minimum_size.x=64
  row.add_child(amount)
  slider.value_changed.connect(func(value):amount.text="%d%%" % int(value))
  return slider

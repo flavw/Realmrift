@@ -54,7 +54,7 @@ func verify() -> void:
  run.phase="map";run.step=fork
  var view=load("res://adventure.tscn").instantiate();root.add_child(view)
  var backdrop: TextureRect=view.find_child("AdventureMapBackdrop",true,false)
- assert(backdrop.texture.resource_path=="res://assets/ui/adventure-wastes-map.png")
+ assert(backdrop.texture.resource_path=="res://assets/ui/adventure-wastes-map.webp")
  assert(backdrop.get_parent().node_center(fork,1).y<backdrop.get_parent().node_center(fork,0).y)
  for branch in range(2):
   var trial=State.new(null,State.WASTES_ADVENTURE);trial.step=fork;trial.faction=run.faction
