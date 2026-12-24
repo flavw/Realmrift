@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://007st8tvkwv3"]
 
-[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/core/card_data.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dkypaaa2tb0uq" path="res://assets/art/runic_familiar.webp" id="2"]
 
 [resource]

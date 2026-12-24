@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bepy06t8dnd7c"]
 
-[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/core/card_data.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bh17f6siw5g5r" path="res://assets/art/wizard_apprentice.webp" id="2"]
 
 [resource]

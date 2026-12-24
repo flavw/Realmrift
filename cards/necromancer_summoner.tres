@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cikogyr05e7sr"]
 
-[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/core/card_data.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://cm1khc8glf88h" path="res://assets/art/necromancer_summoner.webp" id="2"]
 
 [resource]

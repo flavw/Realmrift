@@ -1,5 +1,5 @@
 extends SceneTree
-const Match=preload("res://scripts/match.gd")
+const Match=preload("res://scripts/core/match.gd")
 const FACTIONS=["Guerreiro","Mago","Ladina","Clérigo"]
 const IDS={"Guerreiro":0,"Mago":1,"Ladina":3,"Clérigo":4}
 const SALTS={"Guerreiro":101,"Mago":211,"Ladina":307,"Clérigo":401}

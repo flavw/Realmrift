@@ -1,7 +1,7 @@
 extends SceneTree
 # Run twice: --script tests/network_peer_runner.gd -- host|client PORT [TAG]
-const Match=preload("res://scripts/match.gd")
-const Rules=preload("res://scripts/network_duel.gd")
+const Match=preload("res://scripts/core/match.gd")
+const Rules=preload("res://scripts/rede/network_duel.gd")
 var session: Node
 var role: String
 var port:=24568

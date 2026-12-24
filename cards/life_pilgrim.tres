@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bykejsvw2rvh4"]
 
-[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/core/card_data.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://badxd62e2072g" path="res://assets/art/life_pilgrim.webp" id="2"]
 
 [resource]

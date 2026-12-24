@@ -1,5 +1,5 @@
 extends SceneTree
-const Match=preload("res://scripts/match.gd")
+const Match=preload("res://scripts/core/match.gd")
 var session: Node
 var role: String
 var scenario: String

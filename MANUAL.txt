@@ -170,7 +170,7 @@ Líder da Aldeia: aldeão, custo 4, 3/4. Aura: os OUTROS aliados aldeões recebe
 Aura é uma palavra-chave geral para efeitos contínuos; cada carta especifica seu efeito. Neste card ela concede ataque, sem aumentar dano mágico.
 Camponesa Generosa: aldeã, custo 2, 0/3. Chamado: todos os OUTROS aliados, de qualquer facção, ganham +1 de vida atual e máxima permanentemente. Não beneficia a própria Camponesa. Preserva dano anterior, Veneno e prontidão. Acumula, continua após a fonte sair e não beneficia invocações posteriores.
 Ambos os efeitos afetam somente seus aldeões em campo, sem atingir inimigos, criaturas de facção, castelos ou cartas na mão.
-Receita histórica de 20 cartas do deck União da Aldeia: duas cópias de Falcão Mensageiro, Escudeiro da Lua, Lobo da Noite, Fazendeiro, Líder da Aldeia, Camponesa Generosa, Vigia do Portão, Arauto da Lua e Reconstrução da Aldeia; uma Peregrina da Vida e uma Muralha da Aldeia. Total: 20 cartas, somente aldeões. Veja docs/SIMULACAO_DECKS_50_PARTIDAS.md para as listas e a avaliação atuais.
+Receita histórica de 20 cartas do deck União da Aldeia: duas cópias de Falcão Mensageiro, Escudeiro da Lua, Lobo da Noite, Fazendeiro, Líder da Aldeia, Camponesa Generosa, Vigia do Portão, Arauto da Lua e Reconstrução da Aldeia; uma Peregrina da Vida e uma Muralha da Aldeia. Total: 20 cartas, somente aldeões. Veja docs/simulacoes/SIMULACAO_DECKS_50_PARTIDAS.md para as listas e a avaliação atuais.
 
 
 Reconstrução da Aldeia e decks de 20 cartas
@@ -303,7 +303,7 @@ Jogar contra IA: escolha o deck adversário no seletor acima das capas e clique 
 
 O Sombra: Submundo, Humano lendário, custo 5, 3/3, Voo. Chamado: aplica Veneno 1 a todas as criaturas inimigas que não sejam imunes; não afeta castelos. Apenas uma cópia por deck.
 
-Paladino da Alvorada: Luminares, Humano, custo 5, 2/5, Cura Célere 1 e Devoção 2. Cura Célere custa 1 mana, pode ser usada uma vez por turno sem esgotar, inclusive se a criatura estiver esgotada, e não atinge castelos. Cura uma criatura aliada, removendo Veneno e Sangramento; em Mortos-vivos de qualquer lado causa 1 de dano mágico. Devoção ativa quando sua Cura recupera vida de uma criatura aliada ou do próprio castelo, ou causa dano a um Morto-vivo.
+Paladino da Alvorada: Luminares, Humano, custo 5, 2/5, Cura Célere 1 e Devoção 2. Cura Célere custa 1 mana, pode ser usada uma vez por turno sem esgotar, inclusive se a criatura estiver esgotada. Só funciona em criaturas e não atinge castelos. Cura uma criatura aliada, removendo Veneno e Sangramento; em Mortos-vivos de qualquer lado causa 1 de dano mágico. Devoção ativa quando sua Cura recupera vida de uma criatura aliada ou causa dano a um Morto-vivo.
 
 IA: prioriza ataques que encerrem a partida; avalia dano após Armadura, risco de contra-ataque e Resistência à Magia ao escolher alvos. Usa Cura, Disparo Arcano e Fúria, inclusive Fúria em criaturas esgotadas, e escolhe alvos distintos para Mísseis Mágicos. Suas decisões usam heurísticas e não garantem a jogada ótima.
 

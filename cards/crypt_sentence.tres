@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/crypt_sentence.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 5
+attack = 0
+health = 0
+artwork = ExtResource("2")
+card_type = 1
+faction = 7
+lore = "Correntes frias emergem da sepultura: ninguém foge da sentença enquanto ainda respira."
+spell_effect = 22
+title = "Sentença da Cripta"

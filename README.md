@@ -2,9 +2,9 @@
 
 Jogo de cartas de fantasia em Godot, com duelos contra IA, Modo Aventura, construção de decks e multiplayer para dois jogadores por conexão direta de IP.
 
-Da Vila à Fenda agora tem mapa ampliado e assimétrico, duas lojas e uma travessia com escolha entre a ponte dos bandidos e o rio. O rio oferece 50% de contratempo, 25% de recrutamento exclusivo e 25% de tesouro. Peixe da Correnteza (1 mana, 1/1, Matilha 1) e Tartaruga do Remanso (2 mana, 0/4, Bloqueio 1) são companheiros sem facção exclusivos da aventura. Veja [ponte, rio e mapa](docs/AVENTURA_RIO_E_MAPA.md). A nova distribuição dos nodos vale para novas expedições.
+Da Vila à Fenda agora tem mapa ampliado e assimétrico, duas lojas e uma travessia com escolha entre a ponte dos bandidos e o rio. O rio oferece 50% de contratempo, 25% de recrutamento exclusivo e 25% de tesouro. Peixe da Correnteza (1 mana, 1/1, Matilha 1) e Tartaruga do Remanso (2 mana, 0/4, Bloqueio 1) são companheiros sem facção exclusivos da aventura. Veja [ponte, rio e mapa](docs/aventura/AVENTURA_RIO_E_MAPA.md). A nova distribuição dos nodos vale para novas expedições.
 
-Os antigos Neutros agora são a facção **Aldeia**, complemento de Vanguarda, Arcano, Submundo, Luminares e Selvagem. **Ermos** é o complemento da Ruína e da Necrópole, com Lobo da Noite e Zumbi Serviçal. **Necrópole** reúne Necromante das Cinzas, Necromante do Véu e Sentinela da Cripta. Ruína e Necrópole não aceitam Aldeia. Veja [Ermos e transferências](docs/ERMOS.md) e [Aldeia e Necrópole](docs/ALDEOES_E_NECROPOLE.md).
+Os antigos Neutros agora são a facção **Aldeia**, complemento de Vanguarda, Arcano, Submundo, Luminares e Selvagem. **Ermos** é o complemento da Ruína e da Necrópole, com Lobo da Noite e Zumbi Serviçal. **Necrópole** reúne Necromante das Cinzas, Necromante do Véu e Sentinela da Cripta. Ruína e Necrópole não aceitam Aldeia. Veja [Ermos e transferências](docs/faccoes/ERMOS.md) e [Aldeia e Necrópole](docs/faccoes/ALDEOES_E_NECROPOLE.md).
 
 A coleção reúne criaturas e magias de diferentes facções e cartas aldeãs. Consulte o [manual](MANUAL.txt) para as regras atuais.
 
@@ -22,7 +22,7 @@ Na rede local, use um dos IPs mostrados no lobby. Pela internet, o anfitrião pr
 
 Os dois jogadores precisam da mesma versão e usam os decks normais de 22 cartas. O anfitrião valida as jogadas e resolve a aleatoriedade; cada tela mostra seu jogador embaixo. Mãos adversárias, ordem dos baralhos e escolhas de armadilhas permanecem ocultas nas mensagens de estado. A aventura e sua progressão são independentes. Há opção de desistir e aviso de desconexão; esta primeira versão não tem reconexão automática nem matchmaking.
 
-Esta conexão usa ENet em aplicativos nativos. Um cliente no navegador exigirá uma versão web e outro transporte, como WebSocket ou WebRTC. Detalhes e testes em [Multiplayer](docs/MULTIPLAYER.md).
+Esta conexão usa ENet em aplicativos nativos. Um cliente no navegador exigirá uma versão web e outro transporte, como WebSocket ou WebRTC. Detalhes e testes em [Multiplayer](docs/interface/MULTIPLAYER.md).
 
 Enter, Enter do teclado numérico ou numpad 0 passa o turno. Selecione uma criatura e clique no alvo permitido. Passe o mouse sobre uma carta para ver sua versão completa. O botão Regras abre o [manual](MANUAL.txt).
 
@@ -56,7 +56,7 @@ Facções: Vanguarda (**Vanguard**), Arcano (**Arcane**), Aldeia (**Village**), 
 | `CARD_MODEL.md` | Instruções para editar as cartas no Godot |
 | `MANUAL.txt` | Manual usado também pelo botão Regras |
 
-`start_menu.tscn` é a tela inicial com título, jogar contra IA, editor de decks, regras e sair. PvP aparece como opção futura desabilitada. `main.tscn` inicia a partida diretamente e `deck_editor.tscn` abre o editor. O botão Início do duelo retorna à tela inicial. `card_model.tscn` define a carta completa e `field_card.tscn` a versão reduzida em campo. As galerias `card_gallery.tscn`, `expansion_gallery.tscn` e `support_gallery.tscn` permitem inspecionar as cartas no editor com F6.
+`scenes/start_menu.tscn` é a tela inicial com título, jogar contra IA, editor de decks, regras e sair. PvP aparece como opção futura desabilitada. `scenes/main.tscn` inicia a partida diretamente e `scenes/deck_editor.tscn` abre o editor. O botão Início do duelo retorna à tela inicial. `scenes/card_model.tscn` define a carta completa e `scenes/field_card.tscn` a versão reduzida em campo. As galerias `scenes/card_gallery.tscn`, `scenes/expansion_gallery.tscn` e `scenes/support_gallery.tscn` permitem inspecionar as cartas no editor com F6.
 
 A arte é compartilhada entre as duas apresentações. Artwork Zoom e Artwork Focus ajustam o enquadramento da carta completa. Ícones de Armadura e Bloqueio aparecem somente na versão reduzida, sem painel de fundo. A arte escurece e Zzzz flutua no canto superior direito quando a criatura está esgotada.
 
@@ -116,15 +116,15 @@ Os nomes usam a fonte Source Serif 4, incorporada em `assets/fonts/SourceSerif4.
 
 ## Expansão de arquétipos e magias
 
-A coleção tem 46 cartas: 37 criaturas e nove magias. A galeria inclui também o Carniçal invocado, totalizando 47 recursos. Veja [a lista com atributos e regras](docs/EXPANSAO_ARQUETIPOS.md). Amplificar aumenta dano mágico aliado enquanto a fonte estiver em campo. Magias usam clique na carta + escolha de alvo, são consumidas após uso válido e não ocupam espaço no campo. O editor identifica o tipo e a facção das cartas. Os decks iniciais incluem cartas novas; decks salvos são preservados.
+A coleção tem 46 cartas: 37 criaturas e nove magias. A galeria inclui também o Carniçal invocado, totalizando 47 recursos. Veja [a lista com atributos e regras](docs/faccoes/EXPANSAO_ARQUETIPOS.md). Amplificar aumenta dano mágico aliado enquanto a fonte estiver em campo. Magias usam clique na carta + escolha de alvo, são consumidas após uso válido e não ocupam espaço no campo. O editor identifica o tipo e a facção das cartas. Os decks iniciais incluem cartas novas; decks salvos são preservados.
 
 A restrição futura de uma facção + aldeões não é imposta ainda. Mana e esgotar agora usam SVGs simples: círculo claro com número preto em negrito e ampulheta. O nome foi elevado para se alinhar visualmente ao custo. As 12 novas artes ficam em assets/art/ e seus prompts em docs/art-prompts/archetype-expansion.md.
 
-As regras detalhadas de Vigor, Veneno, Descarga Condutora e mulligan estão em [docs/REGRAS_VIGOR_VENENO.md](docs/REGRAS_VIGOR_VENENO.md).
+As regras detalhadas de Vigor, Veneno, Descarga Condutora e mulligan estão em [docs/regras/REGRAS_VIGOR_VENENO.md](docs/regras/REGRAS_VIGOR_VENENO.md).
 
-Simulação anterior a esta expansão: [15 partidas de Guerreiro contra as outras facções](docs/SIMULACAO_GUERREIRO_15_PARTIDAS.md), já com Guardião da Aurora recebendo Bloqueio 1. Custo de mana usa arte PNG de gema azul clara, mantendo os números editáveis.
+Simulação anterior a esta expansão: [15 partidas de Guerreiro contra as outras facções](docs/simulacoes/SIMULACAO_GUERREIRO_15_PARTIDAS.md), já com Guardião da Aurora recebendo Bloqueio 1. Custo de mana usa arte PNG de gema azul clara, mantendo os números editáveis.
 
-Atualização: Vigor passa a funcionar no ataque e na defesa. Disparo Arcano 2 da Feiticeira/Canalista custa 1 mana + esgotar. Veja a [segunda rodada de 15 partidas](docs/SIMULACAO_GUERREIRO_RODADA_2.md).
+Atualização: Vigor passa a funcionar no ataque e na defesa. Disparo Arcano 2 da Feiticeira/Canalista custa 1 mana + esgotar. Veja a [segunda rodada de 15 partidas](docs/simulacoes/SIMULACAO_GUERREIRO_RODADA_2.md).
 
 
 Chamado: [Arauto da Lua](cards/moon_herald.tres), aldeão de 2 mana e 1/2. Ao entrar pela mão, outro Humano aliado escolhido ganha +1/+1 permanente; sem alvo válido entra sem bônus. O alvo é confirmado antes do gasto. A gema é menor (40 px no topo, 28 px nas habilidades) e aparece também na lista do editor. Agora o editor e a validação de partida permitem somente uma facção + aldeões por deck; drafts só de aldeões também são válidos. Nesta atualização, os decks antigos são substituídos uma vez pelas novas receitas. Edições futuras são preservadas, respeitando uma facção + aldeões.
@@ -132,20 +132,20 @@ Chamado: [Arauto da Lua](cards/moon_herald.tres), aldeão de 2 mana e 1/2. Ao en
 Chamado é um gatilho genérico de entrada pela mão; o efeito é definido por carta. Arauto da Lua usa `BUFF_ALLY` e concede +1 de ataque, +1 de vida atual e +1 de vida máxima a outro Humano aliado. O resumo é **Chamado — Humano: +1/+1**.
 
 
-Quatro novos Chamados por facção: Ferreiro da Muralha (Armadura +1), Conjuradora do Éter (invoca Familiar Rúnico), Alquimista das Brumas (Veneno 2 em inimigo) e Oráculo da Aurora (+2 vida a aliado, com Vigor). Os decks antigos foram substituídos por novas listas; os nove espaços permanecem e cada novo deck começa pela escolha da facção base. Detalhes em [CHAMADOS_POR_FACÇÃO.md](docs/CHAMADOS_POR_CLASSE.md).
+Quatro novos Chamados por facção: Ferreiro da Muralha (Armadura +1), Conjuradora do Éter (invoca Familiar Rúnico), Alquimista das Brumas (Veneno 2 em inimigo) e Oráculo da Aurora (+2 vida a aliado, com Vigor). Os decks antigos foram substituídos por novas listas; os nove espaços permanecem e cada novo deck começa pela escolha da facção base. Detalhes em [CHAMADOS_POR_FACÇÃO.md](docs/decks/CHAMADOS_POR_CLASSE.md).
 
 O editor agora tem nove espaços em três linhas: os três decks existentes, Aurora Vital no quarto e os espaços 5/6 vazios. A migração de versão 2 para 3 preserva os decks e o ativo; espaços vazios são persistidos e não podem iniciar partida.
 
-A tela **Meus decks** agora separa a seleção da montagem de cartas. Cada deck tem capa personalizável a partir de uma carta de sua lista; Na edição, o campo de nome e **Alterar capa** personalizam o rascunho; salvar o deck grava as alterações. O formato versão 4 preserva cartas/nomes/ativo anteriores e adiciona o campo `cover` por espaço. Veja [BIBLIOTECA_DE_DECKS.md](docs/BIBLIOTECA_DE_DECKS.md).
+A tela **Meus decks** agora separa a seleção da montagem de cartas. Cada deck tem capa personalizável a partir de uma carta de sua lista; Na edição, o campo de nome e **Alterar capa** personalizam o rascunho; salvar o deck grava as alterações. O formato versão 4 preserva cartas/nomes/ativo anteriores e adiciona o campo `cover` por espaço. Veja [BIBLIOTECA_DE_DECKS.md](docs/decks/BIBLIOTECA_DE_DECKS.md).
 
 Meus decks agora usa capas verticais 3:4 à esquerda e um painel único à direita com Editar cartas e Jogar. A montagem exibe a curva de mana por custo. Clicar em uma capa apenas seleciona o deck. Pequenos símbolos SVG substituem os rótulos de facção do deck, incluindo Aldeão para listas somente de aldeões. A composição de decks e os dados salvos foram preservados.
 
 
-Em uma atualização anterior os decks passaram a **20 cartas**, até duas cópias. Os cinco decks iniciais e decks salvos foram ampliados, mantendo cartas, nomes, capas, seleção ativa e espaços vazios. **Reconstrução da Aldeia** (magia aldeã, 2 mana) restaura 2 do seu castelo ou de uma Muralha aliada e compra uma carta se todas as suas criaturas em campo forem aldeãs. Pode ser usada em qualquer facção; campo vazio também ativa a compra. [Regras e migração](docs/DECKS_20_RECONSTRUCAO.md).
+Em uma atualização anterior os decks passaram a **20 cartas**, até duas cópias. Os cinco decks iniciais e decks salvos foram ampliados, mantendo cartas, nomes, capas, seleção ativa e espaços vazios. **Reconstrução da Aldeia** (magia aldeã, 2 mana) restaura 2 do seu castelo ou de uma Muralha aliada e compra uma carta se todas as suas criaturas em campo forem aldeãs. Pode ser usada em qualquer facção; campo vazio também ativa a compra. [Regras e migração](docs/decks/DECKS_20_RECONSTRUCAO.md).
 
 O editor agora tem filtros por facção e tipo, busca por nome/habilidade e localização da carta na coleção com botão direito na lista. Veja docs/FACÇÃO_BASE_E_CLIQUES.md.
 
-Muralha da Aldeia: aldeão de 4 mana, 0/4, Armadura 1, Bloqueio 4 e habilidade Muralha. Cards maiores no editor, destaque mais forte e Vigor sem converter vida no ataque exibido. [Regras e validação](docs/MURALHA_E_EDITOR.md).
+Muralha da Aldeia: aldeão de 4 mana, 0/4, Armadura 1, Bloqueio 4 e habilidade Muralha. Cards maiores no editor, destaque mais forte e Vigor sem converter vida no ataque exibido. [Regras e validação](docs/decks/MURALHA_E_EDITOR.md).
 
 Reconstrução pede alvo se houver Muralhas aliadas; caso contrário, é automática no castelo. Bloqueio tem aviso visual/sonoro para alvos protegidos; cura e aplicação/dano de Veneno têm efeitos próprios. Os dez sons usam Ogg Vorbis. Para regenerar os sons sintetizados, use os scripts de tools/ com Python e ffmpeg no PATH.
 
@@ -153,29 +153,29 @@ Novos decks começam com a escolha da facção base ou Aldeia. A coleção mostr
 
 Cada jogador faz um mulligan; quem joga em segundo recebe uma carta inicial extra e 1 mana temporária no primeiro turno. Fazendeiro é 1/3. Bola de Fogo é uma magia de Mago de 6 mana que causa 3 de dano mágico a todas as criaturas inimigas. Artes incluem dia e noite.
 
-Revisão atual: editor sem sugestões prontas, decks atualizados e 50 partidas contra Guerreiro. [Resultados e composições](docs/SIMULACAO_DECKS_50_PARTIDAS.md).
+Revisão atual: editor sem sugestões prontas, decks atualizados e 50 partidas contra Guerreiro. [Resultados e composições](docs/simulacoes/SIMULACAO_DECKS_50_PARTIDAS.md).
 
-Guardião Arcano: Guerreiro 3 mana, 2/3, Resistência a Magia 1. Anula uma ocorrência de dano mágico por carga e recupera uma no início do próprio turno. Bola de Fogo substitui o nome e identificador da antiga magia de dano em área. [Regras e validação](docs/ANTIMAGIC_E_BOLA_DE_FOGO.md).
+Guardião Arcano: Guerreiro 3 mana, 2/3, Resistência a Magia 1. Anula uma ocorrência de dano mágico por carga e recupera uma no início do próprio turno. Bola de Fogo substitui o nome e identificador da antiga magia de dano em área. [Regras e validação](docs/regras/ABASCANTO_E_BOLA_DE_FOGO.md).
 
-[Ícones de habilidades no campo](docs/ICONES_NO_CAMPO.md): símbolos compactos, valores/cargas atuais e estados de disponibilidade.
+[Ícones de habilidades no campo](docs/interface/ICONES_NO_CAMPO.md): símbolos compactos, valores/cargas atuais e estados de disponibilidade.
 
-[Controles do combate](docs/CONTROLES_COMBATE.md): clique na mão, aviso de ações restantes, castelo inimigo central e menu Esc/engrenagem.
+[Controles do combate](docs/interface/CONTROLES_COMBATE.md): clique na mão, aviso de ações restantes, castelo inimigo central e menu Esc/engrenagem.
 
-[Primeira lendária: Levante da Aldeia](docs/LEVANTE_DA_ALDEIA.md), aldeã de 5 mana, */*, com herança dinâmica de habilidades aldeãs aliadas sem Chamados. Lendárias têm limite de uma cópia por deck. Ladina Relâmpago agora é 3/2.
+[Primeira lendária: Levante da Aldeia](docs/faccoes/LEVANTE_DA_ALDEIA.md), aldeã de 5 mana, */*, com herança dinâmica de habilidades aldeãs aliadas sem Chamados. Lendárias têm limite de uma cópia por deck. Ladina Relâmpago agora é 3/2.
 
-[Boi da Colheita e revisão das regras da aldeia](docs/COLHEITA_E_REPARO.md): Colheita por ativação de Cultivo aliado, reparo de Muralhas, castelos imunes a Veneno e suporte para outros aliados de qualquer facção.
+[Boi da Colheita e revisão das regras da aldeia](docs/regras/COLHEITA_E_REPARO.md): Colheita por ativação de Cultivo aliado, reparo de Muralhas, castelos imunes a Veneno e suporte para outros aliados de qualquer facção.
 
-[Atacar com todos, artes de castelo e trilha](docs/ATAQUE_EM_GRUPO_E_TRILHA.md). O menu usa “Moonlit Tavern”, de flavioj, criada com o Suno, e os combates usam “Chariots Of War”, de Aakash Gandhi; ambas respeitam o controle de som e o crédito aparece no menu.
+[Atacar com todos, artes de castelo e trilha](docs/regras/ATAQUE_EM_GRUPO_E_TRILHA.md). O menu usa “Moonlit Tavern”, de flavioj, criada com o Suno, e os combates usam “Chariots Of War”, de Aakash Gandhi; ambas respeitam o controle de som e o crédito aparece no menu.
 
-Layout 1920×1080 em tela cheia, com F11 para modo janela. Campo com seis criaturas por lado e [Devota do Alvorecer, novos cliques e revisão da herança aldeã](docs/SEIS_CRIATURAS_E_DEVOCAO.md).
+Layout 1920×1080 em tela cheia, com F11 para modo janela. Campo com seis criaturas por lado e [Devota do Alvorecer, novos cliques e revisão da herança aldeã](docs/regras/SEIS_CRIATURAS_E_DEVOCAO.md).
 
 Curas agora removem Veneno, inclusive em criaturas com vida cheia. Devota do Alvorecer: 3 mana, 1/4, Devoção 1 e Cura Célere 1 por 1 mana. Limpar apenas Veneno não ativa Devoção.
 
-Necromante do Véu (4 mana, 2/4, Humana da Necrópole) invoca um Carniçal 3/2 com Chamado se um Humano aliado ou inimigo já morreu na partida. Cura agora causa dano mágico em Mortos-vivos. Veja [regras de Necromancia](docs/NECROMANCIA.md).
+Necromante do Véu (4 mana, 2/4, Humana da Necrópole) invoca um Carniçal 3/2 com Chamado se um Humano aliado ou inimigo já morreu na partida. Cura agora causa dano mágico em Mortos-vivos. Veja [regras de Necromancia](docs/regras/NECROMANCIA.md).
 
-A facção Ruína mantém o tipo Monstro separado da facção. Clamor da Ruína (3 mana) dá +2 de ataque aos Monstros aliados em campo até o fim do turno atual. Veja [regras e validação](docs/CLAMOR_DA_HORDA.md).
+A facção Ruína mantém o tipo Monstro separado da facção. Clamor da Ruína (3 mana) dá +2 de ataque aos Monstros aliados em campo até o fim do turno atual. Veja [regras e validação](docs/regras/CLAMOR_DA_HORDA.md).
 
-Goblin agora é 1 mana 1/1 com Disparada. Fungo da Ninhada (aldeão Monstro, 3 mana, 0/3) fortalece a vida de Monstros com Esporos 1; Troll do Brejo (Ruína Monstro, 4 mana, 3/5) tem Regeneração 1. Monstros aldeões ficam restritos à Ruína ou decks só de aldeões. Veja [regras e validação](docs/ESPOROS_E_REGENERACAO.md).
+Goblin agora é 1 mana 1/1 com Disparada. Fungo da Ninhada (aldeão Monstro, 3 mana, 0/3) fortalece a vida de Monstros com Esporos 1; Troll do Brejo (Ruína Monstro, 4 mana, 3/5) tem Regeneração 1. Monstros aldeões ficam restritos à Ruína ou decks só de aldeões. Veja [regras e validação](docs/regras/ESPOROS_E_REGENERACAO.md).
 
 Créditos de criação, fonte e música: [CREDITS.md](CREDITS.md).
 
@@ -227,10 +227,10 @@ Verificação específica: `tests/test_adventure_levels.gd` cobre XP, persistên
 
 O 6º duelo oferece um único oponente com um deck padrão completo de 22 cartas. Vencer restaura toda a vida e abre a escolha de um reforço entre item ou poder. Os dois caminhos seguem direto para o Dragão Negro. A aventura mantém sete combates fixos e pode ter até duas lutas opcionais adicionais (ponte e um baú-mímico).
 
-Dragão Negro da Fenda: 3 de ataque, 24 de vida, Envenenar 2, Voo, Armadura 1 e Resistência a Magia 1. Não tem castelo, mão ou compras, nem sofre fadiga. Começa com zero mana no primeiro turno e cresce até quatro, com uma barra de quatro gemas. Sua representação central é maior que a do mímico. A vitória exige derrotar a criatura, e os ataques automáticos válidos do jogador têm ela como alvo.
+Dragão Negro da Fenda: 3 de ataque, 24 de vida, Voo, Sopro Venenoso e Ácido e Resistência a Magia 1, sem Armadura. Não tem castelo, mão ou compras, nem sofre fadiga. Começa com zero mana no primeiro turno e cresce até cinco, com uma barra de cinco gemas. Sua representação central é maior que a do mímico. A vitória exige derrotar a criatura, e os ataques automáticos válidos do jogador têm ela como alvo.
 
-- Sopro Venenoso 2: 3 mana e esgotar; aplica Veneno 2 a até três criaturas consecutivas do campo inimigo. A janela é ajustada nas bordas para incluir três criaturas quando possível. Resistência a Magia, imunidades e as regras de Veneno são respeitadas.
-- Sopro Ácido 3: 4 mana e esgotar; causa 3 de dano mágico em até três criaturas consecutivas ou 6 de dano ao castelo. Os valores iniciais do ácido foram escolhidos para o primeiro balanceamento.
+- Sopro Venenoso 2: 4 mana e esgotar; aplica Veneno 2 a até três criaturas consecutivas do campo inimigo. A janela é ajustada nas bordas para incluir três criaturas quando possível. Resistência a Magia, imunidades e as regras de Veneno são respeitadas.
+- Sopro Ácido 3: 5 mana e esgotar; causa 3 de dano mágico em até três criaturas consecutivas ou 6 de dano ao castelo. Os valores iniciais do ácido foram escolhidos para o primeiro balanceamento.
 
 Ambos são habilidades mágicas reutilizáveis do dragão: exigem que esteja pronto e não tenha atacado no turno. Usar um sopro o esgota, impedindo ataque ou outro sopro naquele turno. A IA escolhe entre soprar e atacar. O nome público Guarda Arcana passou a Resistência a Magia; a propriedade interna `antimagic` é preservada por compatibilidade.
 

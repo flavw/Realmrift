@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://b26ybd370dsy7"]
 
-[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://cu2c2gl42tcri" path="res://scripts/core/card_data.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://b8b7t7rvy0yqo" path="res://assets/art/rooftop_leaper.webp" id="2"]
 
 [resource]

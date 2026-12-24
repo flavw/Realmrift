@@ -1,0 +1,191 @@
+extends RefCounted
+## Lightweight 2D procedural VFX helpers for Chamados, creature entry, and turn banner.
+## Extracted from main.gd so combat animations remain easy to maintain and run at 60fps.
+
+const TURN_BANNER_PATH := "res://assets/ui/turn-banner.webp"
+const TitleFont := preload("res://assets/fonts/title_font.tres")
+
+static func create_apple_token() -> Control:
+	var apple := Control.new()
+	apple.name = "AppleProjectile"
+	apple.custom_minimum_size = Vector2(30, 30)
+	apple.size = Vector2(30, 30)
+	apple.pivot_offset = Vector2(15, 15)
+	apple.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	apple.draw.connect(func():
+		var c := Vector2(15, 17)
+		apple.draw_circle(c, 10.5, Color("d92d26"))
+		apple.draw_circle(c + Vector2(-3.2, -3.2), 3.2, Color(1.0, 0.68, 0.58, 0.65))
+		apple.draw_line(Vector2(15, 8), Vector2(16.5, 2.5), Color("5c3a21"), 2.6, true)
+		var leaf := PackedVector2Array([Vector2(16, 6), Vector2(23, 2.5), Vector2(24.5, 7.5), Vector2(18, 8.5)])
+		apple.draw_colored_polygon(leaf, Color("4fb848"))
+	)
+	return apple
+
+static func animate_generous_peasant_apples(host: Node, action: Dictionary, snapshot: Array) -> void:
+	if action.get("card", "") != "generous_peasant":
+		return
+	var targets: Array = action.get("buff_targets", [])
+	if targets.is_empty():
+		return
+	var side: int = int(action.get("side", 0))
+	var source: Control = snapshot[side].get(action.get("attacker", -1))
+	if not is_instance_valid(source):
+		return
+	var origin: Vector2 = source.get_global_rect().get_center()
+	var atk_b: int = int(action.get("buff_attack", 0))
+	var hp_b: int = int(action.get("buff_health", 0))
+	var text_b: String = ("+%d/+%d" % [atk_b, hp_b]) if atk_b > 0 and hp_b > 0 else (("+%d vida" % hp_b) if hp_b > 0 else ("+%d ataque" % atk_b))
+	var flights: Array[Tween] = []
+	for idx in range(targets.size()):
+		var target: Control = snapshot[side].get(targets[idx])
+		if not is_instance_valid(target):
+			continue
+		var dest: Vector2 = target.get_global_rect().get_center()
+		var apple := create_apple_token()
+		host.vfx_layer.add_child(apple)
+		apple.global_position = origin - apple.size * 0.5
+		apple.queue_redraw()
+		var tween := apple.create_tween()
+		var delay: float = float(idx) * 0.09
+		if delay > 0.0:
+			tween.tween_interval(delay)
+		tween.tween_method(func(u: float):
+			if not is_instance_valid(apple):
+				return
+			var p := origin.lerp(dest, u)
+			p.y -= sin(u * PI) * 84.0
+			apple.global_position = p - apple.size * 0.5
+			apple.rotation = u * TAU * 0.85
+		, 0.0, 1.0, 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_callback(func():
+			if is_instance_valid(apple):
+				apple.queue_free()
+			host.play_sound("apple_toss")
+			if is_instance_valid(target):
+				host.status_effect("apple_pop", target)
+				host.float_result(target, GameLocale.text(text_b), Color("a8f08c"))
+		)
+		flights.append(tween)
+	if not flights.is_empty():
+		await flights.back().finished
+		await host.get_tree().create_timer(0.18).timeout
+
+static func animate_extra_chamados(host: Node, action: Dictionary, snapshot: Array) -> void:
+	if action.has("whip_target"):
+		var wt: Dictionary = action.whip_target
+		var victim: Control = snapshot[int(wt.side)].get(wt.id)
+		if is_instance_valid(victim):
+			host.play_sound("whip_crack")
+			host.pulse_hit_card(victim, Color(1.0, 0.42, 0.18), 6.0)
+			await host.status_effect("whip_crack", victim).finished
+	if action.has("returned"):
+		var rt: Dictionary = action.returned
+		var target: Control = snapshot[int(rt.side)].get(rt.id)
+		if is_instance_valid(target):
+			host.play_sound("bounce_whoosh")
+			host.float_result(target, GameLocale.text("Devolvido"), Color("8ee8ff"))
+			await host.status_effect("bounce_return", target).finished
+	var zt: Array = action.get("zombie_transforms", [])
+	if not zt.is_empty():
+		host.play_sound("zombie_rise")
+		var last_tween: Tween = null
+		for entry in zt:
+			var target: Control = snapshot[int(entry.side)].get(entry.id)
+			if not is_instance_valid(target):
+				continue
+			host.float_result(target, GameLocale.text("Zumbi 2/2"), Color("a9f084"))
+			last_tween = host.status_effect("zombie_rise", target)
+		if last_tween != null:
+			await last_tween.finished
+
+static func animate_bento_scythe(host: Node, action: Dictionary, snapshot: Array) -> void:
+	var targets: Array = action.get("bento_targets", [])
+	if targets.is_empty():
+		return
+	for entry in targets:
+		var victim: Control = snapshot[int(entry.side)].get(entry.id)
+		if not is_instance_valid(victim):
+			continue
+		host.play_sound("scythe")
+		host.pulse_hit_card(victim, Color(1.0, 0.28, 0.22), 7.0)
+		host.jolt_arena(5.0)
+		var label: String = ("−%d" % int(entry.damage)) if entry.has("damage") else GameLocale.text("Ceifado")
+		host.float_result(victim, label, Color("ff8d86"))
+		await host.status_effect("scythe", victim).finished
+		await host.get_tree().create_timer(0.12).timeout
+
+static func animate_entry_pop(node: Control) -> void:
+	if not is_instance_valid(node):
+		return
+	node.pivot_offset = node.size * 0.5
+	node.scale = Vector2(0.86, 0.86)
+	node.modulate.a = 0.72
+	var tween := node.create_tween().set_parallel(true)
+	tween.tween_property(node, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(node, "modulate:a", 1.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+static func show_turn_banner(host: Node, is_player_turn: bool, custom_label: String = "") -> void:
+	for child in host.vfx_layer.get_children():
+		if child.name == "TurnBanner":
+			child.queue_free()
+	var banner := Control.new()
+	banner.name = "TurnBanner"
+	banner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.modulate.a = 0.0
+	host.vfx_layer.add_child(banner)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.add_child(center)
+
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(680, 140)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(holder)
+
+	if ResourceLoader.exists(TURN_BANNER_PATH):
+		var art := TextureRect.new()
+		art.texture = load(TURN_BANNER_PATH)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Blend pure black edges cleanly if present
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD if not is_player_turn else CanvasItemMaterial.BLEND_MODE_MIX
+		if is_player_turn:
+			art.modulate = Color(1.0, 0.96, 0.88, 0.95)
+		else:
+			art.modulate = Color(0.95, 0.56, 0.62, 0.92)
+		holder.add_child(art)
+	else:
+		var fallback := Panel.new()
+		fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(fallback)
+
+	var lbl := Label.new()
+	lbl.text = custom_label if not custom_label.is_empty() else (GameLocale.text("SEU TURNO") if is_player_turn else GameLocale.text("TURNO DA IA"))
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_override("font", TitleFont)
+	lbl.add_theme_font_size_override("font_size", 36)
+	lbl.add_theme_color_override("font_color", Color("ffe7a6") if is_player_turn else Color("f6bfc8"))
+	lbl.add_theme_color_override("font_outline_color", Color("070c14"))
+	lbl.add_theme_constant_override("outline_size", 6)
+	holder.add_child(lbl)
+
+	holder.pivot_offset = holder.custom_minimum_size * 0.5
+	holder.scale = Vector2(0.92, 0.92)
+	var tween := banner.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(banner, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(holder, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_interval(0.46)
+	tween.chain().tween_property(banner, "modulate:a", 0.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(banner.queue_free)

@@ -27,7 +27,7 @@ func game(a: Array,b: Array,starter: int,game_seed: int) -> Dictionary:
   if event.get("destroyed",false):burns+=1
  return {"winner":m.winner,"turns":turns,"actions":actions,"starter":starter,"seed":game_seed,"health":[m.players[0].hp,m.players[1].hp],"fatigue":[m.players[0].fatigue,m.players[1].fatigue],"burns":burns,"fire_uses":fire_uses,"rogue_choices":rogue_choices}
 func run() -> void:
- var source=JSON.parse_string(FileAccess.get_file_as_string("res://docs/decks-simulacao-600-atual.json"))
+ var source=JSON.parse_string(FileAccess.get_file_as_string("res://docs/simulacoes/decks-simulacao-600-atual.json"))
  var decks: Array=source.slots
  assert(decks.size()==6)
  for deck in decks:assert(Match.valid_deck(deck.cards),deck.name)
@@ -62,7 +62,7 @@ func run() -> void:
  for deck in decks:
   for key in deck.cards:cards[key]=Match.CARD_DATA[key].combat_data()
  var report={"method":"IA atual nos dois lados; listas salvas do jogador; 40 partidas por confronto, lados e iniciativa balanceados; mulligan troca custo 4 ou maior; teto 180 turnos individuais/4000 ações.","source":source,"card_snapshot":cards,"pairs":pairs,"wins":wins,"played":played,"first_wins":first_wins,"draws":draws,"unfinished":unfinished,"total_turns":total_turns}
- var file=FileAccess.open("res://docs/simulacao-600-decks-atuais.json",FileAccess.WRITE)
+ var file=FileAccess.open("res://docs/simulacoes/simulacao-600-decks-atuais.json",FileAccess.WRITE)
  assert(file!=null)
  file.store_string(JSON.stringify(report,"  "));file.close()
  print("TOTAL ",wins," inicia ",first_wins," empates ",draws," sem conclusão ",unfinished," turnos ",total_turns)

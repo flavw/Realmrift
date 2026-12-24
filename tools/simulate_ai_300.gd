@@ -1,6 +1,6 @@
 extends "res://tools/simulate_current_decks.gd"
 func run() -> void:
- var decks=JSON.parse_string(FileAccess.get_file_as_string("res://docs/decks-simulacao-ia-2026-10-31.json"))
+ var decks=JSON.parse_string(FileAccess.get_file_as_string("res://docs/simulacoes/decks-simulacao-ia-2026-10-31.json"))
  assert(decks is Array and decks.size()==6)
  for deck in decks:assert(Match.valid_deck(deck.cards),deck.name)
  var wins: Array=[0,0,0,0,0,0]
@@ -35,7 +35,7 @@ func run() -> void:
    pairs.append(pair)
    print("%s × %s: %d–%d; empates %d; sem conclusão %d" % [pair.a,pair.b,pair.a_wins,pair.b_wins,pair.draws,pair.unfinished])
  var report={"method":"IA atual nos dois lados; mulligan troca custo 4 ou mais; 20 partidas por confronto; lados e iniciativa alternados.","decks":decks,"pairs":pairs,"wins":wins,"played":played,"first_wins":first_wins,"draws":draws,"unfinished":unfinished,"total_turns":total_turns}
- var file=FileAccess.open("res://docs/simulacao-ia-2026-10-31.json",FileAccess.WRITE)
+ var file=FileAccess.open("res://docs/simulacoes/simulacao-ia-2026-10-31.json",FileAccess.WRITE)
  assert(file!=null)
  file.store_string(JSON.stringify(report,"  "));file.close()
  print("TOTAL ",wins," primeira iniciativa ",first_wins," empate ",draws," sem conclusão ",unfinished," turnos ",total_turns)

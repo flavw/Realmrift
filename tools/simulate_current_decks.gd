@@ -1,5 +1,5 @@
 extends SceneTree
-const Match=preload("res://scripts/match.gd")
+const Match=preload("res://scripts/core/match.gd")
 var results: Array=[]
 func _initialize() -> void:call_deferred("run")
 func seat_step(m) -> bool:
@@ -35,7 +35,7 @@ func game(a: Array,b: Array,starter: int,game_seed: int) -> Dictionary:
    assert(p.board.size()<=Match.MAX_BOARD and p.hand.size()<=Match.MAX_HAND_SIZE)
  return {"winner":m.winner,"turns":turns,"actions":actions,"starter":starter,"health":[m.players[0].hp,m.players[1].hp]}
 func run() -> void:
- var decks=JSON.parse_string(FileAccess.get_file_as_string("res://docs/decks-simulacao-atual.json"))
+ var decks=JSON.parse_string(FileAccess.get_file_as_string("res://docs/simulacoes/decks-simulacao-atual.json"))
  assert(decks is Array and decks.size()==6)
  for d in decks:assert(Match.valid_deck(d.cards))
  var wins: Array=[0,0,0,0,0,0]
@@ -62,7 +62,7 @@ func run() -> void:
    results.append(pair)
    print("%s x %s: %d–%d, empates %d, sem conclusão %d" % [pair.a,pair.b,pair.a_wins,pair.b_wins,pair.draws,pair.unfinished])
  var report={"method":"IA do jogo nos dois lados; mulligan de cartas com custo 4 ou mais; iniciativa alternada; dez partidas por confronto; baralhos salvos atuais.","decks":decks,"results":results,"wins":wins,"games_played":played}
- var file=FileAccess.open("res://docs/simulacao-atual-150-partidas.json",FileAccess.WRITE)
+ var file=FileAccess.open("res://docs/simulacoes/simulacao-atual-150-partidas.json",FileAccess.WRITE)
  file.store_string(JSON.stringify(report,"  "));file.close()
  print("Total: 150 partidas. Vitórias: ",wins)
  quit()

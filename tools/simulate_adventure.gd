@@ -1,7 +1,7 @@
 extends SceneTree
-const State=preload("res://scripts/adventure_state.gd")
-const Match=preload("res://scripts/match.gd")
-const Names=preload("res://scripts/faction_names.gd")
+const State=preload("res://scripts/aventura/adventure_state.gd")
+const Match=preload("res://scripts/core/match.gd")
+const Names=preload("res://scripts/core/faction_names.gd")
 var report: Array[String]=["# Simulação automática de aventura", "", "Duelos resolvidos pelo motor real, sem atribuir vitórias. Um agente heurístico joga pelo protagonista; o adversário usa a IA normal. Sem interface ou animações. Este resultado não demonstra equilíbrio de todas as campanhas.", ""]
 var boss_attempts:=0
 var losses_by_step: Dictionary={}
@@ -235,7 +235,7 @@ func simulate() -> void:
  var losses: PackedStringArray=[]
  for stage in stages:losses.append("etapa %d (%d)" % [stage,losses_by_step[stage]])
  report.append("Derrotas por etapa: "+", ".join(losses)+".")
- var file=FileAccess.open("res://docs/SIMULACAO_AVENTURA.md",FileAccess.WRITE);file.store_string("\n\n".join(report));file.close()
+ var file=FileAccess.open("res://docs/aventura/SIMULACAO_AVENTURA.md",FileAccess.WRITE);file.store_string("\n\n".join(report));file.close()
  print("SIMULACAO: %d/%d concluídas; %d chegaram ao chefe; derrotas por etapa %s." % [successes,attempts,boss_attempts,losses_by_step])
  quit()
 

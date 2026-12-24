@@ -59,7 +59,7 @@ func one_game(cards: Array,reference: Array,number: int,seed_value: int) -> Dict
  return {"game":number,"seed":seed_value,"starter":starter,"winner":m.winner,"turns":turns,"actions":actions,"hp":[m.players[0].hp,m.players[1].hp],"fatigue":[m.players[0].fatigue,m.players[1].fatigue],"initial_hands":initial,"mulligans":exchanges,"played":played,"trace":trace}
 
 func run() -> void:
- var saved=JSON.parse_string(FileAccess.get_file_as_string("res://docs/decks-revisados.json"))
+ var saved=JSON.parse_string(FileAccess.get_file_as_string("res://docs/simulacoes/decks-revisados.json"))
  var reference: Array=saved.slots[0].cards
  var results: Array=[]
  var summaries: Array=[]
@@ -84,6 +84,6 @@ func run() -> void:
   summaries.append(summary);print(JSON.stringify(summary))
  var output:={"total_games":results.size(),"policy":"Production AI on both seats; cost >=4 mulligan, including second player extra one-card round; five paired seeds, alternating starter","decks":saved.slots.slice(0,5),"reference":saved.slots[0].name,"summaries":summaries,"games":results}
  assert(results.size()==50)
- var file=FileAccess.open("res://docs/simulacao-decks-50-partidas.json",FileAccess.WRITE)
+ var file=FileAccess.open("res://docs/simulacoes/simulacao-decks-50-partidas.json",FileAccess.WRITE)
  assert(file!=null);file.store_string(JSON.stringify(output," "));file.close()
  print("OK: 50 partidas concluídas e registradas.");quit()

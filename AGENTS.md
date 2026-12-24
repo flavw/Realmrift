@@ -8,13 +8,13 @@
 - Não acrescente migrações nem compatibilidade com saves antigos nas próximas mudanças, salvo pedido explícito do usuário.
 
 ## Como criar, expandir e exportar o jogo
-- **Motor e desempenho:** Godot 4.7 (`project.godot`, base `1920×1080`, `canvas_items`, renderizador `gl_compatibility`). Todo efeito visual e interface deve rodar a **60fps estáveis em PCs com placa de vídeo integrada**: prefira desenho 2D procedural leve (`Control._draw()` e subcamadas `CanvasItemMaterial` com `BLEND_MODE_ADD` em `scripts/spell_vfx.gd`, `scripts/status_vfx.gd` e `scripts/combat_projectile_vfx.gd`), evitando *fragment shaders* pesados em tela cheia ou excesso de nós por quadro.
+- **Motor e desempenho:** Godot 4.7 (`project.godot`, base `1920×1080`, `canvas_items`, renderizador `gl_compatibility`). Todo efeito visual e interface deve rodar a **60fps estáveis em PCs com placa de vídeo integrada**: prefira desenho 2D procedural leve (`Control._draw()` e subcamadas `CanvasItemMaterial` com `BLEND_MODE_ADD` em `scripts/vfx/spell_vfx.gd`, `scripts/vfx/status_vfx.gd` e `scripts/vfx/combat_projectile_vfx.gd`), evitando *fragment shaders* pesados em tela cheia ou excesso de nós por quadro.
 - **Arquitetura principal:**
-  - Cenas: `start_menu.tscn` (menu), `main.tscn` + `scripts/main.gd` (interface, áudio e animações do duelo), `card_model.tscn` (carta completa), `field_card.tscn` (carta em campo), `deck_editor.tscn` (decks), `adventure.tscn` / `adventure_select.tscn` (Modo Aventura) e `multiplayer_lobby.tscn` (multiplayer ENet UDP).
-  - Lógica e dados: `scripts/card_data.gd` (`CardData` e textos em `ability_entries()`), `scripts/match.gd` (`DuelMatch`, catálogo `CARD_DATA`, regras e IA), `scripts/network_duel.gd` (sincronização multiplayer) e autoloads `GameMusic`, `GameDisplay` e `DuelNetwork`.
+  - Cenas: `scenes/start_menu.tscn` (menu), `scenes/main.tscn` + `scripts/ui/main.gd` (interface, áudio e animações do duelo), `scenes/card_model.tscn` (carta completa), `scenes/field_card.tscn` (carta em campo), `scenes/deck_editor.tscn` (decks), `scenes/adventure.tscn` / `scenes/adventure_select.tscn` (Modo Aventura) e `scenes/multiplayer_lobby.tscn` (multiplayer ENet UDP).
+  - Lógica e dados: `scripts/core/card_data.gd` (`CardData` e textos em `ability_entries()`), `scripts/core/match.gd` (`DuelMatch`, catálogo `CARD_DATA`, regras e IA), `scripts/rede/network_duel.gd` (sincronização multiplayer) e autoloads `GameMusic`, `GameDisplay` e `DuelNetwork`.
 - **Criação de novas cartas e magias:**
   1. Crie o recurso `.tres` em `cards/` mantendo `cost`, `attack` e `health` no início dos atributos exportados (nessa ordem) e os demais em ordem alfabética.
-  2. Registre a chave em `CARD_DATA` (`scripts/match.gd`), implemente regras/alvos/IA em `scripts/match.gd`, resumos/ajuda em `scripts/card_data.gd` e o feedback visual/sonoro correspondente em `scripts/main.gd`.
+  2. Registre a chave em `CARD_DATA` (`scripts/core/match.gd`), implemente regras/alvos/IA em `scripts/core/match.gd`, resumos/ajuda em `scripts/core/card_data.gd` e o feedback visual/sonoro correspondente em `scripts/ui/main.gd`.
 - **Importação, testes e build (CLI):**
   - Importar novos assets gerados fora do editor: `godot --headless --path . --import`
   - Executar verificação direcionada: `godot --headless --path . -s res://tests/<teste>.gd`

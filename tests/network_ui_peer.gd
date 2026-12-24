@@ -5,7 +5,7 @@ func begin() -> void:
  super.begin()
  session.match_started.connect(open_game)
 func open_game() -> void:
- game=load("res://main.tscn").instantiate()
+ game=load("res://scenes/main.tscn").instantiate()
  root.add_child(game)
  assert(game.network_mode and not game.adventure_active())
  assert(not game.playtest_win())
