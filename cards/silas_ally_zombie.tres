@@ -14,4 +14,5 @@ collectible = false
 creature_type = 4
 faction = 7
 field_artwork_focus = Vector2(0.5, 0.17)
-title = "Zumbi das Cinzas"
+lore = "Still murmuring half-remembered incantations, long after the breath left his lungs."
+title = "Ash Zombie"

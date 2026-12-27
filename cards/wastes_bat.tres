@@ -12,5 +12,5 @@ artwork = ExtResource("2")
 creature_type = 1
 faction = 8
 flying = true
-lore = "Entre as pedras, o silêncio também tem asas."
-title = "Morcego das Ruínas"
+lore = "Among the stones, silence has wings too."
+title = "Ruin Bat"

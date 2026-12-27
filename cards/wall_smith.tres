@@ -6,13 +6,14 @@
 [resource]
 script = ExtResource("1")
 cost = 3
-attack = 2
+attack = 1
 health = 3
 artwork = ExtResource("2")
 death_summon_key = null
-entry_effect = 2
+entry_effect = 19
+entry_secondary = 1
 entry_value = 1
 faction = 0
 field_artwork_focus = Vector2(0.5, 0.37)
-lore = "Para ele, um escudo quebrado é só um pedido de conversa."
-title = "Ferreiro da Muralha"
+lore = "To him, a broken shield is just an invitation to talk."
+title = "Rampart Smith"

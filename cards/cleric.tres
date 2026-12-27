@@ -13,6 +13,6 @@ aliada ou do seu castelo."
 artwork = ExtResource("2")
 faction = 4
 heal_amount = 2
-lore = "Ela guarda um pouco de manhã para quem já perdeu a esperança."
-title = "Clériga da Aurora"
+lore = "She saves a little morning for those who have lost hope."
+title = "Dawn Cleric"
 vigor = true

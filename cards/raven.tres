@@ -16,5 +16,5 @@ artwork_zoom = 1.08
 creature_type = 1
 faction = 3
 flying = true
-lore = "Nunca esquecido: um brilho, um segredo e a carteira do viajante."
-title = "Corvo das Brumas"
+lore = "It never forgets a glint, a secret, or a traveler\'s purse."
+title = "Mist Raven"

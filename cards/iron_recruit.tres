@@ -9,5 +9,5 @@ armor = 1
 artwork = ExtResource("2")
 faction = 0
 field_artwork_focus = Vector2(0.5, 0.3)
-lore = "A armadura veio de segunda mão. A coragem é toda dela."
-title = "Recruta de Ferro"
+lore = "Her armor is secondhand. The courage is all hers."
+title = "Iron Recruit"

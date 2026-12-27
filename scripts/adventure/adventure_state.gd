@@ -25,7 +25,7 @@ const POWERS = {
  "combat_gold": {"name":"Tesouro de guerra", "description":"+1 de ouro após cada vitória."},
 }
 const POWER_ICONS={"all_trample":"trample-icon","first_three_keywords":"aura-icon","bonus_spell":"necrotic-icon","starting_allies":"collective-icon","castle_armor":"armor-icon","battle_hardened":"vigor-icon","extra_draw":"draw-icon","first_mana":"ability-mana-diamond","draw_attack":"fury-icon","starting_life":"devotion-icon","combat_gold":"adventure-gold-icon"}
-const Items=preload("res://scripts/aventura/adventure_items.gd")
+const Items=preload("res://scripts/adventure/adventure_items.gd")
 const DECK_RULES="Você começa com 15 cartas. Durante a aventura, seu deck pode ultrapassar 22 cartas e ter mais de 2 cópias de cada carta. Você pode recrutar aliados de qualquer facção."
 const INTRO_TEXT="Uma fenda se abriu além das montanhas, e uma sombra alada passou a cobrir as ruínas da velha estrada. Na Vila do Vale, as caravanas deixaram de chegar e os campos já não parecem tão seguros. Você possui um dom raro: consegue reunir aliados de qualquer facção, mesmo entre povos que normalmente jamais lutariam juntos. O povo da vila deposita suas esperanças nessa união. Ao amanhecer, você parte pelos caminhos entre fazendas, pontes e bosques, reunindo companheiros e recursos para uma jornada que os guardas da vila não podem enfrentar sozinhos. Nas ruínas além dos últimos refúgios, o Dragão Negro guarda a fenda. Derrotá-lo é a única maneira de devolver a paz ao vale — mas cada escolha na estrada poderá decidir quem chegará vivo até lá."
 const CURVE = [1,1,2,2,2,2,3,3,3,3,4,4,4,5,5]
@@ -108,6 +108,11 @@ const MERCHANTS=[
  {"name":"Orun, o Peregrino","location":"Entreposto das ruínas","art":"res://assets/ui/adventure-merchant-orun.webp","greeting":"Reuni estas ofertas entre as ruínas. As melhores peças chegam até aqui por pouco."},
 ]
 var event_claimed := false
+var sandstorm_turns := 0
+var sandstorm_log := ""
+var sandstorm_found := false
+const SANDSTORM_MAX_TURNS := 4
+const SANDSTORM_CHANCES := [0.20, 0.45, 0.75, 0.90]
 var chinjorin_stake := 0
 var chinjorin_rounds: Array = []
 var chinjorin_bet: int = Chinjorin.Bet.ALL_IN
@@ -141,6 +146,8 @@ func shuffled(values: Array) -> Array:
   result[j] = item
  return result
 
+const DUPLICATE_LEGENDARY_DRAFT_CHANCE := 0.08
+
 func draft_options(exclude: Array=[]) -> Array:
  if faction<0 or deck.size()>=draft_curve.size():return []
  var candidates := []
@@ -148,9 +155,21 @@ func draft_options(exclude: Array=[]) -> Array:
   var card = Match.CARD_DATA[key]
   if not card.collectible or not Match.faction_allowed(faction,card.faction) or card.neutral_deck_only:continue
   candidates.append(key)
+ var owned_legendaries: Dictionary={}
+ for owned_key in deck:
+  var base: String=Items.base_key(owned_key)
+  if Match.CARD_DATA.has(base) and Match.CARD_DATA[base].legendary:
+   owned_legendaries[base]=true
+ var deprioritized_legendaries: Dictionary={}
+ for key in candidates:
+  if owned_legendaries.has(key) and rng.randf()>=DUPLICATE_LEGENDARY_DRAFT_CHANCE:
+   deprioritized_legendaries[key]=true
  var target: int = draft_curve[deck.size()]
  candidates = shuffled(candidates)
  candidates.sort_custom(func(a,b):
+  var a_deprioritized: bool=deprioritized_legendaries.has(a)
+  var b_deprioritized: bool=deprioritized_legendaries.has(b)
+  if a_deprioritized!=b_deprioritized:return not a_deprioritized
   var a_excluded: bool=a in exclude
   var b_excluded: bool=b in exclude
   if a_excluded!=b_excluded:return not a_excluded
@@ -285,7 +304,7 @@ var enemy_faction := 0
 var in_combat := false
 const STAGES = ["combat","combat","event","healer","combat","power_event","combat","fortune","healer","combat","combat","preparation","boss"]
 const WOODED_ROUTES := {1:[0],4:[0,1],5:[2],6:[0,1],7:[0],9:[1]}
-const WASTES_STAGES=["combat","treasure","combat","healer","raiders","shop","combat","power_event","combat","shop","combat","combat","preparation","boss"]
+const WASTES_STAGES=["combat","treasure","combat","healer","raiders","shop","combat","power_event","chinjorin","combat","shop","combat","combat","preparation","boss"]
 const WASTES_SALVAGE_RECRUITS=["wastes_caravan_guide","wastes_rescuer","wastes_spineback"]
 const WASTES_SALVAGE_GOLD := 3
 const WASTES_RAIDERS_STEP := 4
@@ -365,22 +384,22 @@ func finish_combat(won: bool, remaining_life: int = -1, stolen_gold: int = 0) ->
  if encounter=="mimic":
   gold+=3
   extra_item_reward=true
-  reward_message=GameLocale.text("Você recuperou o tesouro do mímico. Escolha uma carta e depois recolha o item.")
+  reward_message=GameLocale.text("You recovered the mimic\'s treasure. Choose a card, then collect the item.")
  elif encounter=="bandits":
   gold+=2
   extra_item_reward=true
-  reward_message=GameLocale.text("Os bandidos deixaram um item para trás. Escolha uma carta antes de recolhê-lo.")
+  reward_message=GameLocale.text("The bandits left an item behind. Choose a card before collecting it.")
  elif encounter=="fortune_ambush":
-  reward_message=GameLocale.text("Os guardiões do santuário tombaram. A saída está livre.")
+  reward_message=GameLocale.text("The sanctuary guardians fell. The way out is clear.")
  elif encounter=="wastes_raiders":
   gold+=1
-  reward_message=GameLocale.text("Um saqueador se oferece para seguir com a expedição.")
+  reward_message=GameLocale.text("A raider offers to join your expedition.")
  elif encounter=="wastes_elite":
   gold+=2;extra_item_reward=true
-  reward_message=GameLocale.text("Você venceu a guarda das ruínas. Escolha uma carta e recolha o item recuperado.")
+  reward_message=GameLocale.text("You defeated the ruins guard. Choose a card and collect the recovered item.")
  victory_gold=gold-previous_gold
  if encounter=="wastes_raiders" and raider_held_gold>0:
-  reward_message=GameLocale.text("Você recuperou todo o ouro roubado (%d). ") % raider_held_gold+reward_message
+  reward_message=GameLocale.text("You recovered all stolen gold (%d). ") % raider_held_gold+reward_message
   gold+=raider_held_gold
   raider_held_gold=0
  victory_recovery=current_life-surviving_life
@@ -417,6 +436,22 @@ func encounter_recovery() -> int:
 
 func healer_cost() -> int:
  return ceili(max_life()*0.10)
+
+func healer_max_life_bonus() -> int:
+ return maxi(1,ceili(max_life()*0.10))
+
+func healer_max_life_cost() -> int:
+ return maxi(2,ceili(gold*0.25))
+
+func upgrade_healer_max_life() -> bool:
+ if current_life<max_life():return false
+ var cost: int=healer_max_life_cost()
+ if gold<cost:return false
+ var bonus: int=healer_max_life_bonus()
+ gold-=cost
+ permanent_life+=bonus
+ current_life+=bonus
+ return true
 
 func visit_healer(full: bool) -> bool:
  if preparation_active:
@@ -521,6 +556,7 @@ func apply_item(key: String) -> bool:
  if phase!="item" or key not in options or not Items.DEFINITIONS.has(pending_item):return false
  if key not in deck:return false
  grant_card_item(key,pending_item)
+ sandstorm_found=false
  if not item_return_phase.is_empty():
   phase=item_return_phase;item_return_phase="";pending_item="";options.clear()
   initial_item_consumed=true
@@ -534,7 +570,7 @@ func resolve_bridge(choice: String) -> bool:
   "pay":
    if gold<=0:return false
    var paid: int=gold;gold=0;heal(ceili(max_life()*0.10))
-   event_message=GameLocale.text("Você pagou %d ouro e recuperou 10%% da vida máxima.") % paid
+   event_message=GameLocale.text("You paid %d gold and recovered 10%% of your maximum life.") % paid
   "flee":return resolve_river()
   "fight":
    encounter="bandits";enemy_faction=3
@@ -618,20 +654,20 @@ func resolve_wastes_raiders(choice: String) -> bool:
  match choice:
   "pay":
    if gold<=0:return false
-   event_message=GameLocale.text("Os saqueadores tomam todo o seu ouro (%d) e liberam a passagem.") % gold
+   event_message=GameLocale.text("The raiders take all your gold (%d) and let you pass.") % gold
    gold=0
   "flee":
    var roll:=rng.randi_range(0,3)
    if roll<2:
-    event_message=GameLocale.text("O caminho entre as pedras esconde a expedição. Vocês alcançam a caravana sem perdas.")
+    event_message=GameLocale.text("The rocky path hides the expedition. You reach the caravan without losses.")
    elif roll==2 and gold>0:
     var lost:=ceili(gold*0.5)
     gold-=lost
-    event_message=GameLocale.text("Uma bolsa se rasga na fuga. Você perde %d de ouro.") % lost
+    event_message=GameLocale.text("A pouch tears as you flee. You lose %d gold.") % lost
    else:
     var hurt:=mini(current_life-1,ceili(max_life()*0.15))
     current_life-=hurt
-    event_message=GameLocale.text("As pedras cedem durante a fuga. Você perde %d de vida.") % hurt if hurt>0 else GameLocale.text("As pedras cedem atrás de vocês. A expedição escapa por pouco.")
+    event_message=GameLocale.text("The rocks give way as you flee. You lose %d life.") % hurt if hurt>0 else GameLocale.text("The rocks give way behind you. The expedition narrowly escapes.")
   "fight":
    encounter="wastes_raiders"
    enemy_faction=CardData.Faction.LADINO
@@ -659,25 +695,25 @@ func resolve_river() -> bool:
   "negative":
    if gold>0 and rng.randf()<0.5:
     var lost: int=mini(gold,rng.randi_range(1,2));gold-=lost
-    event_message=GameLocale.text("A correnteza arranca uma bolsa de sua bagagem. Você perde %d ouro, mas todos alcançam a margem.") % lost
+    event_message=GameLocale.text("The current tears a purse from your pack. You lose %d gold, but everyone reaches the bank.") % lost
    else:
     var lost: int=mini(maxi(0,current_life-1),ceili(max_life()*0.15));current_life-=lost
-    event_message=GameLocale.text("Pedras escorregadias tornam a travessia difícil. Você perde %d de vida.") % lost
+    event_message=GameLocale.text("Slippery rocks make the crossing difficult. You lose %d life.") % lost
   "positive":
    options=RIVER_CREATURES.duplicate();phase="river_recruit"
-   event_message=GameLocale.text("Na margem tranquila, uma criatura do rio se aproxima. Escolha um companheiro sem facção para sua expedição.")
+   event_message=GameLocale.text("A river creature approaches on the calm bank. Choose an unaligned companion for the expedition.")
    return true
   "treasure":
    var found: int=rng.randi_range(4,6);gold+=found
    extra_item_reward=true
-   event_message=GameLocale.text("Sob as raízes da margem, você encontra um cofre perdido: %d ouro e um item.") % found
+   event_message=GameLocale.text("Under the roots on the bank, you find a lost chest: %d gold and an item.") % found
  phase="event_result"
  return true
 
 func recruit_from_river(key: String) -> bool:
  if phase!="river_recruit" or key not in options or key not in RIVER_CREATURES:return false
  add_card_to_deck(key)
- event_message=GameLocale.text("%s se junta à expedição. Criaturas sem facção só são recrutadas em encontros e podem receber itens normalmente.") % Match.CARD_DATA[key].display_title()
+ event_message=GameLocale.text("%s joins the expedition. Unaligned creatures can be recruited at encounters and can carry items.") % Match.CARD_DATA[key].display_title()
  options.clear();phase="event_result"
  return true
 
@@ -711,23 +747,23 @@ func resolve_fortune() -> bool:
  if fortune_outcome=="luck":
   if effect==0:
    var found: int=rng.randi_range(2,4);gold+=found
-   event_message=GameLocale.text("Sorte! Uma bolsa esquecida sob a pedra guarda %d ouro.") % found
+   event_message=GameLocale.text("Good fortune! A pouch forgotten beneath the stone holds %d gold.") % found
   elif effect==1:
    var recovered: int=mini(max_life()-current_life,ceili(max_life()*0.25));heal(recovered);dice+=1
-   event_message=GameLocale.text("Sorte! Uma brisa revigorante restaura %d de vida e você encontra +1 dado para trocar ofertas.") % recovered
+   event_message=GameLocale.text("Good fortune! A refreshing breeze restores %d life, and you find one die to reroll an offer.") % recovered
   else:
    extra_item_reward=true;gold+=1
-   event_message=GameLocale.text("Sorte! O santuário revela um item e 1 ouro.")
+   event_message=GameLocale.text("Good fortune! The sanctuary reveals an item and 1 gold.")
  else:
   if effect==0:
    fortune_outcome="ambush"
-   event_message=GameLocale.text("Revés! A oferenda desperta os guardiões mortos do santuário. Eles cercam a saída.")
+   event_message=GameLocale.text("Misfortune! Your offering wakes the sanctuary\'s dead guardians. They surround the exit.")
   elif effect==1 and dice>0:
    dice-=1
-   event_message=GameLocale.text("Revés! Um dado desaparece entre as raízes do santuário. Você perde 1 dado.")
+   event_message=GameLocale.text("Misfortune! A die vanishes among the roots. You lose 1 die.")
   else:
    var hurt: int=mini(maxi(0,current_life-1),ceili(max_life()*0.15));current_life-=hurt
-   event_message=GameLocale.text("Revés! A tempestade causa %d de dano à expedição.") % hurt if hurt>0 else GameLocale.text("Revés! A tempestade leva sua oferenda. Você escapa sem novos ferimentos.")
+   event_message=GameLocale.text("Misfortune! The storm deals %d damage to the expedition.") % hurt if hurt>0 else GameLocale.text("Misfortune! The storm takes your offering. You escape without further injury.")
  phase="event_result"
  return true
 
@@ -745,6 +781,92 @@ func leave_fortune() -> bool:
  advance()
  return true
 
+func pick_prioritized_item() -> String:
+ var eligible:=item_creatures()
+ if eligible.size()<3:return "charm"
+ var owned: Dictionary={}
+ for grants in card_item_grants.values():
+  for grant in grants:
+   var id: String=String(grant.get("item",""))
+   if id=="boots_attack":id="boots"
+   if not id.is_empty():owned[id]=true
+ var fresh: Array=Items.CREATURE_LOOT.filter(func(id):return not owned.has(id))
+ var pool: Array=fresh if not fresh.is_empty() else Items.CREATURE_LOOT.duplicate()
+ return shuffled(pool)[0]
+
+func start_sandstorm() -> void:
+ sandstorm_turns=0
+ sandstorm_log=""
+ sandstorm_found=false
+ phase="sandstorm"
+
+func sandstorm_next_chance() -> float:
+ return float(SANDSTORM_CHANCES[clampi(sandstorm_turns,0,SANDSTORM_CHANCES.size()-1)])
+
+func hide_in_sandstorm_cave() -> bool:
+ if phase!="sandstorm":return false
+ event_art="sandstorm"
+ event_message=GameLocale.text("You sheltered in the cave until the storm passed. You escaped unharmed, but the sand buried the items forever.")
+ phase="event_result"
+ return true
+
+func search_sandstorm() -> String:
+ if phase!="sandstorm":return ""
+ sandstorm_turns+=1
+ var damage: int=rng.randi_range(1,3)
+ current_life=maxi(0,current_life-damage)
+ if current_life<=0:
+  sandstorm_log=GameLocale.text("The storm dealt %d damage and your castle fell.") % damage
+  phase="defeat"
+  settle_xp("defeat")
+  return "defeat"
+ var chance: float=float(SANDSTORM_CHANCES[clampi(sandstorm_turns-1,0,SANDSTORM_CHANCES.size()-1)])
+ if rng.randf()<chance:
+  sandstorm_found=true
+  pending_item=pick_prioritized_item()
+  sandstorm_log=GameLocale.text("You lost %d life, but found an item in the sand and ran into the cave!") % damage
+  prepare_item()
+  return "found"
+ if sandstorm_turns>=SANDSTORM_MAX_TURNS:
+  event_art="sandstorm"
+  event_message=GameLocale.text("You took %d damage on the final attempt, but the storm subsided before you found anything.") % damage
+  phase="event_result"
+  return "ended"
+ sandstorm_log=GameLocale.text("Turn %d/%d: the biting wind dealt %d damage, but you found nothing yet.") % [sandstorm_turns,SANDSTORM_MAX_TURNS,damage]
+ return "searching"
+
+func resolve_sun_altar(choice: String) -> String:
+ if phase!="sun_altar":return ""
+ event_art="sun_altar"
+ match choice:
+  "chalice":
+   var amount: int=ceili(max_life()*0.30)
+   var before:=current_life
+   heal(amount)
+   var recovered:=current_life-before
+   event_message=GameLocale.text("You drank from the golden chalice and restored %d life.") % recovered if recovered>0 else GameLocale.text("The chalice warmed your spirit, but your life was already full.")
+   phase="event_result"
+   return "chalice"
+  "idol":
+   if current_life<=4:return ""
+   current_life-=4
+   dice+=1
+   gold+=3
+   event_message=GameLocale.text("The obsidian idol drained 4 life, but granted +1 die and +3 gold.")
+   phase="event_result"
+   return "idol"
+  "crack":
+   if current_life<=3:return ""
+   current_life-=3
+   pending_item=pick_prioritized_item()
+   prepare_item()
+   return "item"
+  "leave":
+   event_message=GameLocale.text("You left the shattered altar behind and returned to the dunes.")
+   phase="event_result"
+   return "leave"
+ return ""
+
 func resolve_chest() -> String:
  if phase!="chest":return chest_result
  if rng.randf()<0.5:
@@ -754,7 +876,7 @@ func resolve_chest() -> String:
   chest_result="item";pending_item="";prepare_item()
  else:
   chest_result="gold";treasure_roll=rng.randi_range(1,6);gold+=treasure_roll
-  event_message=GameLocale.text("O baú continha %d ouro.") % treasure_roll;phase="event_result"
+  event_message=GameLocale.text("The chest held %d gold.") % treasure_roll;phase="event_result"
  return chest_result
 
 func ensure_routes() -> void:
@@ -831,9 +953,16 @@ func build_wastes_routes() -> void:
     row.append({"kind":kind,"portrait":"","title":"Tesouro das Dunas"})
     row.append({"kind":"item","portrait":"wastes_camel","title":"Oficina Soterrada","equipment_only":true})
    "power_event":
-    row.append({"kind":kind,"portrait":"wastes_sandstorm"})
-    row.append({"kind":"wastes_salvage","portrait":"wastes_caravan_guide","title":"Caravana Soterrada"})
+    row.append({"kind":"item","portrait":"wastes_camel","title":"Suprimentos das Dunas","equipment_only":true})
+    row.append({"kind":kind,"portrait":"wastes_sandstorm","title":"Obelisco das Areias"})
+   "chinjorin":
     row.append({"kind":"chinjorin","portrait":"","title":"Mesa de Chinjorin"})
+   "shop":
+    row.append({"kind":kind,"portrait":""})
+    if at==FIRST_MERCHANT_STEP:
+     row.append({"kind":"sandstorm","portrait":"wastes_sandstorm","title":"Tempestade de Areia"})
+    else:
+     row.append({"kind":"sun_altar","portrait":"","title":"Altar do Sol Partido"})
    _:row.append({"kind":kind,"portrait":""})
   route_rows.append(row)
 
@@ -841,7 +970,10 @@ func linked(at: int, source: int, target: int) -> bool:
  if at<0 or at>=route_rows.size()-1:return false
  var a: int=route_rows[at].size();var b: int=route_rows[at+1].size()
  if source<0 or source>=a or target<0 or target>=b:return false
- if is_wastes():return true
+ if is_wastes():
+  if at==6 and route_rows[at+1].size()>=2:
+   return source==target
+  return true
  if route_rows[at][source].kind=="spell_clearing":return false
  if route_rows[at+1][target].kind=="spell_clearing":return route_rows[at][source].kind=="bridge"
  if at+1==CROSSING_STEP:return true
@@ -905,7 +1037,7 @@ func visit_farm_recruits() -> void:
   if card.collectible and card.card_type==CardData.CardType.CREATURE and card.faction==CardData.Faction.VILLAGER and not card.neutral_deck_only:available.append(key)
  options=shuffled(available).slice(0,3)
  if options.is_empty():
-  gold+=1;event_message=GameLocale.text("Não há recrutas disponíveis hoje. O fazendeiro oferece 1 ouro em agradecimento.");event_art="farm";phase="event_result"
+  gold+=1;event_message=GameLocale.text("No recruits are available today. The farmer offers 1 gold in thanks.");event_art="farm";phase="event_result"
  else:phase="farm_recruit"
 
 func recruit_from_farm(key: String) -> bool:
@@ -921,10 +1053,10 @@ func gift_farmer(large: bool=false) -> bool:
  if large:
   farm_blessing_all_run=true
   farm_blessing_pending=false
-  event_message=GameLocale.text("Seu grande presente de 4 ouro ajuda toda a família. Em agradecimento, a Camponesa Generosa prepara um banquete para seus aliados. Suas criaturas recebem +1 de vida atual e máxima em todos os combates restantes desta expedição.")
+  event_message=GameLocale.text("Your gift of 4 gold helps the whole family. In thanks, the Generous Villager prepares a feast for your allies. Your creatures gain +1 current and maximum health in every remaining battle.")
  else:
   farm_blessing_pending=true
-  event_message=GameLocale.text("Seu presente de 2 ouro é recebido com um sorriso. A Camponesa Generosa serve uma refeição farta aos viajantes. Suas criaturas recebem +1 de vida atual e máxima no próximo combate.")
+  event_message=GameLocale.text("Your gift of 2 gold is met with a smile. The Generous Villager serves a hearty meal to the travelers. Your creatures gain +1 current and maximum health in the next battle.")
  event_art="banquet"
  phase="event_result"
  return true
@@ -967,7 +1099,7 @@ static func merchant_at(at: int) -> Dictionary:
  return MERCHANTS[0 if at<=FIRST_MERCHANT_STEP else 1]
 
 func expedition_merchant(at: int) -> Dictionary:
- if is_wastes():return {"name":GameLocale.text("Kharim das Dunas"),"location":GameLocale.text("Caravana dos Ermos"),"art":"res://assets/ui/adventure-wastes-merchant.webp","greeting":GameLocale.text("Compre agora. A próxima tempestade não espera por ninguém.")}
+ if is_wastes():return {"name":GameLocale.text("Kharim of the Dunes"),"location":GameLocale.text("Wastes Caravan"),"art":"res://assets/ui/adventure-wastes-merchant.webp","greeting":GameLocale.text("Buy now. The next storm waits for no one.")}
  return merchant_at(at)
 
 func premium_pool_for_roll(available: Array,roll: float) -> Array:
@@ -1088,4 +1220,4 @@ func abandon() -> bool:
  return true
 
 func save_checkpoint() -> bool:
- return preload("res://scripts/aventura/adventure_save.gd").save_run(self)
+ return preload("res://scripts/adventure/adventure_save.gd").save_run(self)

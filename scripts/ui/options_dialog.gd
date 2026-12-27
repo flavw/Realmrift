@@ -18,8 +18,8 @@ func configure(audio: Node,rules: Callable) -> void:
  refresh_content()
 
 func refresh_content() -> void:
- title=GameLocale.text("Opções")
- ok_button_text=GameLocale.text("Fechar")
+ title=GameLocale.text("Options")
+ ok_button_text=GameLocale.text("Close")
  if is_instance_valid(content):
   remove_child(content)
   content.queue_free()
@@ -27,9 +27,9 @@ func refresh_content() -> void:
  content.custom_minimum_size=Vector2(548,396)
  content.add_theme_constant_override("separation",14)
  add_child(content)
- var music_slider:=add_slider(content,GameLocale.text("Música"),"MusicVolume",music.music_volume)
+ var music_slider:=add_slider(content,GameLocale.text("Music"),"MusicVolume",music.music_volume)
  music_slider.value_changed.connect(func(value):music.set_music_volume(value/100.0))
- var effects_slider:=add_slider(content,GameLocale.text("Efeitos sonoros"),"EffectsVolume",music.effects_volume)
+ var effects_slider:=add_slider(content,GameLocale.text("Sound effects"),"EffectsVolume",music.effects_volume)
  effects_slider.value_changed.connect(func(value):music.set_effects_volume(value/100.0))
  content.add_child(UiTheme.gold_divider(0.35))
  add_language_selector()
@@ -46,7 +46,7 @@ func refresh_content() -> void:
  content.add_child(display)
  var rules_button:=Button.new()
  rules_button.name="OptionsRules"
- rules_button.text=GameLocale.text("Regras")
+ rules_button.text=GameLocale.text("Rules")
  rules_button.custom_minimum_size.y=46
  rules_button.pressed.connect(func():hide();rules_action.call())
  content.add_child(rules_button)
@@ -56,14 +56,14 @@ func add_language_selector() -> void:
  row.add_theme_constant_override("separation",12)
  content.add_child(row)
  var caption:=Label.new()
- caption.text=GameLocale.text("Idioma")
+ caption.text=GameLocale.text("Language")
  row.add_child(caption)
  var selector:=OptionButton.new()
  selector.name="LanguageSelector"
  selector.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  selector.custom_minimum_size.y=44
  row.add_child(selector)
- var choices: Array[String]=[GameLocale.text("Automático (sistema)"),"English","Português (Brasil)"]
+ var choices: Array[String]=[GameLocale.text("Automatic (system)"),"English","Português (Brasil)"]
  var preference:=GameLocale.preference()
  for i in range(GameLocale.SUPPORTED.size()):
   selector.add_item(choices[i])
@@ -74,7 +74,7 @@ func add_language_selector() -> void:
   var value:=String(selector.get_item_metadata(index))
   if GameLocale.set_preference(value)!=OK:
    selector.select(GameLocale.SUPPORTED.find(GameLocale.preference()))
-   selector.tooltip_text=GameLocale.text("Não foi possível salvar o idioma escolhido.")
+   selector.tooltip_text=GameLocale.text("Could not save the selected language.")
    return
   selector.tooltip_text=""
   if before!=TranslationServer.get_locale():
@@ -86,13 +86,13 @@ func add_board_selector(parent: VBoxContainer) -> void:
  row.add_theme_constant_override("separation",12)
  parent.add_child(row)
  var caption:=Label.new()
- caption.text=GameLocale.text("Tabuleiro · Jogar Solo")
+ caption.text=GameLocale.text("Board · Solo Play")
  row.add_child(caption)
  var selector:=OptionButton.new()
  selector.name="SoloBoardSelector"
  selector.custom_minimum_size.y=44
  selector.size_flags_horizontal=Control.SIZE_EXPAND_FILL
- selector.add_item(GameLocale.text("Aleatório"))
+ selector.add_item(GameLocale.text("Random"))
  selector.set_item_metadata(0,BattleBoard.RANDOM)
  var preference:=BattleBoard.solo_preference()
  for id in BattleBoard.BACKGROUNDS:
@@ -104,7 +104,7 @@ func add_board_selector(parent: VBoxContainer) -> void:
  selector.item_selected.connect(func(index: int):
   if BattleBoard.set_solo_preference(String(selector.get_item_metadata(index)))==OK:
    solo_board_changed.emit()
-  else:selector.tooltip_text=GameLocale.text("Não foi possível salvar o tabuleiro escolhido."))
+  else:selector.tooltip_text=GameLocale.text("Could not save the selected board."))
 
 func add_slider(parent: VBoxContainer,caption: String,node_name: String,initial: float) -> HSlider:
  var row:=HBoxContainer.new()
@@ -131,4 +131,4 @@ func add_slider(parent: VBoxContainer,caption: String,node_name: String,initial:
  return slider
 
 func display_text() -> String:
- return GameLocale.text("Modo janela · F11") if GameDisplaySettings.is_fullscreen(get_tree().root) else GameLocale.text("Tela cheia · F11")
+ return GameLocale.text("Windowed · F11") if GameDisplaySettings.is_fullscreen(get_tree().root) else GameLocale.text("Fullscreen · F11")

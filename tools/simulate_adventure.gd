@@ -1,5 +1,5 @@
 extends SceneTree
-const State=preload("res://scripts/aventura/adventure_state.gd")
+const State=preload("res://scripts/adventure/adventure_state.gd")
 const Match=preload("res://scripts/core/match.gd")
 const Names=preload("res://scripts/core/faction_names.gd")
 var report: Array[String]=["# Simulação automática de aventura", "", "Duelos resolvidos pelo motor real, sem atribuir vitórias. Um agente heurístico joga pelo protagonista; o adversário usa a IA normal. Sem interface ou animações. Este resultado não demonstra equilíbrio de todas as campanhas.", ""]

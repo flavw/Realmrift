@@ -15,5 +15,5 @@ aura_targets = 2
 aura_value = 1
 faction = 6
 field_artwork_focus = Vector2(0.5, 0.33)
-lore = "Ela não comanda as feras: caminha com elas, e elas escolhem segui-la."
-title = "Druida dos Companheiros"
+lore = "She does not command the beasts. She walks beside them, and they choose to follow."
+title = "Companion Druid"

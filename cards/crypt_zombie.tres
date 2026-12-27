@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/crypt_zombie.webp" id="2"]
 [resource]
 script=ExtResource("1")
-title="Zumbi"
-lore="Mais um turno. Mais uma volta."
+title="Zombie"
+lore="One more turn. One more round."
 cost=2
 attack=2
 health=2

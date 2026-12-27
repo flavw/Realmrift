@@ -7,7 +7,7 @@ const TitleFont = preload("res://assets/fonts/title_font.tres")
 const Music = preload("res://scripts/core/game_music.gd")
 const MatchSetup=preload("res://scripts/core/match_setup.gd")
 const Identity=preload("res://scripts/ui/player_identity.gd")
-const AdventureView=preload("res://scripts/aventura/adventure_view.gd")
+const AdventureView=preload("res://scripts/adventure/adventure_view.gd")
 const AVATAR_COLUMNS := 6
 const AVATAR_TILE_SIZE := 148
 const AVATAR_TILE_GAP := 10
@@ -99,7 +99,7 @@ func build_menu() -> void:
  title.mouse_filter=Control.MOUSE_FILTER_IGNORE
  left.add_child(title)
  var duel_actions:=HBoxContainer.new();duel_actions.name="DuelModes";duel_actions.add_theme_constant_override("separation",12);left.add_child(duel_actions)
- play_button=menu_button(GameLocale.text("Jogar solo"),show_deck_selector,"menu-play")
+ play_button=menu_button(GameLocale.text("Solo Play"),show_deck_selector,"menu-play")
  play_button.name="PlayAI"
  play_button.custom_minimum_size.y=60
  play_button.custom_minimum_size.x=254
@@ -107,14 +107,14 @@ func build_menu() -> void:
  play_button.add_theme_stylebox_override("normal",menu_style(Color("302b22"),Color("bf9a57")))
  play_button.add_theme_stylebox_override("hover",menu_style(Color("493b27"),Color("f4d994")))
  duel_actions.add_child(play_button)
- var multiplayer_button:=menu_button(GameLocale.text("Multijogador"),func():get_tree().change_scene_to_file("res://scenes/multiplayer_lobby.tscn"),"menu-multiplayer")
+ var multiplayer_button:=menu_button(GameLocale.text("Multiplayer"),func():get_tree().change_scene_to_file("res://scenes/multiplayer_lobby.tscn"),"menu-multiplayer")
  multiplayer_button.name="PlayMultiplayer"
  multiplayer_button.custom_minimum_size.y=60;multiplayer_button.add_theme_font_size_override("font_size",19)
  multiplayer_button.custom_minimum_size.x=254
  multiplayer_button.disabled=OS.has_feature("web")
- multiplayer_button.tooltip_text=GameLocale.text("Multijogador por IP disponível no Windows.") if multiplayer_button.disabled else GameLocale.text("Duelo com outro jogador por conexão direta de IP.")
+ multiplayer_button.tooltip_text=GameLocale.text("Direct-IP multiplayer is available on Windows.") if multiplayer_button.disabled else GameLocale.text("Duel another player through a direct IP connection.")
  duel_actions.add_child(multiplayer_button)
- var adventure:=menu_button(GameLocale.text("Modo Aventura"),func(): get_tree().change_scene_to_file("res://scenes/adventure_select.tscn"),"menu-adventure")
+ var adventure:=menu_button(GameLocale.text("Adventure Mode"),func(): get_tree().change_scene_to_file("res://scenes/adventure_select.tscn"),"menu-adventure")
  adventure.name="PlayAdventure"
  adventure.custom_minimum_size.y=108
  adventure.alignment=HORIZONTAL_ALIGNMENT_LEFT
@@ -126,11 +126,11 @@ func build_menu() -> void:
  var deck_actions:=HBoxContainer.new()
  deck_actions.add_theme_constant_override("separation",12)
  left.add_child(deck_actions)
- var decks:=menu_button(GameLocale.text("Meus decks"),open_decks,"menu-decks")
+ var decks:=menu_button(GameLocale.text("My Decks"),open_decks,"menu-decks")
  decks.name="OpenDecks"
  decks.add_theme_font_size_override("font_size",20)
  deck_actions.add_child(decks)
- var collection:=menu_button(GameLocale.text("Coleção"),open_collection,"menu-collection")
+ var collection:=menu_button(GameLocale.text("Collection"),open_collection,"menu-collection")
  collection.name="OpenCollection"
  collection.add_theme_font_size_override("font_size",20)
  deck_actions.add_child(collection)
@@ -144,14 +144,14 @@ func build_menu() -> void:
  var utilities:=HBoxContainer.new()
  utilities.add_theme_constant_override("separation",12)
  left.add_child(utilities)
- for entry in [[GameLocale.text("Opções"),show_options,"menu-rules"],[GameLocale.text("Créditos"),show_credits,"menu-credits"]]:
+ for entry in [[GameLocale.text("Options"),show_options,"menu-rules"],[GameLocale.text("Credits"),show_credits,"menu-credits"]]:
   var button:=menu_button(entry[0],entry[1],entry[2])
   button.custom_minimum_size=Vector2(0,54)
   button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
   button.add_theme_font_size_override("font_size",18)
   utilities.add_child(button)
  var exit_button:=Button.new()
- exit_button.text=GameLocale.text("Sair do jogo")
+ exit_button.text=GameLocale.text("Quit game")
  exit_button.flat=true
  exit_button.custom_minimum_size.y=42
  exit_button.add_theme_color_override("font_color",Color("a0a8af"))
@@ -239,7 +239,7 @@ func menu_button(value: String, callback: Callable,icon_name: String="") -> Butt
  return button
 
 func start_game() -> void:
- var adventure_state=preload("res://scripts/aventura/adventure_state.gd")
+ var adventure_state=preload("res://scripts/adventure/adventure_state.gd")
  if adventure_state.current!=null:adventure_state.current.in_combat=false
  get_tree().change_scene_to_file("res://scenes/main.tscn")
 
@@ -248,7 +248,7 @@ func show_deck_selector() -> void:
   deck_selector.queue_free()
  deck_selector=AcceptDialog.new()
  deck_selector.name="DeckSelector"
- deck_selector.title=GameLocale.text("Escolha um deck")
+ deck_selector.title=GameLocale.text("Choose a deck")
  deck_selector.min_size=Vector2i(620,560)
  var content:=VBoxContainer.new()
  content.custom_minimum_size=Vector2(570,430)
@@ -257,17 +257,17 @@ func show_deck_selector() -> void:
  var opponent_row:=HBoxContainer.new()
  opponent_row.add_theme_constant_override("separation",12)
  content.add_child(opponent_row)
- opponent_row.add_child(text_label(GameLocale.text("Deck da IA"),17,Color("a8c4d8")))
+ opponent_row.add_child(text_label(GameLocale.text("AI deck"),17,Color("a8c4d8")))
  enemy_deck_picker=OptionButton.new()
  enemy_deck_picker.name="EnemyDeckPicker"
  enemy_deck_picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
- enemy_deck_picker.add_item(GameLocale.text("Aleatório"),0)
+ enemy_deck_picker.add_item(GameLocale.text("Random"),0)
  for i in range(DeckStore.SLOT_COUNT):
   var candidate: Dictionary=store.slots[i]
   if Match.valid_deck(candidate.cards) and DeckStore.accepts_base(store.base_for(i),candidate.cards):
    enemy_deck_picker.add_item(GameLocale.text(candidate.name),i+1)
  opponent_row.add_child(enemy_deck_picker)
- var intro:=text_label(GameLocale.text("Escolha seu deck para enfrentar a IA."),17,Color("a8c4d8"))
+ var intro:=text_label(GameLocale.text("Choose a deck to face the AI."),17,Color("a8c4d8"))
  content.add_child(intro)
  var scroll:=ScrollContainer.new()
  scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -289,7 +289,7 @@ func show_deck_selector() -> void:
   var base: int=store.base_for(index)
   var button:=Button.new()
   button.name="SelectDeck_%d" % index
-  button.tooltip_text=GameLocale.text("Jogar contra a IA com %s.") % GameLocale.text(saved.name)
+  button.tooltip_text=GameLocale.text("Play against the AI with %s.") % GameLocale.text(saved.name)
   button.custom_minimum_size=Vector2(175,245)
   button.clip_contents=true
   button.pressed.connect(launch_with_deck.bind(index))
@@ -313,10 +313,10 @@ func show_deck_selector() -> void:
   caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   panel.add_child(caption)
  if count==0:
-  var empty:=text_label(GameLocale.text("Nenhum deck completo disponível. Monte um deck de 22 cartas primeiro."),17,Color("ff9b9b"))
+  var empty:=text_label(GameLocale.text("No complete decks available. Build a 22-card deck first."),17,Color("ff9b9b"))
   empty.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   list.add_child(empty)
-  var edit:=menu_button(GameLocale.text("Abrir meus decks"),func(): deck_selector.hide();open_decks())
+  var edit:=menu_button(GameLocale.text("Open My Decks"),func(): deck_selector.hide();open_decks())
   edit.custom_minimum_size=Vector2(0,44)
   list.add_child(edit)
  add_child(deck_selector)
@@ -338,7 +338,7 @@ func open_decks() -> void:
  deck_layer.layer = 30
  add_child(deck_layer)
  var editor = DeckScene.instantiate()
- editor.return_label = GameLocale.text("Voltar ao início")
+ editor.return_label = GameLocale.text("Back to main menu")
  editor.configure(store)
  deck_layer.add_child(editor)
  editor.closed.connect(close_decks)
@@ -378,7 +378,7 @@ func refresh_language() -> void:
 func show_rules() -> void:
  if not is_instance_valid(rules_dialog):
   rules_dialog = AcceptDialog.new()
-  rules_dialog.title = GameLocale.text("Como jogar — Realmrift")
+  rules_dialog.title = GameLocale.text("How to Play — Realmrift")
   var manual := RichTextLabel.new()
   manual.custom_minimum_size = Vector2(780,500)
   manual.text = GameLocale.manual()
@@ -389,11 +389,11 @@ func show_rules() -> void:
 func show_credits() -> void:
  if not is_instance_valid(credits_dialog):
   credits_dialog=AcceptDialog.new()
-  credits_dialog.title=GameLocale.text("Créditos — Realmrift")
+  credits_dialog.title=GameLocale.text("Credits — Realmrift")
   var content:=RichTextLabel.new()
   content.custom_minimum_size=Vector2(620,440)
   content.bbcode_enabled=true
-  content.text=GameLocale.text("[center][font_size=24]REALMRIFT[/font_size]\n\nCriação do jogo\n[b]Flavw[/b]\nAuxiliado pelo ChatGPT\n\nFonte\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMúsica do menu\n[b]Moonlit Tavern[/b]\nflavioj · criada com Suno\n\nMúsica de combate\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nMúsica do Modo Aventura\n[b]Aldeia ao Amanhecer[/b] · trilha original do Realmrift\n\nFeito com Godot Engine · licença MIT\n\nAgradecimentos aos artistas e criadores cujos créditos acompanham os recursos usados no projeto.[/center]")
+  content.text=GameLocale.text("[center][font_size=24]REALMRIFT[/font_size]\n\nGame created by\n[b]Flavw[/b]\nWith help from ChatGPT and Antigravity (Google DeepMind)\n\nFont\n[b]Source Serif 4[/b]\nFrank Grießhammer / Adobe · SIL Open Font License\n\nMenu music\n[b]Moonlit Tavern[/b]\nflavioj · made with Suno\n\nCombat music\n[b]Chariots Of War[/b]\nAakash Gandhi\n\nAdventure Mode music\n[b]Village at Dawn[/b] · original Realmrift soundtrack\n\nMade with Godot Engine · MIT license\n\nThanks to the artists and creators credited alongside the assets used in the project.[/center]")
   credits_dialog.add_child(content)
   add_child(credits_dialog)
  credits_dialog.popup_centered(Vector2i(680,540))
@@ -420,7 +420,7 @@ func show_avatar_selector() -> void:
  if is_instance_valid(avatar_dialog):avatar_dialog.queue_free()
  var rows:=ceili(float(Identity.AVATARS.size())/AVATAR_COLUMNS)
  var grid_height:=rows*AVATAR_TILE_SIZE+(rows-1)*AVATAR_TILE_GAP
- avatar_dialog=AcceptDialog.new();avatar_dialog.name="AvatarSelector";avatar_dialog.title=GameLocale.text("Escolha seu avatar");avatar_dialog.min_size=Vector2i(984,grid_height+66)
+ avatar_dialog=AcceptDialog.new();avatar_dialog.name="AvatarSelector";avatar_dialog.title=GameLocale.text("Choose your avatar");avatar_dialog.min_size=Vector2i(984,grid_height+66)
  avatar_dialog.add_theme_stylebox_override("panel",UiTheme.panel(Color("101e2b"),Color("ad925f"),20));add_child(avatar_dialog)
  var column:=VBoxContainer.new();column.custom_minimum_size=Vector2(956,grid_height);avatar_dialog.add_child(column)
  var grid:=GridContainer.new();grid.name="AvatarChoices";grid.columns=AVATAR_COLUMNS;grid.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;grid.add_theme_constant_override("h_separation",AVATAR_TILE_GAP);grid.add_theme_constant_override("v_separation",AVATAR_TILE_GAP);column.add_child(grid)

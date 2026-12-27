@@ -13,5 +13,5 @@ creature_type = 1
 envenom = 1
 faction = 8
 field_artwork_focus = Vector2(0.5, 0.27)
-lore = "O riso anuncia a caça. A mordida encerra a conversa."
-title = "Hiena dos Ermos"
+lore = "Its laughter announces the hunt. Its bite ends the conversation."
+title = "Wastes Hyena"

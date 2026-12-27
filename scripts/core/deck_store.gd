@@ -164,12 +164,12 @@ func clean_name(value: String, slot: int) -> String:
 func persist() -> bool:
  var file := FileAccess.open(path, FileAccess.WRITE)
  if not file:
-  error_message = GameLocale.text("Não foi possível salvar os decks no computador.")
+  error_message = GameLocale.text("Could not save decks to disk.")
   return false
  file.store_string(JSON.stringify({"version": DECKSET_VERSION, "active": active, "slots": slots}, "  "))
  file.flush()
  if file.get_error() != OK:
-  error_message = GameLocale.text("Ocorreu um erro ao salvar os decks.")
+  error_message = GameLocale.text("An error occurred while saving your decks.")
   return false
  error_message = ""
  return true
@@ -183,18 +183,18 @@ func save_slot(slot: int, name: String, cards: Array,base_faction: int=-3, cover
   if (cards.is_empty() or Match.deck_faction(cards) in [-1,CardData.Faction.WASTES]) and previous_base>=0 and accepts_base(previous_base,cards):base=previous_base
  if base not in [-1,0,1,2,3,4,5,6,7,8] or not accepts_base(base,cards) or (not cards.is_empty() and not Match.valid_deck(cards)):
   if not Match.villagers_allowed(base) and cards.any(func(key):return Match.CARD_DATA.has(key) and Match.CARD_DATA[key].faction==CardData.Faction.VILLAGER):
-   error_message=GameLocale.text("Esta facção não aceita Aldeia como complemento.")
+   error_message=GameLocale.text("This faction cannot use Village as a complement.")
    return false
   if cards.any(func(key):return Match.neutral_monster_forbidden(base,key)):
-   error_message=GameLocale.text("Monstros da Aldeia só entram em decks da Aldeia.")
+   error_message=GameLocale.text("Village Monsters can only be used in Village decks.")
    return false
   if Match.support_card_count(cards,base)>Match.MAX_SUPPORT_CARDS:
-   error_message=GameLocale.text("Limite excedido: máximo de %d cartas de complemento (%s).") % [Match.MAX_SUPPORT_CARDS,preload("res://scripts/core/faction_names.gd").name_for(Match.complement_for(base))]
+   error_message=GameLocale.text("Limit exceeded: maximum of %d complement cards (%s).") % [Match.MAX_SUPPORT_CARDS,preload("res://scripts/core/faction_names.gd").name_for(Match.complement_for(base))]
    return false
   if Match.support_legendary_count(cards,base)>Match.MAX_SUPPORT_LEGENDARIES:
-   error_message=GameLocale.text("Limite excedido: máximo de %d lendária de complemento (%s).") % [Match.MAX_SUPPORT_LEGENDARIES,preload("res://scripts/core/faction_names.gd").name_for(Match.complement_for(base))]
+   error_message=GameLocale.text("Limit exceeded: maximum of %d complement legendary (%s).") % [Match.MAX_SUPPORT_LEGENDARIES,preload("res://scripts/core/faction_names.gd").name_for(Match.complement_for(base))]
    return false
-  error_message = GameLocale.text("Use 22 cartas de uma facção com complementos compatíveis, até 2 cópias por carta (lendárias: 1). Respeite as cartas exclusivas da Aldeia.")
+  error_message = GameLocale.text("Build a 22-card deck from one faction and its compatible complements. Maximum 2 copies per card, or 1 for Legendary cards. Village-only cards must follow their restrictions.")
   return false
  var previous_active:=active
  var previous: Dictionary = slots[slot].duplicate(true)
@@ -212,7 +212,7 @@ func delete_slot(slot: int) -> bool:
  if slot<0 or slot>=SLOT_COUNT:return false
  var previous: Dictionary=slots[slot].duplicate(true)
  var previous_active: int=active
- slots[slot]={"name":GameLocale.text("Novo deck %d") % (slot+1),"cards":[],"cover":"","base_faction":-1}
+ slots[slot]={"name":GameLocale.text("New deck %d") % (slot+1),"cards":[],"cover":"","base_faction":-1}
  ensure_nonempty_active()
  if not persist():
   slots[slot]=previous
@@ -222,7 +222,7 @@ func delete_slot(slot: int) -> bool:
 
 func activate(slot: int) -> bool:
  if slot < 0 or slot >= SLOT_COUNT or not Match.valid_deck(slots[slot].cards) or not accepts_base(base_for(slot),slots[slot].cards):
-  error_message=GameLocale.text("Complete um deck de 22 cartas antes de jogar.")
+  error_message=GameLocale.text("Complete a 22-card deck before playing.")
   return false
  var previous := active
  active = slot
@@ -245,7 +245,7 @@ func reset_defaults() -> void:
    var cards:=Match.default_deck(style)
    slots.append({"name":Match.default_deck_name(style),"cards":cards,"cover":covers.get(style,""),"base_faction":infer_base(cards)})
   else:
-   slots.append({"name":GameLocale.text("Novo deck %d") % (i+1),"cards":[],"cover":"","base_faction":-1})
+   slots.append({"name":GameLocale.text("New deck %d") % (i+1),"cards":[],"cover":"","base_faction":-1})
 
 func reset_saved_decks() -> bool:
  reset_defaults()
@@ -275,7 +275,7 @@ func cover_for(index: int) -> String:
 func save_metadata(index: int,name: String,cover: String) -> bool:
  if index<0 or index>=SLOT_COUNT:return false
  if cover!="" and (not Match.CARD_DATA.has(cover) or cover not in slots[index].cards):
-  error_message=GameLocale.text("Escolha uma carta que faça parte deste deck para a capa.")
+  error_message=GameLocale.text("Choose a card from this deck for its cover.")
   return false
  var previous: Dictionary=slots[index].duplicate(true)
  slots[index].name=clean_name(name,index)

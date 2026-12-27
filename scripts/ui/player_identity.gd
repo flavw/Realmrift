@@ -28,6 +28,6 @@ static func choose(key: String) -> bool:
  if key not in AVATARS:return false
  selected=key;loaded=true;last_error=""
  var file:=FileAccess.open(storage_path,FileAccess.WRITE)
- if file==null:last_error=GameLocale.text("Não foi possível salvar seu avatar.");return false
+ if file==null:last_error=GameLocale.text("Could not save your avatar.");return false
  file.store_string(JSON.stringify({"version":1,"avatar":selected}))
  return true

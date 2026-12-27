@@ -26,7 +26,7 @@ func refresh() -> void:
  if avatar_key.is_empty():avatar_key=Identity.avatar()
  portrait.texture=Identity.portrait(avatar_key)
  level_badge.text=str(level)
- var material:=ShaderMaterial.new();material.shader=preload("res://scripts/adventure_node.gdshader")
+ var material:=ShaderMaterial.new();material.shader=preload("res://scripts/shaders/adventure_node.gdshader")
  material.set_shader_parameter("focus",CIRCLE_FOCUS.get(avatar_key,Vector2(0.5,0.5)))
  var texture_size:=portrait.texture.get_size()
  var crop:=Vector2.ONE*minf(texture_size.x,texture_size.y)/texture_size

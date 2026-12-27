@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/sepulchral_tide.webp" id="2"]
 [resource]
 script=ExtResource("1")
-title="Maré Sepulcral"
-lore="O que rouba dos vivos, a terra devolve aos seus mortos."
+title="Sepulchral Tide"
+lore="What it steals from the living, the earth returns to its dead."
 cost=4
 attack=0
 health=0

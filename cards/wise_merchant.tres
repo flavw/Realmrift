@@ -9,5 +9,5 @@ cost = 2
 health = 3
 artwork = ExtResource("2")
 commerce = 1
-lore = "Ela já sabia o preço da colheita antes de a semente cair na terra."
-title = "Comerciante Astuta"
+lore = "She knew what the harvest would fetch before the seed hit the ground."
+title = "Shrewd Merchant"

@@ -10,5 +10,5 @@ artwork = ExtResource("2")
 faction = 3
 field_artwork_focus = Vector2(0.5, 0.3)
 loot = 1
-lore = "No mercado, aprende-se cedo: uma boa distração vale mais que uma bolsa cheia."
-title = "Trombadinha"
+lore = "You learn early at the market: a good distraction is worth more than a full purse."
+title = "Street Urchin"

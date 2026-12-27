@@ -12,5 +12,5 @@ antimagic = 1
 artwork = ExtResource("2")
 faction = 0
 field_artwork_focus = Vector2(0.5, 0.34)
-lore = "Quando a magia chega à porta, ele já está esperando."
-title = "Guardião Arcano"
+lore = "By the time magic reaches the door, he is already waiting."
+title = "Arcane Guardian"

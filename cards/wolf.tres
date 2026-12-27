@@ -14,5 +14,5 @@ artwork = ExtResource("2")
 creature_type = 1
 faction = 8
 fury = 1
-lore = "Dizem que ele uiva para a lua. Talvez ela responda."
-title = "Lobo da Noite"
+lore = "They say he howls at the moon. Maybe she answers."
+title = "Night Wolf"

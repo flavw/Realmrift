@@ -15,5 +15,5 @@ entry_effect = 7
 entry_health = 1
 faction = 8
 field_artwork_focus = Vector2(0.5, 0.34)
-lore = "A morte encerrou sua vida. O serviço continuou."
-title = "Zumbi Serviçal"
+lore = "Death ended his life. His service continued."
+title = "Zombie Servant"

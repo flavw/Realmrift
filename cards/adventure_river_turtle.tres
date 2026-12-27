@@ -4,13 +4,14 @@
 [resource]
 script = ExtResource("1")
 cost = 2
-attack = 0
-health = 4
+attack = 1
+health = 3
 adventure_only = true
 artwork = ExtResource("2")
 block = 1
 collectible = false
 creature_type = 1
 faction = 9
-lore = "Não tem pressa. A correnteza é que aprendeu a esperar."
-title = "Tartaruga do Remanso"
+lore = "It is in no hurry. The current has learned to wait."
+slow = true
+title = "Backwater Turtle"

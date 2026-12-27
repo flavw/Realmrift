@@ -1,6 +1,6 @@
 # Créditos — Realmrift
 
-- **Jogo por Flavw**, auxiliado pelo **ChatGPT**.
+- **Jogo por Flavw**, auxiliado pelo **ChatGPT** e pelo **Antigravity (Google DeepMind)**.
 - **Source Serif 4**, criada por **Frank Grießhammer / Adobe**, usada nos títulos dos cards e da aventura Da Vila à Fenda. Licença: [SIL Open Font License 1.1]().
 - Música do menu: **Moonlit Tavern**, de **flavioj**, criada com o Suno (plano gratuito; uso pessoal e não comercial).
 - Música de combate: **Chariots Of War**, de **Aakash Gandhi**.

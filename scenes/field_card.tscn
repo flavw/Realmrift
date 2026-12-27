@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3]
 [ext_resource type="Script" path="res://scripts/ui/field_card.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/stat_line.gd" id="stats"]
-[ext_resource type="Shader" path="res://scripts/stealth_fog.gdshader" id="stealth_fog"]
+[ext_resource type="Shader" path="res://scripts/shaders/stealth_fog.gdshader" id="stealth_fog"]
 [ext_resource type="Texture2D" path="res://assets/ui/rooted-vines.webp" id="rooted_vines"]
 [sub_resource type="ShaderMaterial" id="StealthFogMaterial"]
 shader = ExtResource("stealth_fog")

@@ -85,7 +85,7 @@ func refresh() -> void:
  var art: TextureRect = $CardCanvas/Artwork
  if not art.material:
   var material := ShaderMaterial.new()
-  material.shader = preload("res://scripts/artwork.gdshader")
+  material.shader = preload("res://scripts/shaders/artwork.gdshader")
   art.material = material
  if card_data.artwork:
   var image_size: Vector2 = card_data.artwork.get_size()
@@ -97,7 +97,7 @@ func refresh() -> void:
  $CardCanvas/Cost.text = str(card_data.cost)
  $CardCanvas/Stats.visible = card_data.card_type == CardData.CardType.CREATURE
  $CardCanvas/TypeLabel.visible = true
- $CardCanvas/TypeLabel.text = (GameLocale.text("LENDÁRIA · ") if card_data.legendary else "")+card_data.creature_type_name().to_upper()
+ $CardCanvas/TypeLabel.text = (GameLocale.text("LEGENDARY · ") if card_data.legendary else "")+card_data.creature_type_name().to_upper()
  var attack := card_data.attack if current_attack < 0 else current_attack
  var health := card_data.health if current_health < 0 else current_health
  var stat_text := "%d/%d" % [attack,health]
@@ -110,9 +110,11 @@ func refresh() -> void:
  frame_style.set_corner_radius_all(12)
  frame_style.draw_center=false
  $CardCanvas/Frame.z_index=1
- $CardCanvas/Frame.add_theme_stylebox_override("panel",frame_style)
+ $CardCanvas/CostGem.z_index=2
+ $CardCanvas/Cost.z_index=2
  var frame_names: Array = ["vanguard","arcane","village","underworld","luminaries","ruin","wilds","necropolis","wastes"]
- var frame_tex_path: String = "res://assets/ui/frames/%s.webp" % frame_names[clampi(card_data.faction,0,8)]
+ var frame_key: String = card_data.frame_override if not card_data.frame_override.is_empty() else frame_names[clampi(card_data.faction,0,8)]
+ var frame_tex_path: String = "res://assets/ui/frames/%s.webp" % frame_key
  var old_ornate: Node = $CardCanvas/Frame.get_node_or_null("FactionOrnateFrame")
  if old_ornate != null: old_ornate.queue_free()
  var frame_rect: TextureRect = $CardCanvas/Frame.get_node_or_null("FactionFrameTexture") as TextureRect
@@ -128,6 +130,7 @@ func refresh() -> void:
   frame_rect.texture = load(frame_tex_path)
   frame_style.border_color = Color("f0d285") if card_data.legendary else Color(0,0,0,0)
   frame_style.set_border_width_all(2 if card_data.legendary else 0)
+ $CardCanvas/Frame.add_theme_stylebox_override("panel",frame_style)
  $CardCanvas/Artwork.material.set_shader_parameter("corner_radius",8.0)
  $CardCanvas/CostGem.texture = null
  # Adapt the type size to long names and ability text without rasterizing text.
@@ -148,7 +151,7 @@ func refresh() -> void:
  centered_title.text_outline_size=2 if card_data.legendary else 0
  centered_title.queue_redraw()
  build_ability_rows()
- preload("res://scripts/aventura/adventure_items.gd").decorate(self,card_data)
+ preload("res://scripts/adventure/adventure_items.gd").decorate(self,card_data)
  tooltip_text = ""
 
 func set_card(data: CardData, remaining_health: int = -1, modified_attack: int = -1, remaining_block: int = -1) -> void:
@@ -398,33 +401,33 @@ func position_hint() -> void:
 
 func ability_state(entry: Dictionary) -> Dictionary:
  if not entry.has("cost"):
-  return {"kind":"neutral","label":GameLocale.text("Passiva")}
+  return {"kind":"neutral","label":GameLocale.text("Passive")}
  if ability_context.is_empty():
   return {"kind":"neutral","label":""}
  var reason := ""
  if not ability_context.get("on_board",false) and not entry.get("spell",false):
-  reason = GameLocale.text("Invoque esta criatura primeiro")
+  reason = GameLocale.text("Summon this creature first")
  elif ability_context.get("side",0)!=0:
-  reason = GameLocale.text("Habilidade do adversário")
+  reason = GameLocale.text("Opponent\'s ability")
  elif ability_context.get("turn",0)!=0:
-  reason = GameLocale.text("Aguarde seu turno")
+  reason = GameLocale.text("Wait for your turn")
  elif ability_context.get("busy",false) or ability_context.get("winner",-1)!=-1:
-  reason = GameLocale.text("Indisponível agora")
+  reason = GameLocale.text("Unavailable now")
  elif int(ability_context.get("mana",0)) < int(entry.cost):
-  reason = GameLocale.text("Mana insuficiente")
+  reason = GameLocale.text("Not enough mana")
  elif entry.get("tap",false) and not ability_context.get("ready",false):
-  reason = GameLocale.text("Criatura esgotada")
+  reason = GameLocale.text("Creature exhausted")
  elif entry.get("spell",false) and not ability_context.get("castable",false):
-  reason = GameLocale.text("Sem alvo válido")
+  reason = GameLocale.text("No valid target")
  elif entry.get("badge","")=="QuickHeal" and ability_context.get("quick_heal_used",false):
-  reason = GameLocale.text("Já usada neste turno")
+  reason = GameLocale.text("Already used this turn")
  elif entry.get("badge","")=="QuickHeal" and not ability_context.get("quick_heal_target",true):
-  reason = GameLocale.text("Sem alvo válido")
+  reason = GameLocale.text("No valid target")
  elif (card_data.magic_damage>0 or card_data.necrotic_damage>0) and not ability_context.get("magic_target",true):
-  reason = GameLocale.text("Sem alvo válido")
+  reason = GameLocale.text("No valid target")
  elif card_data.heal_amount>0 and not ability_context.get("heal_target",true):
-  reason = GameLocale.text("Nenhum aliado precisa de cura")
- return {"kind":"available" if reason.is_empty() else "unavailable","label":GameLocale.text("Disponível") if reason.is_empty() else reason}
+  reason = GameLocale.text("No ally needs healing")
+ return {"kind":"available" if reason.is_empty() else "unavailable","label":GameLocale.text("Available") if reason.is_empty() else reason}
 
 func _gui_input(event: InputEvent) -> void:
  if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and card_data:
@@ -436,29 +439,29 @@ func _gui_input(event: InputEvent) -> void:
 func view_entries() -> Array[Dictionary]:
  var entries := card_data.ability_entries(current_block,int(ability_context.get("magic_bonus",0)),int(ability_context.get("armor",-1)),bool(ability_context.get("vigor",false)),int(ability_context.get("poison",0)),int(ability_context.get("aura_attack",0)),int(ability_context.get("antimagic",-1)),int(ability_context.get("persistent_poison",0)))
  if int(ability_context.get("bleeding",0))>0:
-  entries.append({"name":GameLocale.text("Sangramento %d") % int(ability_context.bleeding),"icon":"bleed-icon","runtime":true,"description":GameLocale.text("Após cada ação, perde esta quantidade de vida ignorando Armadura. Termina ao fim do turno do dono ou com Cura.")})
+  entries.append({"name":GameLocale.text("Bleeding %d") % int(ability_context.bleeding),"icon":"bleed-icon","runtime":true,"description":GameLocale.text("After each action, loses this much life, ignoring Armor. Ends at the end of its owner\'s turn or with Heal.")})
  if ability_context.get("rooted",false):
-  entries.append({"name":GameLocale.text("Enraizada"),"icon":"growth-icon","runtime":true,"description":GameLocale.text("Não pode atacar até o fim do turno do dono.")})
+  entries.append({"name":GameLocale.text("Rooted"),"icon":"growth-icon","runtime":true,"description":GameLocale.text("Cannot attack until the end of its owner\'s turn.")})
  if ability_context.get("crypt_sentence",false):
-  entries.append({"name":GameLocale.text("Sentença da Cripta"),"icon":"necrotic-icon","runtime":true,"description":GameLocale.text("Aura anexada: não pode atacar, defender (sem Bloqueio ou contra-ataque) nem ser curada. Perde 1 de vida no início do turno do dono. É destruída se a criatura sair de campo.")})
+  entries.append({"name":GameLocale.text("Crypt Sentence"),"icon":"necrotic-icon","runtime":true,"description":GameLocale.text("Attached aura: cannot attack, defend (no Block or counter-attack), or be healed. Loses 1 life at the start of its owner's turn. Destroyed if the creature leaves play.")})
  for entry in entries:
-  if card_data.collective and ability_context.get("on_board",false) and entry.name not in [GameLocale.text("Multidão"),GameLocale.text("Lendária")]:entry["runtime"]=true
+  if card_data.collective and ability_context.get("on_board",false) and entry.name not in [GameLocale.text("Crowd"),GameLocale.text("Legendary")]:entry["runtime"]=true
   if entry.name=="Vigor":
    var attack := card_data.attack if current_attack<0 else current_attack
    var health := card_data.health if current_health<0 else current_health
-   entry.description += GameLocale.text("\nForça física atual (ataque e defesa): %d.") % maxi(attack,health)
+   entry.description += GameLocale.text("\nCurrent physical power (attack and defense): %d.") % maxi(attack,health)
  if int(ability_context.get("turn_attack",0))>0:
-  entries.append({"name":GameLocale.text("Bônus temporário"),"icon":"fury-icon","runtime":true,"description":GameLocale.text("Recebe +%d de ataque até o fim deste turno.") % int(ability_context.turn_attack)})
+  entries.append({"name":GameLocale.text("Temporary bonus"),"icon":"fury-icon","runtime":true,"description":GameLocale.text("Gains +%d attack until end of turn.") % int(ability_context.turn_attack)})
  if ability_context.get("turn_flying",false) and not card_data.flying:
-  entries.append({"name":GameLocale.text("Voo temporário"),"icon":"flying-icon","runtime":true,"description":GameLocale.text("Ignora Bloqueio até o fim do turno.")})
+  entries.append({"name":GameLocale.text("Temporary Flying"),"icon":"flying-icon","runtime":true,"description":GameLocale.text("Ignores Block until end of turn.")})
  if ability_context.get("granted_impulsive",false) and not card_data.impulsive:
-  entries.append({"name":GameLocale.text("Impulsivo"),"icon":"impulsive-icon","runtime":true,"description":GameLocale.text("Ataca automaticamente ao encerrar seu turno, se estiver apto.")})
+  entries.append({"name":GameLocale.text("Reckless"),"icon":"impulsive-icon","runtime":true,"description":GameLocale.text("Attacks automatically at the end of your turn if able.")})
  if ability_context.get("turn_impulsive",false) and not card_data.impulsive and not ability_context.get("granted_impulsive",false):
-  entries.append({"name":GameLocale.text("Impulsivo temporário"),"icon":"impulsive-icon","runtime":true,"description":GameLocale.text("Até o fim deste turno, ataca automaticamente ao encerrar o turno se estiver apto.")})
+  entries.append({"name":GameLocale.text("Temporary Reckless"),"icon":"impulsive-icon","runtime":true,"description":GameLocale.text("Until end of turn, attacks automatically at the end of your turn if able.")})
  if ability_context.get("turn_swift",false) and not card_data.swift:
-  entries.append({"name":GameLocale.text("Disparada temporária"),"icon":"swift-icon","runtime":true,"description":GameLocale.text("Pode atacar no turno de invocação se ainda não tiver agido. Não permite agir novamente.")})
- if ability_context.get("farm_blessing",false):entries.append({"name":GameLocale.text("Bênção da fazenda"),"description":GameLocale.text("+1 de vida atual e máxima em todos os combates restantes desta expedição. Grande presente à Camponesa Generosa.") if ability_context.get("farm_blessing_persistent",false) else GameLocale.text("+1 de vida atual e máxima durante este combate. Presente da Camponesa Generosa."),"runtime":true})
- entries.append_array(preload("res://scripts/aventura/adventure_items.gd").entries(card_data))
+  entries.append({"name":GameLocale.text("Temporary Charge"),"icon":"swift-icon","runtime":true,"description":GameLocale.text("Can attack on the turn it was summoned if it has not acted. Does not grant another action.")})
+ if ability_context.get("farm_blessing",false):entries.append({"name":GameLocale.text("Farm blessing"),"description":GameLocale.text("+1 current and maximum health in every remaining battle. Large gift to the Generous Villager.") if ability_context.get("farm_blessing_persistent",false) else GameLocale.text("+1 current and maximum health for this battle. Gift to the Generous Villager."),"runtime":true})
+ entries.append_array(preload("res://scripts/adventure/adventure_items.gd").entries(card_data))
  return entries
 
 

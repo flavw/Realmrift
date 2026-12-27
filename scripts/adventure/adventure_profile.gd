@@ -44,18 +44,18 @@ static func level_at_xp(total: int) -> int:
 
 static func milestone_reward(value: int) -> Dictionary:
  if grants_vitality(value):
-  var reward := {"level":value,"title":GameLocale.text("Vitalidade"),"description":GameLocale.text(BONUSES.life.description),"icon":"item-heart","kind":"milestone"}
+  var reward := {"level":value,"title":GameLocale.text("Vitality"),"description":GameLocale.text(BONUSES.life.description),"icon":"item-heart","kind":"milestone"}
   if value in DICE_MILESTONES:
-   reward.title=GameLocale.text("Vitalidade e dado inicial")
-   reward.description+=GameLocale.text(" Receba também +1 dado inicial por expedição.")
+   reward.title=GameLocale.text("Vitality and a Starting Die")
+   reward.description+=GameLocale.text(" Also gain 1 starting die per expedition.")
   return reward
  if value in DICE_MILESTONES:
-  return {"level":value,"title":GameLocale.text("Mais uma oportunidade"),"description":GameLocale.text("+1 dado inicial em cada nova expedição, para trocar ofertas de cartas, poderes ou itens."),"icon":"hud-dice","kind":"milestone"}
+  return {"level":value,"title":GameLocale.text("One More Opportunity"),"description":GameLocale.text("+1 starting die in every new expedition to reroll card, power or item offers."),"icon":"hud-dice","kind":"milestone"}
  if value in ECONOMY_MILESTONES:
   return {"level":value,"title":BONUSES.gold.name,"description":BONUSES.gold.description,"icon":"adventure-gold-icon","kind":"milestone"}
  match value:
-  3:return {"level":value,"title":GameLocale.text("Uma nova chance"),"description":GameLocale.text("+1 vida extra em cada nova expedição: permite tentar novamente após uma derrota."),"icon":"item-heart","kind":"milestone"}
-  5:return {"level":value,"title":GameLocale.text("Equipamento inicial"),"description":GameLocale.text("+1 item aleatório no início de cada nova expedição, escolhido depois de montar o deck."),"icon":"item-shield","kind":"milestone"}
+  3:return {"level":value,"title":GameLocale.text("Another Chance"),"description":GameLocale.text("+1 extra life in every new expedition, allowing a retry after defeat."),"icon":"item-heart","kind":"milestone"}
+  5:return {"level":value,"title":GameLocale.text("Starting Equipment"),"description":GameLocale.text("+1 random item at the start of each expedition, chosen after building the deck."),"icon":"item-shield","kind":"milestone"}
  return {}
 
 func reward_for_level(value: int) -> Dictionary:
@@ -66,7 +66,7 @@ func reward_for_level(value: int) -> Dictionary:
  if BONUSES.has(chosen):
   return {"level":value,"title":BONUSES[chosen].name,"description":BONUSES[chosen].description,"icon":"growth-icon","kind":"chosen"}
  if value in TRAINING_LEVELS:
-  return {"level":value,"title":GameLocale.text("Uma melhoria permanente à sua escolha"),"description":GameLocale.text("Escolha entre Treino de resistência ou Treino de força. O bônus valerá nas próximas expedições."),"icon":"growth-icon","kind":"choice"}
+  return {"level":value,"title":GameLocale.text("Choose a permanent upgrade"),"description":GameLocale.text("Choose Endurance Training or Strength Training. The bonus applies in future expeditions."),"icon":"growth-icon","kind":"choice"}
  return {}
 
 func rewards_since(previous_xp: int) -> Array:
@@ -151,12 +151,12 @@ func totals() -> Dictionary:
 func load_saved() -> void:
  if not FileAccess.file_exists(path):return
  var file:=FileAccess.open(path,FileAccess.READ)
- if file==null:last_error=GameLocale.text("Não foi possível ler o progresso da aventura.");return
+ if file==null:last_error=GameLocale.text("Could not load adventure progress.");return
  var data=JSON.parse_string(file.get_as_text())
  if not data is Dictionary:
-  last_error=GameLocale.text("O arquivo de progresso da aventura é inválido.");return
+  last_error=GameLocale.text("The adventure progress file is invalid.");return
  if not (data.get("xp",null) is float or data.get("xp",null) is int):
-  last_error=GameLocale.text("O arquivo de progresso da aventura é inválido.");return
+  last_error=GameLocale.text("The adventure progress file is invalid.");return
  xp=clampi(int(data.xp),0,1000000)
  if data.get("claimed") is Dictionary:
   for key in data.claimed:
@@ -168,12 +168,12 @@ func persist() -> bool:
  last_error=""
  var temporary: String=path+".tmp"
  var file:=FileAccess.open(temporary,FileAccess.WRITE)
- if file==null:last_error=GameLocale.text("Não foi possível salvar o progresso da aventura.");return false
+ if file==null:last_error=GameLocale.text("Could not save adventure progress.");return false
  file.store_string(JSON.stringify({"version":3,"xp":xp,"claimed":claimed,"offers":offers,"credited_expeditions":credited_expeditions},"  "))
  file.flush()
- if file.get_error()!=OK:last_error=GameLocale.text("Não foi possível gravar o progresso da aventura.");return false
+ if file.get_error()!=OK:last_error=GameLocale.text("Could not write adventure progress.");return false
  file.close()
- if DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))!=OK:last_error=GameLocale.text("Não foi possível concluir o salvamento do progresso.");return false
+ if DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))!=OK:last_error=GameLocale.text("Could not finish saving progress.");return false
  return true
 
 

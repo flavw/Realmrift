@@ -86,7 +86,7 @@ static func execute(m,side: int,command: Dictionary) -> bool:
  if kind=="surrender":
   m.winner=1-side;m.opening=false
   m.last_action={"kind":"surrender","side":side,"dead":[]}
-  m.log_event(GameLocale.text("%s desistiu do duelo.") % m.side_name(side),side)
+  m.log_event(GameLocale.text("%s surrendered.") % m.side_name(side),side)
   return true
  if kind=="mulligan":return m.mulligan(side,command.get("indices",[]))
  if m.opening or m.turn!=side:return false

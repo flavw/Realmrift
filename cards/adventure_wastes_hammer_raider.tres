@@ -15,5 +15,5 @@ collectible = false
 creature_type = 0
 faction = 3
 field_artwork_focus = Vector2(0.50, 0.26)
-lore = "Dizem que cobra pedágio. Os que tentaram passar pagaram uma carroça inteira."
-title = "Quebra-Carroças"
+lore = "They say he charges a toll. Those who tried to pass lost an entire wagon."
+title = "Wagonbreaker"

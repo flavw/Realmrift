@@ -6,10 +6,12 @@
 [resource]
 script = ExtResource("1")
 cost = 2
+attack = 1
+health = 3
 artwork = ExtResource("2")
 creature_type = 4
 faction = 7
 field_artwork_focus = Vector2(0.5, 0.28)
-fury = 2
-lore = "O sino da cripta já tocou. Ela ainda está batendo na porta."
-title = "Carniçal do Ossário"
+fury = 1
+lore = "The crypt bell has already rung. She\'s still banging on the door."
+title = "Ossuary Ghoul"

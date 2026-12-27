@@ -13,5 +13,5 @@ armor = 2
 artwork = ExtResource("2")
 faction = 0
 field_artwork_focus = Vector2(0.5, 0.39)
-lore = "Ela avança primeiro. As histórias tentam alcançá-la depois."
-title = "Guerreira Audaciosa"
+lore = "She goes first. The stories try to catch up later."
+title = "Daring Warrior"

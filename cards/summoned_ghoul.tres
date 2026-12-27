@@ -12,5 +12,5 @@ artwork = ExtResource("2")
 collectible = false
 creature_type = 4
 faction = 7
-lore = "A necromante pediu discrição. Ele trouxe o cheiro de cemitério."
-title = "Carniçal"
+lore = "It never forgets the taste of a battle—or the warmth of the hands that lost it."
+title = "Ghoul"

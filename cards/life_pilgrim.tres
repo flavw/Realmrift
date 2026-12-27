@@ -10,5 +10,5 @@ health = 4
 artwork = ExtResource("2")
 field_artwork_focus = Vector2(0.5, 0.34)
 growth = 1
-lore = "Ela segue as estradas onde ainda há alguém precisando de ajuda."
-title = "Peregrina da Vida"
+lore = "She follows the roads where someone still needs help."
+title = "Pilgrim of Life"

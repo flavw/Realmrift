@@ -1,7 +1,7 @@
 class_name GameLocale
 extends Node
 
-const ENGLISH = preload("res://localization/en.tres")
+const PORTUGUESE = preload("res://localization/pt_BR.tres")
 const SETTINGS_PATH := "user://language.cfg"
 const AUTO := "auto"
 const SUPPORTED := [AUTO, "en", "pt_BR"]
@@ -10,8 +10,9 @@ static func for_system_locale(locale: String) -> String:
 	var system_locale := locale.replace("-", "_").get_slice(".", 0).get_slice("@", 0).to_lower().split("_")
 	return "pt_BR" if system_locale.size() >= 2 and system_locale[0] == "pt" and system_locale[1] == "br" else "en"
 
+static var _pt_registered := false
+
 func _enter_tree() -> void:
-	TranslationServer.add_translation(ENGLISH)
 	apply_preference(preference())
 
 static func preference() -> String:
@@ -32,10 +33,17 @@ static func set_preference(value: String) -> Error:
 	return result
 
 static func apply_preference(value: String) -> void:
-	TranslationServer.set_locale(for_system_locale(OS.get_locale()) if value == AUTO else value)
+	var target: String = for_system_locale(OS.get_locale()) if value == AUTO else value
+	TranslationServer.set_locale(target)
+	if target == "pt_BR" and not _pt_registered:
+		TranslationServer.add_translation(PORTUGUESE)
+		_pt_registered = true
+	elif target != "pt_BR" and _pt_registered:
+		TranslationServer.remove_translation(PORTUGUESE)
+		_pt_registered = false
 
 static func text(source: String) -> String:
-	return String(TranslationServer.translate(source))
+	return String(TranslationServer.translate(source)) if TranslationServer.get_locale() == "pt_BR" else source
 
 static func manual() -> String:
 	var path := "res://MANUAL.txt" if TranslationServer.get_locale() == "pt_BR" else "res://localization/manual_en.txt"

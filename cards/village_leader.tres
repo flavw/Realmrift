@@ -12,5 +12,5 @@ artwork = ExtResource("2")
 aura_effect = 1
 aura_includes_self = false
 aura_value = 1
-lore = "Ele conhece cada família pelo nome e cada problema pelo primeiro sinal."
-title = "Líder da Aldeia"
+lore = "He knows every family by name and every problem by its first sign."
+title = "Village Leader"

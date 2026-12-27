@@ -13,5 +13,5 @@ creature_type = 0
 death_summon_key = "rune_ghoul"
 faction = 7
 field_artwork_focus = Vector2(0.5, 0.27)
-lore = "Queria tanto poder que deixou o Véu gravar as runas em sua pele..."
-title = "Assecla do Véu"
+lore = "He craved power enough to let the Veil carve runes into his skin..."
+title = "Veil Acolyte"

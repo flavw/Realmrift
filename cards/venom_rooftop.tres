@@ -15,5 +15,5 @@ faction = 3
 field_artwork_focus = Vector2(0.5, 0.3)
 flying = true
 legendary = true
-lore = "De todas as sombras da cidade, apenas uma escolhe onde cair."
-title = "O Sombra"
+lore = "Of all the city\'s shadows, only one chooses where it falls."
+title = "The Shadow"

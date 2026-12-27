@@ -27,11 +27,11 @@ Porta padrão: **24567/UDP**. Na mesma máquina, use duas instâncias e o IP `12
 
 ## Arquivos
 
-`scripts/rede/duel_network.gd`: autoload que mantém a conexão, handshake e autoridade do host.
+`scripts/network/duel_network.gd`: autoload que mantém a conexão, handshake e autoridade do host.
 
-`scripts/rede/network_duel.gd`: validação de comandos, projeção e ocultação de informações privadas.
+`scripts/network/network_duel.gd`: validação de comandos, projeção e ocultação de informações privadas.
 
-`scenes/multiplayer_lobby.tscn` e `scripts/rede/multiplayer_lobby.gd`: criar/entrar, escolha do deck e status de conexão.
+`scenes/multiplayer_lobby.tscn` e `scripts/network/multiplayer_lobby.gd`: criar/entrar, escolha do deck e status de conexão.
 
 `scripts/ui/main.gd`: envia as ações de interface e anima os estados recebidos, sem executar IA no multiplayer.
 

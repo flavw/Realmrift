@@ -13,5 +13,5 @@ artwork = ExtResource("2")
 artwork_focus = Vector2(0.5, 0.48)
 artwork_zoom = 1.04
 faction = 0
-lore = "Seu turno nunca termina. O relógio já desistiu de avisar."
-title = "Sentinela de Ferro"
+lore = "His watch never ends. The clock has stopped bothering to tell him."
+title = "Iron Sentinel"

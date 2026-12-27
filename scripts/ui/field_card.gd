@@ -123,7 +123,7 @@ func refresh() -> void:
  $Canvas/Exhausted.texture = CardSkin.texture("attack-spent-icon" if get_meta("attacked_this_turn",false) else "tap-icon" if get_meta("exhausting_action_taken",false) else "exhausted-zzz")
  refresh_exhaustion()
  refresh_ability_icons(attack,health)
- preload("res://scripts/aventura/adventure_items.gd").decorate(self,card_data)
+ preload("res://scripts/adventure/adventure_items.gd").decorate(self,card_data)
 
 func refresh_rooted_vines() -> void:
  var vines: TextureRect=$Canvas/RootedVines
@@ -197,13 +197,13 @@ func refresh_ability_icons(attack: int, health: int) -> void:
  var block_value: int=int(get_meta("block",-1))
  var entries:=card_data.ability_entries(block_value,int(context.get("magic_bonus",0)),int(get_meta("armor",card_data.armor)),bool(get_meta("vigor",false)),int(get_meta("poison",0)),int(context.get("aura_attack",0)),int(get_meta("antimagic",card_data.antimagic)))
  if context.get("turn_flying",false) and not card_data.flying:
-  entries.append({"name":GameLocale.text("Voo temporário"),"badge":"Flying","icon":"flying-icon","description":GameLocale.text("Ignora Bloqueio até o fim do turno.")})
+  entries.append({"name":GameLocale.text("Temporary Flying"),"badge":"Flying","icon":"flying-icon","description":GameLocale.text("Ignores Block until end of turn.")})
  if context.get("granted_impulsive",false) and not card_data.impulsive:
-  entries.append({"name":GameLocale.text("Impulsivo"),"badge":"Impulsive","icon":"impulsive-icon","description":GameLocale.text("Ataca automaticamente ao encerrar seu turno, se estiver apto.")})
+  entries.append({"name":GameLocale.text("Reckless"),"badge":"Impulsive","icon":"impulsive-icon","description":GameLocale.text("Attacks automatically at the end of your turn if able.")})
  if context.get("turn_impulsive",false) and not card_data.impulsive and not context.get("granted_impulsive",false):
-  entries.append({"name":GameLocale.text("Impulsivo temporário"),"badge":"Impulsive","icon":"impulsive-icon","description":GameLocale.text("Até o fim deste turno, ataca automaticamente ao encerrar o turno se estiver apto.")})
+  entries.append({"name":GameLocale.text("Temporary Reckless"),"badge":"Impulsive","icon":"impulsive-icon","description":GameLocale.text("Until end of turn, attacks automatically at the end of your turn if able.")})
  if int(context.get("bleeding",0))>0:
-  entries.append({"name":GameLocale.text("Sangramento %d") % int(context.bleeding),"badge":"Bleeding","icon":"bleed-icon","value":int(context.bleeding),"description":GameLocale.text("Após agir, perde vida igual ao Sangramento. Termina ao fim do turno do dono ou com Cura.")})
+  entries.append({"name":GameLocale.text("Bleeding %d") % int(context.bleeding),"badge":"Bleeding","icon":"bleed-icon","value":int(context.bleeding),"description":GameLocale.text("After acting, loses health equal to Bleeding. Ends at the end of its owner\'s turn or with Heal.")})
  entries=entries.filter(func(e):return e.has("badge") and e.badge not in ["Entry","Swift","AuraBonus"])
  for entry in entries:
   var badge:=HBoxContainer.new()

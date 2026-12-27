@@ -10,5 +10,5 @@ faction = 4
 field_artwork_focus = Vector2(0.5, 0.3)
 heal_amount = 1
 heal_cost = 0
-lore = "Uma pequena luz basta para encontrar o caminho de volta."
-title = "Acólita da Aurora"
+lore = "A little light is enough to find the way back."
+title = "Dawn Acolyte"

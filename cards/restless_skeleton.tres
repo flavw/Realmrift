@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/restless_skeleton.webp" id="2"]
 [resource]
 script=ExtResource("1")
-title="Esqueleto Inquieto"
-lore="Descansar em paz nunca foi seu forte."
+title="Restless Skeleton"
+lore="Resting in peace was never his strong suit."
 cost=1
 attack=1
 health=1

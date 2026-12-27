@@ -13,5 +13,5 @@ entry_effect = 3
 entry_summon_key = "wastes_camel"
 faction = 8
 field_artwork_focus = Vector2(0.5, 0.3)
-lore = "Até guias precisam comer. Monstros ou saqueadores, tanto faz — desde que paguem."
-title = "Guia das Caravanas"
+lore = "Even guides need to eat. Monsters or raiders, it doesn\'t matter as long as they pay."
+title = "Caravan Guide"

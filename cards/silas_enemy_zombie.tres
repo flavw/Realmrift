@@ -14,4 +14,5 @@ collectible = false
 creature_type = 4
 faction = 7
 field_artwork_focus = Vector2(0.52, 0.16)
-title = "Aventureiro Zumbi"
+lore = "He set out seeking glory in the crypts. He found an eternity of overtime."
+title = "Zombie Adventurer"

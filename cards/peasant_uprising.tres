@@ -12,5 +12,5 @@ artwork_focus = Vector2(0.5, 0.58)
 artwork_zoom = 1.1
 collective = true
 legendary = true
-lore = "Uma pessoa com uma enxada é fazendeira. Muitas com enxadas são uma resposta."
-title = "Levante da Aldeia"
+lore = "One person with a hoe is a farmer. Many with hoes are an answer."
+title = "Village Uprising"

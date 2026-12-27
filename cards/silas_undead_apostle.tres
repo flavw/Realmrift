@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 cost = 6
-attack = 2
+attack = 3
 health = 5
 artwork = ExtResource("2")
 aura_effect = 1
@@ -17,5 +17,5 @@ entry_effect = 15
 faction = 7
 field_artwork_focus = Vector2(0.53, 0.19)
 legendary = true
-lore = "Silas nunca pergunta aos vivos se querem ouvir o sermão. Logo estarão de pé para ouvi-lo outra vez."
-title = "Silas, Apóstolo dos Mortos"
+lore = "Silas never asks the living if they want to hear his sermon. Soon they\'ll be back on their feet to hear it again."
+title = "Silas, Apostle of the Dead"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/profane_blight.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 2
+attack = 0
+health = 0
+artwork = ExtResource("2")
+artwork_focus = Vector2(0.5, 0.42)
+card_type = 1
+faction = 7
+lore = "Where prayer once mended bone, only rot answers."
+spell_effect = 23
+spell_value = 2
+title = "Profane Blight"

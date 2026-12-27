@@ -13,14 +13,14 @@ config_version=5
 config/name="Realmrift"
 config/version="0.1.1"
 run/main_scene="res://scenes/start_menu.tscn"
-config/features=PackedStringArray("4.8")
+config/features=PackedStringArray("4.7")
 
 [autoload]
 
 LocaleBootstrap="*res://scripts/core/game_locale.gd"
 GameMusic="*res://scripts/core/game_music.gd"
 GameDisplay="*res://scripts/core/game_display.gd"
-DuelNetwork="*res://scripts/rede/duel_network.gd"
+DuelNetwork="*res://scripts/network/duel_network.gd"
 
 [display]
 

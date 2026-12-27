@@ -14,5 +14,5 @@ creature_type = 3
 envenom = 1
 faction = 5
 field_artwork_focus = Vector2(0.5, 0.3)
-lore = "A armadura é improvisada. O ferrão também era, até encontrar um dono."
-title = "Kobold do Ferrão"
+lore = "The armor was improvised. So was the stinger, until it found an owner."
+title = "Stinger Kobold"

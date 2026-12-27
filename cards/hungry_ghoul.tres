@@ -14,5 +14,5 @@ carrion = 1
 creature_type = 4
 faction = 8
 field_artwork_focus = Vector2(0.5, 0.26)
-lore = "Nos Ermos, a última refeição de alguém é sempre a primeira de outro."
-title = "Carniçal Faminto"
+lore = "In the Wastes, someone\'s last meal is always someone else\'s first."
+title = "Hungry Ghoul"

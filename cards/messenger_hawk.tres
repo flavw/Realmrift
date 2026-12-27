@@ -9,5 +9,5 @@ health = 1
 artwork = ExtResource("2")
 creature_type = 1
 flying = true
-lore = "Entrega notícias depressa. Cobranças em sementes são antecipadas."
-title = "Falcão Mensageiro"
+lore = "Delivers news quickly. Payment in seeds is due upfront."
+title = "Messenger Hawk"

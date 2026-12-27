@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1")
-title = "Vigia do Portão"
-lore = "Conhece o rosto de cada visitante e o barulho de cada dobradiça."
+title = "Gate Watcher"
+lore = "Knows the face of every visitor and the sound of every hinge."
 cost = 2
 attack = 2
 block = 2

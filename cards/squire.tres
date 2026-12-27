@@ -10,5 +10,5 @@ Primeiro ataque físico obrigatório.
 Recupera 1 no seu turno."
 artwork = ExtResource("2")
 block = 1
-lore = "Seu escudo é maior que ele. Sua determinação também."
-title = "Escudeiro da Lua"
+lore = "His shield is bigger than he is. So is his determination."
+title = "Moon Squire"

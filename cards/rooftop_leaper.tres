@@ -12,5 +12,5 @@ artwork = ExtResource("2")
 faction = 3
 field_artwork_focus = Vector2(0.5, 0.3)
 flying = true
-lore = "As ruas cobram pedágio. Os telhados, só equilíbrio."
-title = "Saltador dos Telhados"
+lore = "The streets demand a toll. The rooftops just demand balance."
+title = "Rooftop Leaper"

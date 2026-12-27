@@ -15,5 +15,5 @@ collectible = false
 creature_type = 0
 faction = 3
 field_artwork_focus = Vector2(0.5, 0.27)
-lore = "Ele conhece as pedras frouxas do desfiladeiro pelo som que fazem sob os pés dos outros."
-title = "Saqueador do Manto Branco"
+lore = "He knows the loose rocks by the sound they make under other people\'s feet."
+title = "White Cloak Raider"

@@ -5,12 +5,12 @@
 
 [resource]
 script = ExtResource("1")
-cost = 2
+cost = 3
 attack = 0
 health = 0
 artwork = ExtResource("2")
 card_type = 1
 faction = 4
-lore = "Não prometa vencer. Prometa levantar mais uma vez."
+lore = "Don\'t promise to win. Promise to get back up."
 spell_effect = 5
-title = "Voto de Vigor"
+title = "Vow of Vigor"

@@ -43,6 +43,7 @@ static var CARD_DATA = {
  "rotting_guardian": preload("res://cards/rotting_guardian.tres"),
  "dwarf_smith": preload("res://cards/dwarf_smith.tres"),
  "sepulchral_tide": preload("res://cards/sepulchral_tide.tres"),
+ "profane_blight": preload("res://cards/profane_blight.tres"),
  "crypt_sentence": preload("res://cards/crypt_sentence.tres"),
  "defiled_crypt": preload("res://cards/defiled_crypt.tres"),
  "restless_skeleton": preload("res://cards/restless_skeleton.tres"),
@@ -142,7 +143,7 @@ static var CARD_DATA = {
 const Collective=preload("res://scripts/core/collective_rules.gd")
 const MAX_BOARD := 6
 const DECK_SIZE := 22
-const MAX_SUPPORT_CARDS := 8
+const MAX_SUPPORT_CARDS := 6
 const MAX_SUPPORT_LEGENDARIES := 1
 const MAX_COPIES := 2
 static var CARDS: Dictionary = build_cards()
@@ -189,33 +190,33 @@ static func default_deck_name(style: int=0) -> String:
 static func default_deck(style: int = 0) -> Array[String]:
  if style==WASTES_DECK_STYLE:
   return [
-   "wastes_bat","wastes_bat","wastes_spineback","wastes_spineback","wastes_spitter","wastes_spitter","wolf","wolf","zombie_helper",
+   "wastes_bat","wastes_bat","wastes_spineback","wastes_spineback","wastes_spitter","wastes_spitter","hungry_ghoul","wandering_ogre","wolf",
    "wastes_fox_duelist","wastes_fox_duelist","wastes_rescuer","wastes_rescuer","wastes_jackal_leader","wastes_jackal_leader",
-   "wastes_hyena","wastes_caravan_guide","wastes_caravan_guide","wastes_anubite_stalker","wastes_anubite_stalker",
+   "wastes_hyena","wastes_caravan_guide","wastes_caravan_guide","wastes_anubite_stalker","zombie_helper",
    "wastes_sandstorm","wastes_ancient_worm",
   ]
  if style==NECROPOLIS_DECK_STYLE:
   return [
-   "restless_skeleton","restless_skeleton","wastes_bat","wastes_bat","crypt_sentinel","crypt_sentinel",
-   "rune_devotee","rune_devotee","necropolis_ghost","necropolis_ghost","hungry_ghoul",
-   "ash_necromancer","ash_necromancer","necromancer_summoner","necromancer_summoner","defiled_crypt","defiled_crypt",
+   "restless_skeleton","wastes_bat","profane_blight","profane_blight","furious_ghoul","furious_ghoul",
+   "crypt_sentinel","crypt_sentinel","rune_devotee","necropolis_ghost","necropolis_ghost","hungry_ghoul",
+   "ash_necromancer","ash_necromancer","necromancer_summoner","defiled_crypt","crypt_sentence",
    "sepulchral_tide","sepulchral_tide","rotting_guardian","rotting_guardian","silas_undead_apostle",
   ]
  if style==WILD_DECK_STYLE:
   return [
-   "wild_wolf","squire","messenger_hawk","messenger_hawk",
-   "wild_scout","wild_scout","wild_roots","thorn_snare","wild_pack_spell",
-   "wild_ancient_ent","wild_sprout_druid","wild_roots_druid","wild_regeneration",
-   "wild_beast_druid","wild_stag","wild_swift_boar","wild_wasp",
-   "wild_badger","wild_badger","wild_elf","wild_archer","wild_guardian",
+   "wild_wolf","messenger_hawk","messenger_hawk",
+   "wild_scout","wild_scout","wild_stag","wild_stag","wild_roots","thorn_snare","wild_pack_spell",
+   "wild_ancient_ent","wild_sprout_druid","wild_sprout_druid","wild_roots_druid","wild_regeneration",
+   "wild_beast_druid","wild_swift_boar","wild_wasp",
+   "wild_badger","wild_elf","wild_archer","wild_guardian",
   ]
  var recipes := [
-  ["squire", "squire", "sentinel", "sentinel", "wall_smith", "wall_smith", "warrior", "warrior", "wall_guard", "moon_herald", "iron_stance", "iron_stance", "wall_guard", "moon_herald", "bloodblade", "antimagic_guardian", "antimagic_guardian", "generous_peasant", "generous_peasant", "bloodblade"],
-  ["dusk_scout", "dusk_scout", "raven", "raven", "lightning_rogue", "lightning_rogue", "mist_alchemist", "mist_alchemist", "moon_herald", "messenger_hawk", "shadow_step", "shadow_step", "moon_herald", "messenger_hawk", "secrets_dealer", "rooftop_leaper", "gate_watcher", "gate_watcher", "street_urchin", "street_urchin"],
-  ["mage", "mage", "aether_summoner", "aether_summoner", "runic_familiar", "eclipse_channeler", "eclipse_channeler", "conductive_bolt", "conductive_bolt", "astral_flame", "squire", "squire", "runic_familiar", "astral_flame", "fire_mage", "fire_mage", "fireball", "magic_missiles", "magic_missiles", "wizard_apprentice"],
-  ["cleric", "cleric", "dawn_goddess_statue", "dawn_goddess_statue", "dawn_oracle", "dawn_oracle", "luminary_healer", "moon_herald", "restoring_light", "moon_herald", "squire", "restoring_light", "lia_dawn_voice", "dawn_devotee", "dawn_devotee", "generous_peasant", "dawn_acolyte", "dawn_acolyte", "vigor_vow", "dawn_paladin", "generous_peasant", "dawn_paladin"],
-  ["moon_herald", "moon_herald", "generous_peasant", "generous_peasant", "farmer", "farmer", "wise_merchant", "wise_merchant", "harvest_ox", "harvest_ox", "peasant_uprising", "village_leader", "village_leader", "gate_watcher", "gate_watcher", "squire", "squire", "life_pilgrim", "life_pilgrim", "village_reconstruction"],
-  ["horde_roar", "horde_roar", "zombie_helper", "zombie_helper", "moon_werewolf", "moon_werewolf", "marsh_troll", "minotaur_brute", "minotaur_brute", "marsh_troll", "wolf", "wolf", "goblin_raider", "goblin_raider", "orc_mine_overseer", "orc_mine_overseer", "brood_fungus", "brood_fungus", "scorpion_kobold", "scorpion_kobold"]
+  ["squire", "squire", "sentinel", "sentinel", "wall_smith", "vanguard_spearman", "warrior", "warrior", "wall_guard", "moon_herald", "iron_stance", "dwarf_smith", "wall_guard", "moon_herald", "bloodblade", "antimagic_guardian", "vanguard_bastion", "generous_peasant", "valeria_implacavel", "bloodblade"],
+  ["dusk_scout", "dusk_scout", "raven", "raven", "lightning_rogue", "lightning_rogue", "mist_alchemist", "mist_alchemist", "moon_herald", "messenger_hawk", "shadow_step", "shadow_step", "moon_herald", "venom_stalker", "secrets_dealer", "rooftop_leaper", "gate_watcher", "alley_ambush", "street_urchin", "venom_rooftop"],
+  ["mage", "mage", "aether_summoner", "aether_summoner", "runic_familiar", "eclipse_channeler", "eclipse_channeler", "conductive_bolt", "conductive_bolt", "astral_flame", "squire", "grimoire_student", "runic_familiar", "astral_flame", "fire_mage", "fire_mage", "fireball", "magic_missiles", "magic_missiles", "wizard_apprentice"],
+  ["cleric", "cleric", "dawn_goddess_statue", "dawn_goddess_statue", "dawn_oracle", "dawn_oracle", "luminary_healer", "moon_herald", "restoring_light", "moon_herald", "dawn_warden", "restoring_light", "lia_dawn_voice", "dawn_devotee", "dawn_devotee", "generous_peasant", "dawn_acolyte", "dawn_acolyte", "vigor_vow", "dawn_paladin", "generous_peasant", "dawn_paladin"],
+  ["moon_herald", "bento_farmer", "generous_peasant", "generous_peasant", "farmer", "farmer", "wise_merchant", "wise_merchant", "harvest_ox", "harvest_ox", "peasant_uprising", "village_leader", "village_leader", "gate_watcher", "gallant_farmer", "squire", "messenger_hawk", "life_pilgrim", "life_pilgrim", "village_reconstruction"],
+  ["horde_roar", "horde_roar", "zombie_helper", "ruin_worg", "moon_werewolf", "moon_werewolf", "marsh_troll", "minotaur_brute", "minotaur_brute", "marsh_troll", "wolf", "orc_mine_caller", "goblin_raider", "goblin_raider", "orc_mine_overseer", "orc_mine_overseer", "brood_fungus", "scarred_troll", "scorpion_kobold", "scorpion_kobold"]
  ]
  var result: Array[String] = []
  result.assign(recipes[clampi(style,0,recipes.size()-1)])
@@ -381,26 +382,26 @@ func draw(side: int,resolve_result: bool=true) -> void:
  if p.deck.is_empty():
   p.fatigue += 1
   p.hp -= p.fatigue
-  log_event(GameLocale.text("%s sofre %d de fadiga.") % [castle_name(side).capitalize(), p.fatigue], side)
+  log_event(GameLocale.text("%s takes %d fatigue damage.") % [castle_name(side).capitalize(), p.fatigue], side)
  elif p.hand.size() < MAX_HAND_SIZE:
   p.hand.append(p.deck.pop_back())
   draw_events.append({"side":side,"key":p.hand.back()})
   if side == 0 and not opening and turn == 0 and "draw_attack" in adventure_rules.get("powers",[]):
    for unit in p.board:unit["turn_attack"] = int(unit.get("turn_attack",0)) + 1
-  log_event(GameLocale.text("%s compra %s.") % [side_name(side),GameLocale.text(CARDS[p.hand.back()].name) if side==0 and multiplayer_names.is_empty() else GameLocale.text("uma carta")], side)
+  log_event(GameLocale.text("%s: Drew %s.") % [side_name(side),GameLocale.text(CARDS[p.hand.back()].name) if side==0 and multiplayer_names.is_empty() else GameLocale.text("a card")], side)
  else:
   var key: String=p.deck.pop_back()
   draw_events.append({"side":side,"key":key,"destroyed":true})
-  log_event(GameLocale.text("%s: mão cheia, %s destruída.") % [side_name(side),GameLocale.text(CARDS[key].name) if side==0 and multiplayer_names.is_empty() else GameLocale.text("carta")], side)
+  log_event(GameLocale.text("%s: hand full, %s destroyed.") % [side_name(side),GameLocale.text(CARDS[key].name) if side==0 and multiplayer_names.is_empty() else GameLocale.text("card")], side)
  if resolve_result:check_winner()
 
 func side_name(side: int) -> String:
  if multiplayer_names.size()==2:return multiplayer_names[side]
- return GameLocale.text("Você") if side == 0 else GameLocale.text("IA")
+ return GameLocale.text("You") if side == 0 else GameLocale.text("AI")
 
 func castle_name(side: int) -> String:
- if multiplayer_names.size()==2:return GameLocale.text("castelo de %s") % multiplayer_names[side]
- return GameLocale.text("castelo aliado") if side == 0 else GameLocale.text("castelo inimigo")
+ if multiplayer_names.size()==2:return GameLocale.text("%s\'s castle") % multiplayer_names[side]
+ return GameLocale.text("allied castle") if side == 0 else GameLocale.text("enemy castle")
 
 func begin_turn() -> void:
  if opening:
@@ -415,7 +416,7 @@ func begin_turn() -> void:
   unit.max_health=maxi(1,int(unit.get("max_health",CARD_DATA[unit.key].health))-bonus)
   unit.health=clampi(int(unit.health)-bonus,1,int(unit.max_health))
   unit.resonance_bonus=0
-  log_event(GameLocale.text("Ressonância de %s termina: −%d/−%d, vida mínima 1.") % [GameLocale.text(unit.name),bonus,bonus],turn)
+  log_event(GameLocale.text("%s\'s Resonance ends: −%d/−%d, minimum 1 health.") % [GameLocale.text(unit.name),bonus,bonus],turn)
  refresh_auras()
  # Both players regain all Block charges at the start of every turn.
  for player in players:
@@ -432,11 +433,11 @@ func begin_turn() -> void:
  if turn == 0 and p.max_mana == 1 and "first_mana" in adventure_rules.get("powers",[]):
   p.mana += 1
   p.temporary_mana += 1
- log_event(GameLocale.text("Turno de %s — %d mana.") % [side_name(turn),p.mana] if multiplayer_names.size()==2 else GameLocale.text("Seu turno — %d mana.") % p.mana if turn == 0 else GameLocale.text("Turno da IA — %d mana.") % p.mana)
+ log_event(GameLocale.text("%s\'s turn — %d mana.") % [side_name(turn),p.mana] if multiplayer_names.size()==2 else GameLocale.text("Your turn — %d mana.") % p.mana if turn == 0 else GameLocale.text("AI turn — %d mana.") % p.mana)
  if second_first_turn:
   p.temporary_mana+=1
   p.mana+=1
-  log_event(GameLocale.text("%s recebe 1 mana temporária por jogar em segundo.") % side_name(turn))
+  log_event(GameLocale.text("%s: Received 1 temporary mana for going second.") % side_name(turn))
  var cultivation_events: Array=[]
  for unit in p.board:
   unit.ready = true
@@ -457,19 +458,19 @@ func begin_turn() -> void:
    unit.summoned_this_turn=true
   if unit.get("crypt_sentence",false) and unit.health>0:
    unit.health-=1
-   log_event(GameLocale.text("%s perde 1 de vida por Sentença da Cripta.") % GameLocale.text(unit.name),turn)
+   log_event(GameLocale.text("%s loses 1 life from Crypt Sentence.") % GameLocale.text(unit.name),turn)
   var max_antimagic: int=antimagic_capacity(unit)
   unit.antimagic=mini(max_antimagic,int(unit.get("antimagic",0))+1)
   if int(unit.get("rural_pride",0))>0 and neutral_field(turn):
    var pride: int=int(unit.rural_pride)
    unit.attack+=pride
-   log_event(GameLocale.text("Brio: %s ganha +%d de ataque.") % [GameLocale.text(unit.name),pride])
+   log_event(GameLocale.text("Pride: %s gains +%d attack.") % [GameLocale.text(unit.name),pride])
   if unit.get("growth", 0) > 0:
    var gain: int = unit.growth
    unit.max_health = int(unit.get("max_health", CARD_DATA[unit.key].health)) + gain
    unit.health += gain
    cultivation_events.append(unit.id)
-   log_event(GameLocale.text("%s ganha +%d de vida: %d/%d.") % [GameLocale.text(unit.name), gain, unit.health, unit.max_health])
+   log_event(GameLocale.text("%s gains +%d health: %d/%d.") % [GameLocale.text(unit.name), gain, unit.health, unit.max_health])
  for source in p.board.duplicate():
   var mining: int=int(source.get("turn_castle_damage",0))
   if source.health<=0 or mining<=0:continue
@@ -477,7 +478,7 @@ func begin_turn() -> void:
   for owner in range(2):
    var dealt: int=damage_castle(owner,mining)
    last_action.turn_castle_hits.append({"side":owner,"id":-1,"castle":true,"amount":dealt,"source":source.id})
-   log_event(GameLocale.text("Escavação de %s causa %d de dano físico ao %s.") % [GameLocale.text(source.name),dealt,castle_name(owner)],turn)
+   log_event(GameLocale.text("%s\'s Excavation deals %d physical damage to the %s.") % [GameLocale.text(source.name),dealt,castle_name(owner)],turn)
   check_winner()
   if winner!=-1:return
  for source in p.board.duplicate():
@@ -486,30 +487,30 @@ func begin_turn() -> void:
   for ally in p.board:
    if not is_same(ally,source) and ally.health>0 and (has_type(ally,CardData.CreatureType.MONSTER) or has_type(ally,CardData.CreatureType.BEAST)):
     grant_stats(ally,0,amount)
-    log_event(GameLocale.text("Esporos de %s: %s ganha +%d de vida.") % [GameLocale.text(source.name),GameLocale.text(ally.name),amount])
+    log_event(GameLocale.text("%s\'s Spores: %s gains +%d health.") % [GameLocale.text(source.name),GameLocale.text(ally.name),amount])
  for source_id in cultivation_events:
   for listener in p.board:
    var bonus: int=int(listener.get("harvest",0))
    if bonus>0 and listener.health>0:
     grant_stats(listener,bonus,bonus)
-    log_event(GameLocale.text("Colheita: %s ganha +%d/+%d por ativação de Cultivo.") % [GameLocale.text(listener.name),bonus,bonus])
+    log_event(GameLocale.text("Harvest: %s gains +%d/+%d from a Cultivate trigger.") % [GameLocale.text(listener.name),bonus,bonus])
   for listener in p.board:
    var commerce: int=int(listener.get("commerce",0))
    if commerce>0 and listener.health>0:
     p.mana+=commerce
     p.temporary_mana+=commerce
-    log_event(GameLocale.text("Comércio: %s recebe +%d mana temporária por Cultivo.") % [GameLocale.text(listener.name),commerce])
+    log_event(GameLocale.text("Trade: %s gains +%d temporary mana from Cultivate.") % [GameLocale.text(listener.name),commerce])
  # Run after readying existing units: new allies keep summoning exhaustion.
  for source in p.board.duplicate():
   var summon_key: String=String(source.get("turn_summon_key",""))
   if source.health<=0 or summon_key.is_empty():continue
   var companion: Dictionary=spawn_unit(turn,summon_key)
   if companion.is_empty():
-   log_event(GameLocale.text("Reanimar de %s: sem espaço para invocar.") % GameLocale.text(source.name),turn)
+   log_event(GameLocale.text("%s\'s Reanimate: no room to summon.") % GameLocale.text(source.name),turn)
    continue
   if not last_action.has("turn_summons"):last_action["turn_summons"]=[]
   last_action.turn_summons.append({"side":turn,"id":companion.id,"key":summon_key,"source":source.id})
-  log_event(GameLocale.text("Reanimar: %s invoca %s.") % [GameLocale.text(source.name),GameLocale.text(companion.name)],turn)
+  log_event(GameLocale.text("Reanimate: %s summons %s.") % [GameLocale.text(source.name),GameLocale.text(companion.name)],turn)
  resolve_turn_blessing(turn)
  if winner!=-1:return
  refresh_auras()
@@ -520,7 +521,7 @@ func begin_turn() -> void:
  for observer in p.board.duplicate():
   if observer.health<=0:continue
   for i in range(int(observer.get("turn_draw",0))):
-   log_event(GameLocale.text("%s: compra adicional no início do turno.") % GameLocale.text(observer.name),turn)
+   log_event(GameLocale.text("%s: extra draw at start of turn.") % GameLocale.text(observer.name),turn)
    draw(turn)
    if winner!=-1:return
 
@@ -546,7 +547,7 @@ func resolve_turn_blessing(side: int) -> void:
    var dealt:=apply_radiant_damage(target,amount)
    if not last_action.has("radiant_hits"):last_action["radiant_hits"]=[]
    last_action.radiant_hits.append({"side":1-side,"id":target.id,"castle":false,"amount":dealt,"damage_type":CardData.DamageType.RADIANT})
-   log_event(GameLocale.text("Bênção da Aurora: %s recebe %d de dano radiante.") % [GameLocale.text(target.name),dealt],side)
+   log_event(GameLocale.text("Dawn Blessing: %s takes %d radiant damage.") % [GameLocale.text(target.name),dealt],side)
   else:continue
   remove_dead()
   refresh_auras()
@@ -571,7 +572,7 @@ func perform_impulsive_attack(side: int) -> bool:
   var title: String=unit.name
   if act(side,index,target,false):
    last_action["impulsive"]=true
-   log_event(GameLocale.text("Impulsivo: %s ataca antes de encerrar o turno.") % GameLocale.text(title),side)
+   log_event(GameLocale.text("Reckless: %s attacks before the turn ends.") % GameLocale.text(title),side)
    return true
  return false
 
@@ -608,7 +609,7 @@ func end_turn(side: int) -> bool:
  for i in range(MAX_BOARD):
   if not perform_automatic_hunt(side):break
   if winner!=-1:return true
- log_event(GameLocale.text("%s encerra o turno.") % side_name(side))
+ log_event(GameLocale.text("%s: Ended the turn.") % side_name(side))
  for player in players:
   for unit in player.board:
    unit["turn_attack"]=int(unit.get("turn_attack",0))-int(unit.get("pack_turn_attack",0))
@@ -646,7 +647,7 @@ func resolve_end_turn_attack(side: int) -> void:
   var ally: Dictionary=candidates.pick_random()
   grant_stats(ally,amount,0)
   buffs.append({"side":side,"id":ally.id,"source":source.id,"castle":false,"amount":amount})
-  log_event(GameLocale.text("Forjar: %s concede +%d de ataque a %s.") % [GameLocale.text(source.name),amount,GameLocale.text(ally.name)],side)
+  log_event(GameLocale.text("Forge: %s grants +%d attack to %s.") % [GameLocale.text(source.name),amount,GameLocale.text(ally.name)],side)
  if not buffs.is_empty():last_action["end_turn_buffs"]=buffs
 
 func can_play(side: int,hand_index: int,target: int=-1,target_side: int=-1) -> bool:
@@ -666,11 +667,12 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
  var key: String=p.hand[hand_index]
  var card: Dictionary=CARDS[key]
  if int(card.get("entry_effect",0))==CardData.EntryEffect.GRANT_ROGUE_CHOICE and target>=0 and entry_choice not in ["loot","envenom"]:return false
+ if int(card.get("entry_effect",0))==CardData.EntryEffect.GRANT_SMITH_CHOICE and target>=0 and entry_choice not in ["attack","armor"]:return false
  spend_mana(p,card.cost)
  p.hand.remove_at(hand_index)
  var unit: Dictionary=spawn_unit(side,key)
  if side==0:apply_adventure_keyword(unit)
- last_action = {"kind": "summon", "side": side, "attacker": unit.id, "dead": []}
+ last_action = {"kind": "summon", "side": side, "attacker": unit.id, "card": key, "dead": []}
  match int(card.get("entry_effect",0)):
   CardData.EntryEffect.DISCOVER_SPELL:
    var options := collectible_spells(side,CardData.Faction.MAGE)
@@ -680,18 +682,39 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
   CardData.EntryEffect.BUFF_ALLY,CardData.EntryEffect.BUFF_MONSTER_UNDEAD:
    if target>=0:
     var ally: Dictionary=p.board[target]
-    var attack_bonus: int=card.get("entry_attack",0)
-    var health_bonus:=entry_health_bonus(card,ally)
-    grant_stats(ally,attack_bonus,health_bonus)
-    last_action["buff_target"]=ally.id
-    last_action["buff_attack"]=attack_bonus
-    last_action["buff_health"]=health_bonus
-    if health_bonus==0:
-     log_event(GameLocale.text("Chamado: %s concede +%d de ataque a %s.") % [GameLocale.text(card.name),attack_bonus,GameLocale.text(ally.name)])
-    elif attack_bonus!=0:
-     log_event(GameLocale.text("Chamado: %s concede +%d/+%d a %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
+    if card.get("entry_health_village_only",false):
+     var temp_attack: int=int(card.get("entry_attack",0))+(1 if unit_faction(ally)==CardData.Faction.VILLAGER else 0)
+     ally["turn_attack"]=int(ally.get("turn_attack",0))+temp_attack
+     last_action["buff_target"]=ally.id
+     last_action["buff_attack"]=temp_attack
+     last_action["buff_health"]=0
+     log_event(GameLocale.text("Call: %s grants +%d attack this turn to %s.") % [GameLocale.text(card.name),temp_attack,GameLocale.text(ally.name)])
     else:
-     log_event(GameLocale.text("Chamado: %s concede +%d de vida a %s.") % [GameLocale.text(card.name),health_bonus,GameLocale.text(ally.name)])
+     var attack_bonus: int=card.get("entry_attack",0)
+     var health_bonus:=entry_health_bonus(card,ally)
+     grant_stats(ally,attack_bonus,health_bonus)
+     last_action["buff_target"]=ally.id
+     last_action["buff_attack"]=attack_bonus
+     last_action["buff_health"]=health_bonus
+     if health_bonus==0:
+      log_event(GameLocale.text("Call: %s grants +%d attack to %s.") % [GameLocale.text(card.name),attack_bonus,GameLocale.text(ally.name)])
+     elif attack_bonus!=0:
+      log_event(GameLocale.text("Call: %s grants +%d/+%d to %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
+     else:
+      log_event(GameLocale.text("Call: %s grants +%d health to %s.") % [GameLocale.text(card.name),health_bonus,GameLocale.text(ally.name)])
+  CardData.EntryEffect.GRANT_SMITH_CHOICE:
+   if target>=0:
+    var ally: Dictionary=p.board[target]
+    if entry_choice=="attack":
+     grant_stats(ally,int(card.entry_value),0)
+     last_action["buff_target"]=ally.id
+     last_action["buff_attack"]=int(card.entry_value)
+     log_event(GameLocale.text("Call: %s grants +%d attack to %s.") % [GameLocale.text(card.name),card.entry_value,GameLocale.text(ally.name)])
+    else:
+     ally.armor+=int(card.entry_secondary)
+     last_action["buff_target"]=ally.id
+     last_action["buff_armor"]=int(card.entry_secondary)
+     log_event(GameLocale.text("Call: %s grants +%d Armor to %s.") % [GameLocale.text(card.name),card.entry_secondary,GameLocale.text(ally.name)])
   CardData.EntryEffect.GRANT_ROGUE_CHOICE:
    if target>=0:
     var ally: Dictionary=p.board[target]
@@ -700,7 +723,7 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     last_action["buff_target"]=ally.id
     last_action["granted_ability"]=entry_choice
     last_action["granted_amount"]=amount
-    log_event(GameLocale.text("Chamado: %s concede %s %d a %s.") % [GameLocale.text(card.name),GameLocale.text("Punga") if entry_choice=="loot" else GameLocale.text("Envenenar"),amount,GameLocale.text(ally.name)])
+    log_event(GameLocale.text("Call: %s grants %s %d to %s.") % [GameLocale.text(card.name),GameLocale.text("Pickpocket") if entry_choice=="loot" else GameLocale.text("Envenom"),amount,GameLocale.text(ally.name)])
   CardData.EntryEffect.WHIP_ALLY:
    if target>=0:
     var ally: Dictionary=p.board[target]
@@ -710,7 +733,7 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     last_action["buff_attack"]=int(card.entry_attack)
     last_action["whip_target"]={"side":side,"id":ally.id}
     last_action["entry_damage"]=[{"side":side,"id":ally.id,"castle":false,"amount":dealt}]
-    log_event(GameLocale.text("Chamado: %s concede +%d de ataque e causa %d de dano físico a %s.") % [GameLocale.text(card.name),card.entry_attack,dealt,GameLocale.text(ally.name)],side)
+    log_event(GameLocale.text("Call: %s grants +%d attack and deals %d physical damage to %s.") % [GameLocale.text(card.name),card.entry_attack,dealt,GameLocale.text(ally.name)],side)
     remove_dead()
   CardData.EntryEffect.ARMOR_ALLY:
    if target>=0:
@@ -718,14 +741,14 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     ally.armor+=int(card.entry_value)
     last_action["buff_target"]=ally.id
     last_action["buff_armor"]=card.entry_value
-    log_event(GameLocale.text("Chamado: %s concede +%d de Armadura a %s.") % [GameLocale.text(card.name),card.entry_value,GameLocale.text(ally.name)])
+    log_event(GameLocale.text("Call: %s grants +%d Armor to %s.") % [GameLocale.text(card.name),card.entry_value,GameLocale.text(ally.name)])
   CardData.EntryEffect.POISON_ALL_ENEMIES:
    var affected:=0
    for victim in players[1-side].board:
     if victim.health>0 and int(card.entry_value)>0 and apply_poison(victim,int(card.entry_value)):
      record_poison(1-side,victim,int(card.entry_value))
      affected+=1
-   log_event(GameLocale.text("Chamado: %s aplica Veneno %d a %d criatura(s) inimiga(s).") % [GameLocale.text(card.name),card.entry_value,affected])
+   log_event(GameLocale.text("Call: %s applies Poison %d to %d enemy creature(s).") % [GameLocale.text(card.name),card.entry_value,affected])
   CardData.EntryEffect.DAMAGE_ENEMY,CardData.EntryEffect.DAMAGE_CREATURE:
    if target>=0:
     var owner: int=1-side if target_side==-1 else target_side
@@ -733,7 +756,7 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     var dealt: int=damage(victim,int(card.entry_value))
     last_action["entry_damage"]=[{"side":owner,"id":victim.id,"castle":false,"amount":dealt}]
     if key=="wastes_spineback":last_action["entry_arrow"]=true
-    log_event(GameLocale.text("Chamado: %s causa %d de dano físico a %s.") % [GameLocale.text(card.name),dealt,GameLocale.text(victim.name)],side)
+    log_event(GameLocale.text("Call: %s deals %d physical damage to %s.") % [GameLocale.text(card.name),dealt,GameLocale.text(victim.name)],side)
     remove_dead()
   CardData.EntryEffect.DESTROY_OUTSIDER_AND_STRONGEST:
    var outsiders: Array=p.board.filter(func(ally):return ally.health>0 and ally.id!=creature_boss_id and unit_faction(ally)!=CardData.Faction.VILLAGER)
@@ -746,7 +769,7 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     if strongest.id==creature_boss_id:
      var dealt: int=damage(strongest,int(card.attack))
      bento_targets.append({"side":1-side,"id":strongest.id,"ally":false,"damage":dealt})
-     log_event(GameLocale.text("Chamado: %s causa %d de dano físico a %s (imune a destruição).") % [GameLocale.text(card.name),dealt,GameLocale.text(strongest.name)],side)
+     log_event(GameLocale.text("Call: %s deals %d physical damage to %s (immune to destruction).") % [GameLocale.text(card.name),dealt,GameLocale.text(strongest.name)],side)
     else:
      strongest.health=0
      bento_targets.append({"side":1-side,"id":strongest.id,"ally":false})
@@ -761,23 +784,20 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
   CardData.EntryEffect.TRANSFORM_INTO_ZOMBIES:
    var transformed: Array=[]
    if target>=0:
-    var ally_id: int=int(players[side].board[target].id)
-    transform_into_zombie(side,target,"silas_ally_zombie")
-    transformed.append({"side":side,"id":ally_id})
-    refresh_auras()
-   var enemy: Array=players[1-side].board
-   var strongest_index: int=-1
-   var strongest_attack: int=-1
-   for index in range(enemy.size()):
-    if not can_transform_into_zombie(enemy[index]):continue
-    var attack: int=physical_attack(enemy[index])
-    if attack>strongest_attack:
-     strongest_index=index
-     strongest_attack=attack
-   if strongest_index>=0:
-    var enemy_id: int=int(enemy[strongest_index].id)
-    transform_into_zombie(1-side,strongest_index,"silas_enemy_zombie")
+    var enemy_id: int=int(players[1-side].board[target].id)
+    transform_into_zombie(1-side,target,"silas_enemy_zombie")
     transformed.append({"side":1-side,"id":enemy_id})
+    refresh_auras()
+   var ally_candidates: Array[int]=[]
+   for index in range(players[side].board.size()):
+    var candidate: Dictionary=players[side].board[index]
+    if int(candidate.id)==int(unit.id) or not can_transform_into_zombie(candidate):continue
+    ally_candidates.append(index)
+   if not ally_candidates.is_empty():
+    var ally_index: int=ally_candidates.pick_random()
+    var ally_id: int=int(players[side].board[ally_index].id)
+    transform_into_zombie(side,ally_index,"silas_ally_zombie")
+    transformed.append({"side":side,"id":ally_id})
    if not transformed.is_empty():last_action["zombie_transforms"]=transformed
   CardData.EntryEffect.RETURN_CREATURE:
    if target>=0:
@@ -785,30 +805,32 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     var returned: Dictionary=players[owner].board.pop_at(target)
     players[owner].hand.append(returned.key)
     last_action["returned"]={"side":owner,"id":returned.id}
-    log_event(GameLocale.text("Chamado: %s devolve %s à mão do dono.") % [GameLocale.text(card.name),GameLocale.text(returned.name)],side)
+    log_event(GameLocale.text("Call: %s returns %s to its owner\'s hand.") % [GameLocale.text(card.name),GameLocale.text(returned.name)],side)
   CardData.EntryEffect.POISON_ENEMY:
    if target>=0:
     var victim: Dictionary=players[1-side].board[target]
     if apply_poison(victim,int(card.entry_value)):
      last_action["poison_target"]=victim.id
      record_poison(1-side,victim,int(card.entry_value))
-     log_event(GameLocale.text("Chamado: %s aplica Veneno %d a %s.") % [GameLocale.text(card.name),card.entry_value,GameLocale.text(victim.name)])
-    else:log_event(GameLocale.text("%s é imune a Veneno.") % GameLocale.text(victim.name))
+     log_event(GameLocale.text("Call: %s applies Poison %d to %s.") % [GameLocale.text(card.name),card.entry_value,GameLocale.text(victim.name)])
+    else:
+     last_action["poison_immune_target"]={"side":1-side,"id":victim.id}
+     log_event(GameLocale.text("%s is immune to Poison.") % GameLocale.text(victim.name))
   CardData.EntryEffect.SUMMON_AFTER_HUMAN_DEATH:
    if human_has_died():
     var companion: Dictionary=spawn_unit(side,String(card.entry_summon_key))
     if not companion.is_empty():
      last_action["spawned"]=[{"side":side,"id":companion.id,"key":companion.key}]
-     log_event(GameLocale.text("Chamado: %s invoca um Carniçal após a morte de um Humano.") % GameLocale.text(card.name))
-    else:log_event(GameLocale.text("Chamado de %s: sem espaço para o Carniçal.") % GameLocale.text(card.name))
-   else:log_event(GameLocale.text("Chamado de %s: nenhum Humano morreu nesta partida.") % GameLocale.text(card.name))
+     log_event(GameLocale.text("Call: %s summons a Ghoul after a Human dies.") % GameLocale.text(card.name))
+    else:log_event(GameLocale.text("%s\'s Call: no room for the Ghoul.") % GameLocale.text(card.name))
+   else:log_event(GameLocale.text("%s\'s Call: no Human has died this match.") % GameLocale.text(card.name))
   CardData.EntryEffect.SUMMON:
    var companion: Dictionary=spawn_unit(side,String(card.entry_summon_key))
    if not companion.is_empty():
     last_action["spawned"]=[{"side":side,"id":companion.id,"key":companion.key}]
-    log_event(GameLocale.text("Chamado: %s invoca %s.") % [GameLocale.text(card.name),GameLocale.text(companion.name)])
+    log_event(GameLocale.text("Call: %s summons %s.") % [GameLocale.text(card.name),GameLocale.text(companion.name)])
    else:
-    log_event(GameLocale.text("Chamado de %s: sem espaço para invocar.") % GameLocale.text(card.name))
+    log_event(GameLocale.text("%s\'s Call: no room to summon.") % GameLocale.text(card.name))
   CardData.EntryEffect.HEAL_ALLIES,CardData.EntryEffect.HEAL_ALLIES_AND_DAMAGE_ENEMIES:
    for ally in p.board:
     if ally.health<=0 or ally.get("wall",false):continue
@@ -818,7 +840,7 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     if undead:
      if not last_action.has("entry_damage"):last_action["entry_damage"]=[]
      last_action.entry_damage.append({"side":side,"id":ally.id,"castle":false,"amount":maxi(0,before-int(ally.health))})
-   log_event(GameLocale.text("Chamado: %s aplica Cura %d a todas as criaturas aliadas.") % [GameLocale.text(card.name),card.entry_value],side)
+   log_event(GameLocale.text("Call: %s applies Heal %d to all allied creatures.") % [GameLocale.text(card.name),card.entry_value],side)
    if card.entry_effect==CardData.EntryEffect.HEAL_ALLIES_AND_DAMAGE_ENEMIES:
     last_action["holy_nova"]=true
     last_action["damage_type"]=CardData.DamageType.RADIANT
@@ -832,7 +854,7 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
      var dealt: int=apply_radiant_damage(victim,amount)
      hits.append({"side":1-side,"id":victim.id,"castle":false,"amount":dealt,"antimagic_blocked":dealt==0 and amount>0,"damage_type":CardData.DamageType.RADIANT})
     last_action["entry_damage"]=hits
-    log_event(GameLocale.text("Chamado: %s causa %d de dano radiante aos inimigos, dobrado contra Mortos-vivos.") % [GameLocale.text(card.name),amount],side)
+    log_event(GameLocale.text("Call: %s deals %d radiant damage to enemies, doubled against Undead.") % [GameLocale.text(card.name),amount],side)
    remove_dead()
   CardData.EntryEffect.BUFF_OTHER_ALLIES:
    var recipients: Array=[]
@@ -843,8 +865,8 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
    last_action["buff_targets"]=recipients
    last_action["buff_attack"]=card.entry_attack
    last_action["buff_health"]=card.entry_health
-   log_event(GameLocale.text("Chamado: %s concede +%d/+%d a %d outros aliados.") % [GameLocale.text(card.name),card.entry_attack,card.entry_health,recipients.size()])
- log_event(GameLocale.text("%s invoca %s.") % [side_name(side), GameLocale.text(card.name)])
+   log_event(GameLocale.text("Call: %s grants +%d/+%d to %d other allies.") % [GameLocale.text(card.name),card.entry_attack,card.entry_health,recipients.size()])
+ log_event(GameLocale.text("%s: Summoned %s.") % [side_name(side), GameLocale.text(card.name)])
  refresh_auras()
  return true
 
@@ -864,7 +886,7 @@ func resolve_discovery(side: int,key: String) -> bool:
  discovery_side=-1
  discovery_options.clear()
  last_action={"kind":"discover","side":side,"dead":[]}
- log_event(GameLocale.text("%s descobre uma magia.") % side_name(side),side)
+ log_event(GameLocale.text("%s: Discovered a spell.") % side_name(side),side)
  return true
 
 static func is_undead(unit: Dictionary) -> bool:
@@ -881,7 +903,7 @@ func record_death(owner: int,unit: Dictionary) -> void:
  var id: int=int(unit.get("id",-1))
  if recorded_deaths.has(id):return
  recorded_deaths[id]=true
- log_event(GameLocale.text("%s perde %s.") % [side_name(owner),GameLocale.text(unit.name)], owner)
+ log_event(GameLocale.text("%s: Lost %s.") % [side_name(owner),GameLocale.text(unit.name)], owner)
  if int(unit.get("creature_type",-1))==CardData.CreatureType.HUMAN:human_deaths[owner]+=1
  for observer in players[owner].board:
   var amount: int=int(observer.get("soul_harvest",0))
@@ -889,7 +911,7 @@ func record_death(owner: int,unit: Dictionary) -> void:
   grant_stats(observer,amount,amount)
   if not last_action.has("soul_harvest_buffs"):last_action["soul_harvest_buffs"]=[]
   last_action.soul_harvest_buffs.append({"side":owner,"id":observer.id,"amount":amount})
-  log_event(GameLocale.text("Colher Almas: %s ganha +%d/+%d.") % [GameLocale.text(observer.name),amount,amount],owner)
+  log_event(GameLocale.text("Soul Harvest: %s gains +%d/+%d.") % [GameLocale.text(observer.name),amount,amount],owner)
  # Scavengers feed on deaths from either side. Dead sources never recover.
  for side in range(players.size()):
   for observer in players[side].board:
@@ -900,7 +922,7 @@ func record_death(owner: int,unit: Dictionary) -> void:
    observer.health+=restored
    if not last_action.has("carrion_heals"):last_action["carrion_heals"]=[]
    last_action.carrion_heals.append({"side":side,"id":observer.id,"castle":false,"amount":restored})
-   log_event(GameLocale.text("Carniceiro: %s recupera %d de vida.") % [GameLocale.text(observer.name),restored],side)
+   log_event(GameLocale.text("Carrion: %s recovers %d health.") % [GameLocale.text(observer.name),restored],side)
 
 func remove_dead() -> void:
  var replacements: Array[Dictionary]=[]
@@ -920,7 +942,7 @@ func remove_dead() -> void:
   var token:=create_board_unit(owner,replacement.key)
   if token.is_empty():continue
   players[owner].board[replacement.index]=token
-  log_event(GameLocale.text("Último Rito: %s retorna ao campo.") % GameLocale.text(token.name),owner)
+  log_event(GameLocale.text("Last Rite: %s returns to play.") % GameLocale.text(token.name),owner)
  for owner in range(players.size()):
   players[owner].board=players[owner].board.filter(func(u):return u.health>0)
 
@@ -932,13 +954,13 @@ func apply_healing(owner: int,unit: Dictionary,amount: int,source_side: int=-1) 
   last_action["undead_damage"]=true
   last_action["amount"]=dealt
   last_action["antimagic_blocked"]=dealt==0 and amount>0
-  log_event(GameLocale.text("%s recebe %d de dano mágico por Cura.") % [GameLocale.text(unit.name),dealt])
+  log_event(GameLocale.text("%s takes %d magic damage from Heal.") % [GameLocale.text(unit.name),dealt])
   if dealt>0:trigger_devotion(owner if source_side<0 else source_side)
   return 0
  var restored: int=mini(amount,int(unit.get("max_health",CARD_DATA[unit.key].health))-int(unit.health))
  unit.health+=restored
  record_heal(owner,unit,restored)
- if restored>0:log_event(GameLocale.text("%s recupera %d de vida por Cura.") % [GameLocale.text(unit.name),restored])
+ if restored>0:log_event(GameLocale.text("%s recovers %d health from Heal.") % [GameLocale.text(unit.name),restored])
  return restored
 
 static func is_poison_immune(unit: Dictionary) -> bool:
@@ -957,7 +979,7 @@ func record_poison(side: int,unit: Dictionary,amount: int,castle: bool=false) ->
  if castle or amount<=0 or unit.get("wall",false):return
  if not last_action.has("poisoned"):last_action["poisoned"]=[]
  last_action.poisoned.append({"side":side,"id":-1 if castle else unit.id,"castle":castle,"amount":amount})
- log_event(GameLocale.text("%s recebe Veneno %d.") % [GameLocale.text(unit.name),amount])
+ log_event(GameLocale.text("%s receives Poison %d.") % [GameLocale.text(unit.name),amount])
 
 func record_heal(side: int,unit: Dictionary,amount: int,castle: bool=false) -> void:
  var cleansed: int=0 if castle else int(unit.get("poison",0))+int(unit.get("bleeding",0))
@@ -965,7 +987,7 @@ func record_heal(side: int,unit: Dictionary,amount: int,castle: bool=false) -> v
  if amount<=0 and cleansed<=0:return
  if not last_action.has("healed"):last_action["healed"]=[]
  last_action.healed.append({"side":side,"id":-1 if castle else unit.id,"castle":castle,"amount":amount,"cleansed":cleansed})
- if cleansed>0:log_event(GameLocale.text("Cura remove efeitos nocivos de %s.") % GameLocale.text(unit.name))
+ if cleansed>0:log_event(GameLocale.text("Heal removes harmful effects from %s.") % GameLocale.text(unit.name))
  if amount<=0:return
  trigger_devotion(side)
 
@@ -976,7 +998,7 @@ func trigger_devotion(side: int) -> void:
   grant_stats(observer,bonus,bonus)
   if not last_action.has("devotion_buffs"):last_action["devotion_buffs"]=[]
   last_action.devotion_buffs.append({"side":side,"id":observer.id,"amount":bonus})
-  log_event(GameLocale.text("Devoção: %s ganha +%d/+%d após uma Cura aliada.") % [GameLocale.text(observer.name),bonus,bonus],side)
+  log_event(GameLocale.text("Devotion: %s gains +%d/+%d after an allied Heal.") % [GameLocale.text(observer.name),bonus,bonus],side)
 
 func attack_blockers(side: int,index: int,target: int) -> Array[int]:
  var result: Array[int]=[]
@@ -984,7 +1006,7 @@ func attack_blockers(side: int,index: int,target: int) -> Array[int]:
  if index<0 or index>=players[side].board.size():return result
  var unit: Dictionary=players[side].board[index]
  if not unit.ready or unit.get("wall",false) or has_flying(unit) or physical_attack(unit)<=0:return result
- var guards:=blockers(1-side)
+ var guards:=blockers(1-side,unit)
  if not guards.is_empty() and target not in guards:result.assign(guards)
  return result
 
@@ -1008,10 +1030,10 @@ func apply_necrotic_damage(owner: int,unit: Dictionary,amount: int) -> int:
    unit.health+=restored
    if not last_action.has("healed"):last_action["healed"]=[]
    last_action.healed.append({"side":owner,"id":unit.id,"castle":false,"amount":restored,"cleansed":0})
-   log_event(GameLocale.text("Energia necrótica: %s recupera %d de vida.") % [GameLocale.text(unit.name),restored],owner)
+   log_event(GameLocale.text("Necrotic energy: %s recovers %d health.") % [GameLocale.text(unit.name),restored],owner)
   return -restored
  var dealt: int=damage(unit,amount,true)
- log_event(GameLocale.text("%s recebe %d de dano necrótico.") % [GameLocale.text(unit.name),dealt])
+ log_event(GameLocale.text("%s takes %d necrotic damage.") % [GameLocale.text(unit.name),dealt])
  return dealt
 
 func can_necrotic_target(side: int,index: int,owner: int,target: int) -> bool:
@@ -1037,7 +1059,7 @@ func necrotic_shot(side: int,index: int,owner: int,target: int) -> bool:
    last_action["trap_stopped"]=true;last_action["amount"]=0
    remove_dead();refresh_auras();check_winner();return true
   players[owner].hp-=amount;last_action["amount"]=amount
-  log_event(GameLocale.text("Disparo Necrótico causa %d de dano ao %s.") % [amount,castle_name(owner)],side)
+  log_event(GameLocale.text("Necrotic Shot deals %d damage to the %s.") % [amount,castle_name(owner)],side)
  else:
   var victim: Dictionary=players[owner].board[target]
   last_action["necrotic_healing"]=is_undead(victim)
@@ -1065,10 +1087,15 @@ func ai_necrotic_target(side: int,index: int) -> Dictionary:
    if value>score:score=value;best={"side":owner,"index":target}
  return best
 
-func blockers(side: int) -> Array[int]:
+func blockers(side: int, attacker: Dictionary = {}) -> Array[int]:
  var result: Array[int] = []
+ var attacker_harmless: bool = attacker.get("harmless", false)
+ var attacker_atk: int = physical_attack(attacker) if attacker_harmless else 0
  for i in range(players[side].board.size()):
-  if players[side].board[i].get("block", 0) > 0 and not players[side].board[i].get("stealth",false) and not players[side].board[i].get("crypt_sentence",false):
+  var candidate: Dictionary = players[side].board[i]
+  if candidate.get("block", 0) > 0 and not candidate.get("stealth",false) and not candidate.get("crypt_sentence",false):
+   if attacker_harmless and physical_attack(candidate) > attacker_atk:
+    continue
    result.append(i)
  return result
 
@@ -1098,7 +1125,7 @@ func can_target(side: int, index: int, target: int, magical: bool = false, targe
   for j in range(foe.board.size()):
    if foe.board[j].get("reach",false) and not foe.board[j].get("stealth",false):reachers.append(j)
   return reachers.is_empty() or target in reachers
- var guards := blockers(1 - side)
+ var guards := blockers(1 - side, unit)
  return guards.is_empty() or target in guards
 
 func has_magic_target(side: int,index: int) -> bool:
@@ -1175,14 +1202,14 @@ func apply_bleeding(unit: Dictionary,amount: int,side: int) -> void:
  unit.bleeding=int(unit.get("bleeding",0))+amount
  if not last_action.has("bleeding_applied"):last_action["bleeding_applied"]=[]
  last_action.bleeding_applied.append({"side":side,"id":unit.id,"castle":false,"amount":amount})
- log_event(GameLocale.text("%s recebe Sangramento %d.") % [GameLocale.text(unit.name),amount])
+ log_event(GameLocale.text("%s receives Bleeding %d.") % [GameLocale.text(unit.name),amount])
 
 func trigger_bleeding(unit: Dictionary,side: int) -> void:
  var amount:int=int(unit.get("bleeding",0))
  if amount<=0 or unit.health<=0:return
  unit.health-=amount
  last_action["bleeding_damage"]=[{"side":side,"id":unit.id,"castle":false,"amount":amount}]
- log_event(GameLocale.text("%s sofre %d de Sangramento após agir.") % [GameLocale.text(unit.name),amount])
+ log_event(GameLocale.text("%s takes %d Bleeding damage after acting.") % [GameLocale.text(unit.name),amount])
 
 func fury(side: int, index: int) -> bool:
  if discovery_side>=0 or opening or winner != -1 or side != turn or index < 0 or index >= players[side].board.size():
@@ -1198,7 +1225,7 @@ func fury(side: int, index: int) -> bool:
  last_action = {"kind": "fury", "side": side, "attacker": unit.get("id", -1), "dead": []}
  trigger_bleeding(unit,side)
  remove_dead();refresh_auras();check_winner()
- log_event(GameLocale.text("%s usa Fúria %d: ataque agora %d, sem esgotar.") % [GameLocale.text(unit.name), unit.fury, physical_attack(unit)])
+ log_event(GameLocale.text("%s uses Fury %d: attack is now %d, without exhausting.") % [GameLocale.text(unit.name), unit.fury, physical_attack(unit)])
  return true
 
 func can_heal(side: int, index: int, target: int, target_side: int=-1, quick: bool=false) -> bool:
@@ -1237,11 +1264,11 @@ func heal(side: int, index: int, target: int, target_side: int=-1, quick: bool=f
   var restored: int=mini(amount,int(p.get("max_hp",20))-int(p.hp))
   p.hp+=restored
   record_heal(side,{},restored,true)
-  log_event(GameLocale.text("%s cura %d de vida do %s.") % [GameLocale.text(caster.name),restored,castle_name(side)])
+  log_event(GameLocale.text("%s restores %d life to the %s.") % [GameLocale.text(caster.name),restored,castle_name(side)])
  else:
   apply_healing(owner,unit,amount,side)
   if is_undead(unit):last_action.kind="magic"
- if quick:log_event(GameLocale.text("%s usa Cura Célere %d.") % [GameLocale.text(caster.name),amount],side)
+ if quick:log_event(GameLocale.text("%s uses Quick Heal %d.") % [GameLocale.text(caster.name),amount],side)
  trigger_bleeding(caster,side)
  remove_dead()
  refresh_auras()
@@ -1267,7 +1294,7 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
  if automatic_hunt:unit["end_random_attack_used"]=true
  if not magical and unit.get("stealth",false):
   unit["stealth"]=false
-  log_event(GameLocale.text("%s perde Furtivo ao atacar.") % GameLocale.text(unit.name),side)
+  log_event(GameLocale.text("%s loses Stealth by attacking.") % GameLocale.text(unit.name),side)
  last_action = {"kind": "magic" if magical else "attack", "side": side, "attacker": unit.get("id", -1), "target": -1 if target == -1 else foe.board[target].get("id", -1), "castle": target == -1, "target_side": defender_side, "dead": []}
  unit.ready = false
  unit.actions_taken=int(unit.get("actions_taken",0))+1
@@ -1291,7 +1318,7 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
     last_action["antimagic_blocked"]=true
    else:victim.rooted=true
    last_action["amount"]=0
-   log_event(GameLocale.text("%s usa Enredar em %s.") % [GameLocale.text(unit.name),GameLocale.text(victim.name)])
+   log_event(GameLocale.text("%s uses Entangle on %s.") % [GameLocale.text(unit.name),GameLocale.text(victim.name)])
   else:
    spend_mana(p,unit.magic_cost)
   if unit.get("root_power",false):pass
@@ -1305,34 +1332,34 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
     if hit.index==target:
      last_action["amount"]=hit.amount
      last_action["antimagic_blocked"]=hit.antimagic_blocked
-    log_event(GameLocale.text("Mãos Flamejantes de %s: %d de dano mágico em %s.") % [GameLocale.text(unit.name),hit.amount,GameLocale.text(victim.name)])
+    log_event(GameLocale.text("%s\'s Burning Hands: %d magic damage to %s.") % [GameLocale.text(unit.name),hit.amount,GameLocale.text(victim.name)])
   else:
    var total_magic: int = unit.magic_damage + magic_bonus(side)
    var dealt: int=total_magic if target<0 else damage(foe.board[target],total_magic,true)
    if target<0:dealt=damage_castle(1-side,dealt,true)
    last_action["amount"]=dealt
    last_action["antimagic_blocked"]=target>=0 and dealt==0 and total_magic>0
-   log_event(GameLocale.text("%s: Antimagia anula o dano mágico.") % GameLocale.text(foe.board[target].name) if last_action.antimagic_blocked else GameLocale.text("%s causa %d de dano mágico em %s.") % [GameLocale.text(unit.name),dealt,castle_name(1-side) if target<0 else GameLocale.text(foe.board[target].name)])
+   log_event(GameLocale.text("%s: Antimagic negates the magic damage.") % GameLocale.text(foe.board[target].name) if last_action.antimagic_blocked else GameLocale.text("%s deals %d magic damage to %s.") % [GameLocale.text(unit.name),dealt,castle_name(1-side) if target<0 else GameLocale.text(foe.board[target].name)])
   if not unit.get("root_power",false):trigger_resonance(side)
  elif target == -1:
   last_action["amount"]=damage_castle(1-side,physical_attack(unit))
   foe.poison=0
-  log_event(GameLocale.text("%s ataca o %s e causa %d de dano.") % [GameLocale.text(unit.name), castle_name(1-side), last_action.amount])
+  log_event(GameLocale.text("%s attacks the %s for %d damage.") % [GameLocale.text(unit.name), castle_name(1-side), last_action.amount])
   var loot: int=int(unit.get("loot",0))
   if loot>0:
-   log_event(GameLocale.text("%s ativa Punga %d.") % [GameLocale.text(unit.name),loot],side)
+   log_event(GameLocale.text("%s triggers Pickpocket %d.") % [GameLocale.text(unit.name),loot],side)
    for i in range(loot):draw(side,false)
  else:
   if defender.get("block", 0) > 0:
    defender.block -= 1
-   log_event(GameLocale.text("Bloqueio de %s consumido.") % GameLocale.text(defender.name))
+   log_event(GameLocale.text("%s spends a Block charge.") % GameLocale.text(defender.name))
   var exchange:=physical_exchange(unit,defender)
   unit.health-=exchange.received
   defender.health-=exchange.dealt
   var castle_damage: int=exchange.overflow
   if castle_damage>0:
    castle_damage=damage_castle(1-side,castle_damage)
-   log_event(GameLocale.text("Atropelar: %s causa %d de dano ao %s.") % [GameLocale.text(unit.name),castle_damage,castle_name(1-side)],side)
+   log_event(GameLocale.text("Trample: %s deals %d damage to the %s.") % [GameLocale.text(unit.name),castle_damage,castle_name(1-side)],side)
   last_action.merge({"amount":exchange.dealt,"castle_damage":castle_damage,"received":exchange.received,"absorbed":exchange.absorbed,"flight_reduction":exchange.flight_reduction,"counter_absorbed":exchange.counter_absorbed,"attack_stopped":exchange.attack_stopped,"defender_first":exchange.defender_first})
   var attack_poison: int=0 if exchange.attack_stopped else int(unit.get("envenom",0))
   if attack_poison>0 and apply_poison(defender,attack_poison):
@@ -1343,16 +1370,16 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
   if not exchange.attack_stopped:apply_bleeding(defender,int(unit.get("bleed",0)),defender_side)
   if exchange.counter>0:apply_bleeding(unit,int(defender.get("bleed",0)),side)
   if exchange.attack_stopped:
-   var reason:=GameLocale.text("Lento: %s cai antes de golpear.") % GameLocale.text(unit.name) if exchange.slow_order else GameLocale.text("Prontidão: %s derruba %s antes do golpe.") % [GameLocale.text(defender.name),GameLocale.text(unit.name)]
+   var reason:=GameLocale.text("Slow: %s fell before striking.") % GameLocale.text(unit.name) if exchange.slow_order else GameLocale.text("Readiness: %s brings down %s before the strike.") % [GameLocale.text(defender.name),GameLocale.text(unit.name)]
    log_event(reason,defender_side)
-  else:log_event(GameLocale.text("%s ataca %s: %d dano, %d recebido.") % [GameLocale.text(unit.name),GameLocale.text(defender.name),exchange.dealt,exchange.received])
+  else:log_event(GameLocale.text("%s attacks %s: %d damage dealt, %d taken.") % [GameLocale.text(unit.name),GameLocale.text(defender.name),exchange.dealt,exchange.received])
  if not magical:
   if unit.get("ephemeral",false):
    unit.health=0
-   log_event(GameLocale.text("Efêmero: %s se dissipa após atacar.") % GameLocale.text(unit.name),side)
+   log_event(GameLocale.text("Ephemeral: %s fades after attacking.") % GameLocale.text(unit.name),side)
   if target>=0 and defender.get("ephemeral",false):
    defender.health=0
-   log_event(GameLocale.text("Efêmero: %s se dissipa após defender.") % GameLocale.text(defender.name),defender_side)
+   log_event(GameLocale.text("Ephemeral: %s fades after defending.") % GameLocale.text(defender.name),defender_side)
  trigger_bleeding(unit,side)
  remove_dead()
  refresh_auras()
@@ -1370,11 +1397,11 @@ func resolve_castle_traps(owner: int,attacker: Dictionary) -> void:
   var dealt: int
   if venom>0:
    dealt=venom if apply_poison(attacker,venom,true) else 0
-   if dealt>0:log_event(GameLocale.text("Laço de Espinhos dispara: %s recebe Veneno %d persistente.") % [GameLocale.text(attacker.name),dealt],owner)
-   else:log_event(GameLocale.text("Laço de Espinhos dispara: %s é imune a Veneno.") % GameLocale.text(attacker.name),owner)
+   if dealt>0:log_event(GameLocale.text("Thorn Snare triggers: %s receives persistent Poison %d.") % [GameLocale.text(attacker.name),dealt],owner)
+   else:log_event(GameLocale.text("Thorn Snare triggers: %s is immune to Poison.") % GameLocale.text(attacker.name),owner)
   else:
    dealt=damage(attacker,int(trap.damage))
-   log_event(GameLocale.text("Emboscada dos Becos dispara: %d de dano físico em %s.") % [dealt,GameLocale.text(attacker.name)],owner)
+   log_event(GameLocale.text("Alley Ambush triggers: %d physical damage to %s.") % [dealt,GameLocale.text(attacker.name)],owner)
   if not last_action.has("trap_hits"):last_action["trap_hits"]=[]
   last_action.trap_hits.append({"side":1-owner,"id":attacker.id,"castle":false,"amount":dealt,"venom":venom>0})
  castle_traps[owner]=pending
@@ -1385,7 +1412,7 @@ func disarm_castle_traps(owner: int) -> int:
  castle_traps[owner].clear()
  if removed>0:
   last_action["disarmed_traps"]={"side":owner,"count":removed}
-  log_event(GameLocale.text("%d armadilha(s) do %s foram desarmadas.") % [removed,castle_name(owner)])
+  log_event(GameLocale.text("Disarmed %d trap(s) at the %s.") % [removed,castle_name(owner)])
  return removed
 
 func check_winner() -> void:
@@ -1550,7 +1577,7 @@ func ai_step() -> bool:
    if target<0 and entry_allows_either_side(card):
     target_owner=1
     target=entry_target(1,card,target_owner)
-   var choice: String=ai_rogue_choice(1,target) if card.entry_effect==CardData.EntryEffect.GRANT_ROGUE_CHOICE and target>=0 else ""
+   var choice: String=ai_rogue_choice(1,target) if card.entry_effect==CardData.EntryEffect.GRANT_ROGUE_CHOICE and target>=0 else (ai_smith_choice(1,target) if card.entry_effect==CardData.EntryEffect.GRANT_SMITH_CHOICE and target>=0 else "")
    if play(1,i,target,choice,target_owner if target>=0 else -1):return true
  # Fury is permanent and does not exhaust; do not sacrifice its user to bleeding.
  for i in range(p.board.size()):
@@ -1579,7 +1606,7 @@ func trigger_resonance(side: int) -> void:
   unit.resonance_bonus=int(unit.get("resonance_bonus",0))+bonus
   if not last_action.has("resonance_buffs"):last_action["resonance_buffs"]=[]
   last_action.resonance_buffs.append({"side":side,"id":unit.id,"amount":bonus})
-  log_event(GameLocale.text("Ressonância: %s ganha +%d/+%d até seu próximo turno.") % [GameLocale.text(unit.name),bonus,bonus],side)
+  log_event(GameLocale.text("Resonance: %s gains +%d/+%d until your next turn.") % [GameLocale.text(unit.name),bonus,bonus],side)
 
 func magic_bonus(side: int) -> int:
  var total := 0
@@ -1618,10 +1645,14 @@ func can_cast(side: int, hand_index: int, target_side: int, target: int) -> bool
     for creature in players[owner].board:
      if creature.health>0 and not creature.get("spell_immune",false) and not has_type(creature,CardData.CreatureType.ARTIFACT) and (owner!=side or is_undead(creature)):return true
    return false
+  CardData.SpellEffect.PROFANE_BLIGHT:
+   if target<0 or target>=players[target_side].board.size():return false
+   var victim_pb: Dictionary=players[target_side].board[target]
+   return victim_pb.health>0 and not victim_pb.get("stealth",false) and not victim_pb.get("spell_immune",false) and not has_type(victim_pb,CardData.CreatureType.ARTIFACT) and (target_side!=side or is_undead(victim_pb))
   CardData.SpellEffect.CASTLE_TRAP,CardData.SpellEffect.VENOM_TRAP:
    return target_side==side and target==-1
   CardData.SpellEffect.GRANT_PACK:
-   return target_side==side and target==-1 and players.any(func(player):return player.board.any(func(creature):return creature.health>0 and not creature.get("spell_immune",false)))
+   return target_side==side and target==-1 and players[side].board.any(func(creature):return creature.health>0 and not creature.get("spell_immune",false))
   CardData.SpellEffect.ROOTS:
    return target_side==1-side and target>=0
   CardData.SpellEffect.NATURE_REGEN:
@@ -1685,10 +1716,10 @@ func cast_multiple(side: int,hand_index: int,targets: Array) -> bool:
   var dealt: int=amount if is_castle else damage(victim,amount,true)
   if is_castle:players[target.side].hp-=dealt
   last_action.missile_hits.append({"side":target.side,"id":-1 if is_castle else victim.id,"castle":is_castle,"amount":dealt,"antimagic_blocked":not is_castle and dealt==0 and amount>0})
-  log_event(GameLocale.text("Míssil atinge %s: %d de dano mágico.") % [castle_name(target.side) if is_castle else GameLocale.text(victim.name),dealt])
+  log_event(GameLocale.text("Missile hits %s for %d magic damage.") % [castle_name(target.side) if is_castle else GameLocale.text(victim.name),dealt])
  trigger_resonance(side)
  remove_dead();refresh_auras();check_winner()
- log_event(GameLocale.text("%s conjura Mísseis Mágicos em dois alvos.") % side_name(side))
+ log_event(GameLocale.text("%s: Cast Magic Missiles at two targets.") % side_name(side))
  return true
 
 func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice: int=0) -> bool:
@@ -1749,17 +1780,26 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
      if creature.health<=0 or creature.get("spell_immune",false) or has_type(creature,CardData.CreatureType.ARTIFACT) or (owner==side and not is_undead(creature)):continue
      var result: int=apply_necrotic_damage(owner,creature,amount)
      if not is_undead(creature):last_action.area_hits.append({"side":owner,"id":creature.id,"castle":false,"amount":maxi(0,result),"antimagic_blocked":result==0})
+  CardData.SpellEffect.PROFANE_BLIGHT:
+   var base_amount: int=int(card.spell_value)+magic_bonus(side)
+   var doubled: bool=int(unit.get("heal_amount",0))>0 or int(unit.get("quick_heal_amount",0))>0 or int(unit.get("devotion",0))>0
+   var amount: int=base_amount*(2 if doubled else 1)
+   last_action["damage_type"]=CardData.DamageType.NECROTIC
+   last_action["necrotic_healing"]=is_undead(unit)
+   last_action["blight_doubled"]=doubled
+   var result: int=apply_necrotic_damage(target_side,unit,amount)
+   last_action["amount"]=maxi(0,result)
+   last_action["antimagic_blocked"]=result==0 and not is_undead(unit)
   CardData.SpellEffect.CASTLE_TRAP:
    castle_traps[side].append({"remaining":trap_choice,"damage":int(card.spell_value)})
   CardData.SpellEffect.VENOM_TRAP:
    castle_traps[side].append({"remaining":trap_choice,"venom":int(card.spell_value)})
   CardData.SpellEffect.GRANT_PACK:
    last_action["buffs"]=[]
-   for owner in range(players.size()):
-    for creature in players[owner].board:
-     if creature.health<=0 or creature.get("spell_immune",false):continue
-     creature.pack=int(creature.get("pack",0))+1
-     last_action.buffs.append({"side":owner,"id":creature.id,"castle":false,"amount":1})
+   for creature in players[side].board:
+    if creature.health<=0 or creature.get("spell_immune",false):continue
+    creature.pack=int(creature.get("pack",0))+1
+    last_action.buffs.append({"side":side,"id":creature.id,"castle":false,"amount":1})
   CardData.SpellEffect.ROOTS:
    var dealt: int=damage(unit,spell_damage(side,card,unit),true)
    last_action["amount"]=dealt
@@ -1782,7 +1822,7 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
     if victim.get("spell_immune",false):continue
     var dealt: int=damage(victim,total,true)
     last_action.area_hits.append({"side":1-side,"id":victim.id,"castle":false,"amount":dealt,"antimagic_blocked":dealt==0 and total>0})
-    if dealt==0 and total>0:log_event(GameLocale.text("%s: Antimagia anula a magia.") % GameLocale.text(victim.name))
+    if dealt==0 and total>0:log_event(GameLocale.text("%s: Antimagic negates the spell.") % GameLocale.text(victim.name))
   CardData.SpellEffect.RECONSTRUCT:
    if target<0:
     var restored: int=mini(card.spell_secondary,int(p.get("max_hp",20))-int(p.hp))
@@ -1806,8 +1846,8 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
    if target<0:players[target_side].hp-=dealt
    last_action["amount"]=dealt
    last_action["antimagic_blocked"]=dealt==0 and total>0
-   log_event(GameLocale.text("%s causa %d de dano mágico em %s.") % [GameLocale.text(card.name),dealt,castle_name(target_side) if target<0 else GameLocale.text(unit.name)])
-   if last_action.antimagic_blocked:log_event(GameLocale.text("%s: Antimagia anula a magia.") % GameLocale.text(unit.name))
+   log_event(GameLocale.text("%s deals %d magic damage to %s.") % [GameLocale.text(card.name),dealt,castle_name(target_side) if target<0 else GameLocale.text(unit.name)])
+   if last_action.antimagic_blocked:log_event(GameLocale.text("%s: Antimagic negates the spell.") % GameLocale.text(unit.name))
   CardData.SpellEffect.VIGOR:
    unit.vigor = true
    unit.granted_vigor=true
@@ -1829,21 +1869,23 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
  if card.spell_effect==CardData.SpellEffect.DESTROY_HIGHEST_HP:
   var s: Dictionary=last_action.get("sentenced",{})
   if not s.is_empty():
-   log_event(GameLocale.text("%s conjura %s e destrói %s.") % [side_name(side),GameLocale.text(card.name),GameLocale.text(s.name)],side)
+   log_event(GameLocale.text("%s casts %s and destroys %s.") % [side_name(side),GameLocale.text(card.name),GameLocale.text(s.name)],side)
  elif card.spell_effect==CardData.SpellEffect.SANDSTORM:
-  log_event(GameLocale.text("%s conjura %s: %d de dano mágico a ambos os castelos e às criaturas fora dos Ermos.") % [side_name(side),GameLocale.text(card.name),int(card.spell_value)+magic_bonus(side)],side)
+  log_event(GameLocale.text("%s: Cast %s for %d magic damage to both castles and all creatures outside the Wastes.") % [side_name(side),GameLocale.text(card.name),int(card.spell_value)+magic_bonus(side)],side)
  elif card.spell_effect==CardData.SpellEffect.SEPULCHRAL_TIDE:
-  log_event(GameLocale.text("%s conjura %s: energia necrótica atinge os inimigos e restaura Mortos-vivos dos dois lados.") % [side_name(side),GameLocale.text(card.name)],side)
+  log_event(GameLocale.text("%s: Cast %s, harming enemies and restoring Undead on both sides.") % [side_name(side),GameLocale.text(card.name)],side)
+ elif card.spell_effect==CardData.SpellEffect.PROFANE_BLIGHT:
+  log_event(GameLocale.text("%s: Cast %s on %s for %d necrotic damage%s.") % [side_name(side),GameLocale.text(card.name),GameLocale.text(unit.name),int(last_action.get("amount",0)),GameLocale.text(" (doubled)") if last_action.get("blight_doubled",false) else ""],side)
  elif card.spell_effect==CardData.SpellEffect.GRANT_PACK:
-  log_event(GameLocale.text("%s concede Matilha 1 às criaturas de ambos os lados.") % side_name(side),side)
+  log_event(GameLocale.text("%s: Granted Pack 1 to allied creatures.") % side_name(side),side)
  elif card.spell_effect==CardData.SpellEffect.RUIN_ROAR:
-  log_event(GameLocale.text("%s conjura %s: Monstros aliados ganham +%d de ataque%s até o fim do turno.") % [side_name(side),GameLocale.text(card.name),card.spell_value,GameLocale.text(" e Impulsivo") if int(card.get("spell_secondary",0))>0 else ""])
+  log_event(GameLocale.text("%s: Cast %s, giving allied Monsters +%d attack%s until end of turn.") % [side_name(side),GameLocale.text(card.name),card.spell_value,GameLocale.text(" and Reckless") if int(card.get("spell_secondary",0))>0 else ""])
  elif card.spell_effect==CardData.SpellEffect.AREA_ARCANE:
-  log_event(GameLocale.text("%s conjura %s: %d de dano mágico a todas as criaturas inimigas.") % [side_name(side),GameLocale.text(card.name),card.spell_value+magic_bonus(side)])
+  log_event(GameLocale.text("%s: Cast %s for %d magic damage to all enemy creatures.") % [side_name(side),GameLocale.text(card.name),card.spell_value+magic_bonus(side)])
  elif card.spell_effect==CardData.SpellEffect.CARAVAN_RAID:
-  var theft: String=GameLocale.text(" e rouba %d de ouro") % last_action.gold_stolen if last_action.gold_stolen>0 else ""
-  log_event(GameLocale.text("%s causa %d de dano ao seu castelo%s.") % [GameLocale.text(card.name),last_action.amount,theft],side)
- else:log_event(GameLocale.text("%s conjura %s em %s.") % [side_name(side),GameLocale.text(card.name),castle_name(target_side) if target<0 else GameLocale.text(unit.name)])
+  var theft: String=GameLocale.text(" and steals %d gold") % last_action.gold_stolen if last_action.gold_stolen>0 else ""
+  log_event(GameLocale.text("%s deals %d damage to your castle%s.") % [GameLocale.text(card.name),last_action.amount,theft],side)
+ else:log_event(GameLocale.text("%s: Cast %s on %s.") % [side_name(side),GameLocale.text(card.name),castle_name(target_side) if target<0 else GameLocale.text(unit.name)])
  check_winner()
  return true
 
@@ -1872,6 +1914,17 @@ func ai_spell_target(hand_index: int) -> Dictionary:
    var sc: int=physical_attack(players[0].board[i])*2+int(players[0].board[i].health)
    if sc>best_score:best_score=sc;best_i=i
   return {"side":0,"index":best_i} if best_i>=0 and best_score>=6 else {}
+ if card.spell_effect==CardData.SpellEffect.PROFANE_BLIGHT:
+  var best_pb: Dictionary={};var best_pb_score: int=0
+  var base_pb: int=int(card.spell_value)+magic_bonus(1)
+  for side_pb in range(2):
+   for t_pb in range(players[side_pb].board.size()):
+    if not can_cast(1,hand_index,side_pb,t_pb):continue
+    var v_pb: Dictionary=players[side_pb].board[t_pb]
+    var doubled_pb: bool=int(v_pb.get("heal_amount",0))>0 or int(v_pb.get("quick_heal_amount",0))>0 or int(v_pb.get("devotion",0))>0
+    var sc_pb: int=necrotic_target_score(1,side_pb,v_pb,base_pb*(2 if doubled_pb else 1))
+    if sc_pb>best_pb_score:best_pb_score=sc_pb;best_pb={"side":side_pb,"index":t_pb}
+  return best_pb
  if card.spell_effect==CardData.SpellEffect.SEPULCHRAL_TIDE:
   if not can_cast(1,hand_index,1,-1):return {}
   var score: int=0
@@ -1899,9 +1952,9 @@ func ai_spell_target(hand_index: int) -> Dictionary:
    CardData.SpellEffect.NATURE_REGEN:
     score=maxi(0,int(unit.get("max_health",unit.health))-int(unit.health))*2+2
    CardData.SpellEffect.GRANT_PACK:
-    var friendly_beasts: int=p.board.filter(func(v):return has_type(v,CardData.CreatureType.BEAST)).size()
-    var enemy_beasts: int=players[0].board.filter(func(v):return has_type(v,CardData.CreatureType.BEAST)).size()
-    score=maxi(0,(friendly_beasts-enemy_beasts)*3+p.board.size()-players[0].board.size())
+    var eligible_allies: Array=p.board.filter(func(v):return v.health>0 and not v.get("spell_immune",false))
+    var friendly_beasts: int=eligible_allies.filter(func(v):return has_type(v,CardData.CreatureType.BEAST)).size()
+    score=friendly_beasts*3+eligible_allies.size()
    CardData.SpellEffect.RUIN_ROAR:
     for ally in p.board:
      if ally.health>0 and ally.ready and not ally.get("wall",false) and has_type(ally,CardData.CreatureType.MONSTER):score+=int(card.spell_value)*3
@@ -1945,11 +1998,18 @@ static func has_flying(unit: Dictionary) -> bool:
 
 static func physical_attack(unit: Dictionary, health_lost: int=0) -> int:
  var attack:=attack_value(unit)
- return maxi(attack,int(unit.health)-health_lost) if unit.get("vigor",false) else attack
+ return maxi(0,int(unit.health)-health_lost) if unit.get("vigor",false) else attack
 
 static func defense_attack(unit: Dictionary) -> int:
  if unit.get("crypt_sentence",false):return 0
  return physical_attack(unit)
+
+static func apply_combat_keyword(unit: Dictionary,keyword: String) -> bool:
+ if keyword in ["first_strike","first_counter"] and unit.get("slow",false):
+  unit["slow"]=false
+  return false
+ unit[keyword]=true
+ return true
 
 static func physical_exchange(attacker: Dictionary,defender: Dictionary) -> Dictionary:
  var attacker_slow: bool=attacker.get("slow",false)
@@ -2009,7 +2069,7 @@ func mulligan(side: int, indices: Array) -> bool:
  p.deck.shuffle()
  mulligan_rounds[side]+=1
  mulligan_done[side]=mulligan_rounds[side]>=mulligan_limit(side)
- log_event(GameLocale.text("%s troca %d carta(s) no mulligan.") % [side_name(side),indices.size()], side)
+ log_event(GameLocale.text("%s: Replaced %d card(s) in the mulligan.") % [side_name(side),indices.size()], side)
  if mulligan_done[0] and mulligan_done[1]:
   opening=false
   turn=first_player
@@ -2032,7 +2092,7 @@ func resolve_poison(side: int) -> void:
    unit.health-=charges
    unit.poison=int(unit.get("persistent_poison",0))
    ticks.append({"side":side,"id":unit.get("id",-1),"castle":false,"amount":charges})
-   log_event(GameLocale.text("%s perde %d de vida por Veneno%s.") % [GameLocale.text(unit.name),charges,GameLocale.text(" e ainda tem Veneno %d persistente") % unit.poison if unit.poison>0 else ""])
+   log_event(GameLocale.text("%s loses %d health to Poison%s.") % [GameLocale.text(unit.name),charges,GameLocale.text(" and still has persistent Poison %d") % unit.poison if unit.poison>0 else ""])
  # Damage resolves together: death triggers cannot save another poisoned victim.
  last_action={"kind":"poison" if not ticks.is_empty() else "turn_end","side":side,"ticks":ticks,"dead":[]}
  remove_dead()
@@ -2048,15 +2108,15 @@ func resolve_regeneration(side: int) -> void:
   unit.health+=restored
   if not last_action.has("regenerated"):last_action["regenerated"]=[]
   last_action.regenerated.append({"side":side,"id":unit.id,"castle":false,"amount":restored})
-  log_event(GameLocale.text("Regeneração: %s recupera %d de vida.") % [GameLocale.text(unit.name),restored],side)
+  log_event(GameLocale.text("Regeneration: %s recovers %d health.") % [GameLocale.text(unit.name),restored],side)
  remove_dead()
  refresh_auras()
  check_winner()
 
 static func entry_target_side(side: int,card: Dictionary) -> int:
  match int(card.get("entry_effect",0)):
-  CardData.EntryEffect.BUFF_ALLY,CardData.EntryEffect.ARMOR_ALLY,CardData.EntryEffect.BUFF_MONSTER_UNDEAD,CardData.EntryEffect.GRANT_ROGUE_CHOICE,CardData.EntryEffect.WHIP_ALLY,CardData.EntryEffect.TRANSFORM_INTO_ZOMBIES:return side
-  CardData.EntryEffect.POISON_ENEMY,CardData.EntryEffect.DAMAGE_ENEMY,CardData.EntryEffect.RETURN_CREATURE,CardData.EntryEffect.DAMAGE_CREATURE:return 1-side
+  CardData.EntryEffect.BUFF_ALLY,CardData.EntryEffect.ARMOR_ALLY,CardData.EntryEffect.BUFF_MONSTER_UNDEAD,CardData.EntryEffect.GRANT_ROGUE_CHOICE,CardData.EntryEffect.WHIP_ALLY:return side
+  CardData.EntryEffect.POISON_ENEMY,CardData.EntryEffect.DAMAGE_ENEMY,CardData.EntryEffect.RETURN_CREATURE,CardData.EntryEffect.DAMAGE_CREATURE,CardData.EntryEffect.TRANSFORM_INTO_ZOMBIES:return 1-side
  return -1
 
 static func entry_allows_either_side(card: Dictionary) -> bool:
@@ -2084,7 +2144,6 @@ func entry_valid_targets(side: int,card: Dictionary,owner: int=-1) -> Array:
  for i in range(players[owner].board.size()):
   var target: Dictionary=players[owner].board[i]
   if target.health<=0 or target.get("stealth",false):continue
-  if int(card.get("entry_effect",0))==CardData.EntryEffect.POISON_ENEMY and is_poison_immune(target):continue
   if returns_creature and target.id==creature_boss_id:continue
   if int(card.get("entry_effect",0))==CardData.EntryEffect.BUFF_ALLY and card.get("entry_human_only",false) and not has_type(target,CardData.CreatureType.HUMAN):continue
   if int(card.get("entry_effect",0))==CardData.EntryEffect.BUFF_MONSTER_UNDEAD and not (has_type(target,CardData.CreatureType.MONSTER) or has_type(target,CardData.CreatureType.UNDEAD)):continue
@@ -2118,13 +2177,13 @@ func spawn_unit(side: int,key: String) -> Dictionary:
    if observer.health<=0 or bonus<=0:continue
    observer["turn_attack"]=int(observer.get("turn_attack",0))+bonus
    observer["pack_turn_attack"]=int(observer.get("pack_turn_attack",0))+bonus
-   log_event(GameLocale.text("Matilha: %s recebe +%d de ataque até o fim do turno.") % [GameLocale.text(observer.name),bonus],side)
+   log_event(GameLocale.text("Pack: %s gains +%d attack until end of turn.") % [GameLocale.text(observer.name),bonus],side)
  players[side].board.append(unit)
  refresh_auras()
  unit.ready=unit.get("swift",false)
  if unit.get("wounded_entry",false):
   unit.health=1
-  log_event(GameLocale.text("Ferido: %s é invocado com 1/%d de vida.") % [GameLocale.text(unit.name),unit.max_health],side)
+  log_event(GameLocale.text("Wounded: %s is summoned with 1/%d health.") % [GameLocale.text(unit.name),unit.max_health],side)
  return unit
 
 func can_transform_into_zombie(unit: Dictionary) -> bool:
@@ -2135,12 +2194,17 @@ func transform_into_zombie(side: int,index: int,key: String) -> void:
  var original: Dictionary=board[index]
  var zombie:=create_board_unit(side,key)
  board[index]=zombie
- log_event(GameLocale.text("Chamado: %s se transforma em %s 2/2.") % [GameLocale.text(original.name),GameLocale.text(zombie.name)],side)
+ log_event(GameLocale.text("Call: %s transforms into a 2/2 %s.") % [GameLocale.text(original.name),GameLocale.text(zombie.name)],side)
+
+func ai_smith_choice(side: int,target: int) -> String:
+ var ally: Dictionary=players[side].board[target]
+ if ally.get("wall",false) or ally.get("block",0)>0:return "armor"
+ return "attack"
 
 func ai_rogue_choice(side: int,target: int) -> String:
  var ally: Dictionary=players[side].board[target]
  if ally.get("wall",false):return "envenom"
- if players[side].hand.size()<MAX_HAND_SIZE and not players[side].deck.is_empty() and (has_flying(ally) or blockers(1-side).is_empty()):return "loot"
+ if players[side].hand.size()<MAX_HAND_SIZE and not players[side].deck.is_empty() and (has_flying(ally) or blockers(1-side,ally).is_empty()):return "loot"
  return "envenom"
 
 func entry_target(side: int,card: Dictionary,owner: int=-1) -> int:
@@ -2158,15 +2222,17 @@ func entry_target(side: int,card: Dictionary,owner: int=-1) -> int:
     value=dealt*3+physical_attack(ally)+(12 if dealt>=int(ally.health) else 0)
     if owner==side:value=-value if dealt>0 else 0
    CardData.EntryEffect.POISON_ENEMY:
-    var poison: int=int(ally.get("poison",0))+int(card.entry_value)
-    value=physical_attack(ally)*2+ally.armor+(12 if ally.health<=poison else 0)
+    if is_poison_immune(ally):value=-100
+    else:
+     var poison: int=int(ally.get("poison",0))+int(card.entry_value)
+     value=physical_attack(ally)*2+ally.armor+(12 if ally.health<=poison else 0)
    CardData.EntryEffect.GRANT_ROGUE_CHOICE:
     value=ally.health+(5 if ally.ready else 0)+(5 if has_flying(ally) else 0)-(8 if ally.get("wall",false) else 0)
    CardData.EntryEffect.WHIP_ALLY:
     var dealt: int=maxi(0,int(card.entry_value)-int(ally.get("armor",0)))
     value=int(card.entry_attack)*4+physical_attack(ally)+(3 if ally.ready else 0)-dealt*3-(100 if dealt>=int(ally.health) else 0)
    CardData.EntryEffect.TRANSFORM_INTO_ZOMBIES:
-    value=-2*physical_attack(ally)-int(ally.health)
+    value=2*physical_attack(ally)+int(ally.health)+int(ally.get("cost",0))
    CardData.EntryEffect.RETURN_CREATURE:
     value=2*physical_attack(ally)+ally.health+ally.cost if owner!=side else 2*(int(ally.max_health)-int(ally.health))+int(ally.get("poison",0))-int(ally.cost)
    CardData.EntryEffect.ARMOR_ALLY:
@@ -2315,7 +2381,7 @@ func dragon_breath(side: int,index: int,kind: String,target: int) -> bool:
   last_action["cone_targets"]=[{"side":owner,"id":-1,"castle":true}]
   players[owner].hp-=6
   last_action.area_hits.append({"side":owner,"id":-1,"castle":true,"amount":6})
-  log_event(GameLocale.text("Sopro Ácido: 6 de dano ao castelo."),side)
+  log_event(GameLocale.text("Acid Breath: 6 damage to the castle."),side)
  else:
   last_action["cone_targets"]=[]
   for at in dragon_breath_targets(owner,target):
@@ -2328,7 +2394,7 @@ func dragon_breath(side: int,index: int,kind: String,target: int) -> bool:
    else:
     var amount: int=damage(victim,3,true)
     last_action.area_hits.append({"side":owner,"id":victim.id,"castle":false,"amount":amount})
-  log_event(GameLocale.text("%s: %s em até três criaturas consecutivas.") % [GameLocale.text("Sopro Venenoso") if kind=="poison" else GameLocale.text("Sopro Ácido"),GameLocale.text("Veneno 2") if kind=="poison" else GameLocale.text("3 de dano mágico")],side)
+  log_event(GameLocale.text("%s: %s to up to three adjacent creatures.") % [GameLocale.text("Poison Breath") if kind=="poison" else GameLocale.text("Acid Breath"),GameLocale.text("Poison 2") if kind=="poison" else GameLocale.text("3 magic damage")],side)
  trigger_resonance(side)
  trigger_bleeding(actor,side)
  remove_dead();refresh_auras();check_winner()
@@ -2349,7 +2415,7 @@ func apply_adventure_opening_powers() -> void:
   var spells:=collectible_spells(0)
   if not spells.is_empty():
    var key: String=spells.pick_random();players[0].hand.append(key)
-   log_event(GameLocale.text("Truque na manga: %s foi adicionada à sua mão apenas neste combate.") % CARD_DATA[key].display_title(),0)
+   log_event(GameLocale.text("Trick Up Your Sleeve: %s was added to your hand for this battle only.") % CARD_DATA[key].display_title(),0)
  if has_adventure_power("starting_allies"):
   var creatures: Array=[]
   for key in CARD_DATA:
@@ -2358,7 +2424,7 @@ func apply_adventure_opening_powers() -> void:
   if not creatures.is_empty():
    for i in range(2):
     var unit: Dictionary=spawn_unit(0,creatures.pick_random())
-    if not unit.is_empty():log_event(GameLocale.text("Companhia inesperada invoca %s gratuitamente.") % GameLocale.text(unit.name),0)
+    if not unit.is_empty():log_event(GameLocale.text("Unexpected Company summons %s for free.") % GameLocale.text(unit.name),0)
 
 func apply_adventure_keyword(unit: Dictionary) -> void:
  if not has_adventure_power("first_three_keywords") or adventure_creatures_played>=2:return
@@ -2377,8 +2443,8 @@ func apply_adventure_keyword(unit: Dictionary) -> void:
   unit["adventure_flag_"+chosen]=true
   if chosen=="swift":unit.ready=true
  unit["adventure_keyword"]=chosen
- var title: String={"envenom":GameLocale.text("Envenenar 1"),"antimagic":GameLocale.text("Antimagia 1"),"flying":GameLocale.text("Voo"),"swift":GameLocale.text("Disparada"),"trample":GameLocale.text("Atropelar"),"reach":GameLocale.text("Alcance")}[chosen]
- log_event(GameLocale.text("Dons do destino: %s recebe %s neste combate (%d/2).") % [GameLocale.text(unit.name),title,adventure_creatures_played],0)
+ var title: String={"envenom":GameLocale.text("Envenom 1"),"antimagic":GameLocale.text("Antimagic 1"),"flying":GameLocale.text("Flying"),"swift":GameLocale.text("Charge"),"trample":GameLocale.text("Trample"),"reach":GameLocale.text("Reach")}[chosen]
+ log_event(GameLocale.text("Gifts of Fate: %s gains %s for this battle (%d/2).") % [GameLocale.text(unit.name),title,adventure_creatures_played],0)
 
 func damage_castle(side: int,amount: int,magical: bool=false) -> int:
  var armor: int=0 if magical else int(players[side].get("armor",0))

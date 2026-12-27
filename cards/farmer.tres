@@ -12,5 +12,5 @@ No início do seu turno,
 ganhe +1 de vida atual e máxima."
 artwork = ExtResource("2")
 growth = 1
-lore = "Todo dia ele planta. Um dia a batalha acaba e alguém precisa colher."
-title = "Fazendeiro"
+lore = "Every day he plants. One day the battle will end and someone will have to harvest."
+title = "Farmer"

@@ -1,16 +1,18 @@
 extends Control
 const Music=preload("res://scripts/core/game_music.gd")
-const Profile=preload("res://scripts/aventura/adventure_profile.gd")
-const State=preload("res://scripts/aventura/adventure_state.gd")
+const Profile=preload("res://scripts/adventure/adventure_profile.gd")
+const State=preload("res://scripts/adventure/adventure_state.gd")
 const Match=preload("res://scripts/core/match.gd")
 const CardScene=preload("res://scenes/card_model.tscn")
 const ArtViewer=preload("res://scripts/ui/art_viewer.gd")
 const TitleFont=preload("res://assets/fonts/card_title_font.tres")
 const Names=preload("res://scripts/core/faction_names.gd")
-const Save=preload("res://scripts/aventura/adventure_save.gd")
+const Save=preload("res://scripts/adventure/adventure_save.gd")
 const WASTES_RAIDERS_ART="res://assets/ui/adventure-wastes-raiders.webp"
 const WASTES_SALVAGE_ART="res://assets/ui/adventure-wastes-salvage.webp"
 const WASTES_GAMBLER_ART="res://assets/ui/adventure-wastes-gambler.webp"
+const WASTES_SANDSTORM_ART="res://assets/ui/adventure-wastes-sandstorm.webp"
+const WASTES_ALTAR_ART="res://assets/ui/adventure-wastes-altar.webp"
 const ChinjorinBowl=preload("res://scripts/core/chinjorin_bowl.gd")
 const Chinjorin=State.Chinjorin
 const CHINJORIN_DICE_SOUND=preload("res://assets/audio/chinjorin_dice.ogg")
@@ -129,7 +131,7 @@ func action(value: String,callback: Callable,icon_name: String="",parent: Contro
 func card_label(key: String) -> String:
 	var c=Match.CARD_DATA[key]
 	var rules: String=" · ".join(c.ability_entries().map(func(entry):return entry.get("summary",entry.name)))
-	return "%s · %s · Mana %d · %d/%d\n%s%s" % [c.display_title(),Names.name_for(c.faction),c.cost,c.attack,c.health,GameLocale.text("Sem habilidades") if rules.is_empty() else rules,GameLocale.text("\nExclusivo da aventura") if c.adventure_only else ""]
+	return "%s · %s · Mana %d · %d/%d\n%s%s" % [c.display_title(),Names.name_for(c.faction),c.cost,c.attack,c.health,GameLocale.text("No abilities") if rules.is_empty() else rules,GameLocale.text("\nAdventure exclusive") if c.adventure_only else ""]
 func render() -> void:
 	stop_intro_typing()
 	if run.phase in ["victory","defeat","abandoned"] and not run.xp_settled:run.settle_xp(run.phase)
@@ -152,7 +154,7 @@ func render() -> void:
 		add_merchant_identity(header,run.expedition_merchant(run.shop_step))
 		add_market_wallet(header)
 	else:
-		var hud=preload("res://scripts/aventura/adventure_hud.gd").new();hud.configure(run);hud.progress_requested.connect(show_progress);header.add_child(hud)
+		var hud=preload("res://scripts/adventure/adventure_hud.gd").new();hud.configure(run);hud.progress_requested.connect(show_progress);header.add_child(hud)
 	if run.has_stored_healing_potion():add_stored_potion_button(header)
 	var spacer:=Control.new();spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL;header.add_child(spacer)
 	if run.phase!="shop":
@@ -160,10 +162,10 @@ func render() -> void:
 		if not run.is_wastes():title.add_theme_font_override("font",TitleFont)
 		title.add_theme_font_size_override("font_size",28);title.modulate=Color("ead09a");header.add_child(title)
 	else:add_leave_market(header)
-	var deck_button:=Button.new();deck_button.name="AdventureDeckToggle";deck_button.icon=preload("res://assets/ui/deck-toggle-icon.svg");deck_button.expand_icon=true;deck_button.add_theme_constant_override("icon_max_width",36);deck_button.text=str(run.deck.size());deck_button.tooltip_text=GameLocale.text("Ocultar deck") if deck_open else GameLocale.text("Mostrar deck");deck_button.custom_minimum_size=Vector2(96,54);deck_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER;deck_button.pressed.connect(toggle_deck);header.add_child(deck_button)
+	var deck_button:=Button.new();deck_button.name="AdventureDeckToggle";deck_button.icon=preload("res://assets/ui/deck-toggle-icon.svg");deck_button.expand_icon=true;deck_button.add_theme_constant_override("icon_max_width",36);deck_button.text=str(run.deck.size());deck_button.tooltip_text=GameLocale.text("Hide deck") if deck_open else GameLocale.text("Show deck");deck_button.custom_minimum_size=Vector2(96,54);deck_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER;deck_button.pressed.connect(toggle_deck);header.add_child(deck_button)
 	if run.phase=="map":add_expedition_controls(header)
 	if not chinjorin_playtest_return.is_empty():
-		action(GameLocale.text("Sair do teste"),exit_chinjorin_playtest,"",header).name="ExitChinjorinPlaytest"
+		action(GameLocale.text("Exit playtest"),exit_chinjorin_playtest,"",header).name="ExitChinjorinPlaytest"
 	if deck_open:build_sidebar()
 	if run.xp_animation_pending and not xp_payout_shown:call_deferred("show_xp_payout")
 	if not recent_level_reward.is_empty():
@@ -173,31 +175,31 @@ func render() -> void:
 		if not run.profile.last_error.is_empty():text(run.profile.last_error,16)
 		var choice: Dictionary=run.profile.pending_choice()
 		if not choice.is_empty():
-			text(GameLocale.text("NÍVEL %d ALCANÇADO — escolha uma melhoria permanente") % choice.level,26)
-			text(GameLocale.text("Estes bônus se acumulam para as próximas expedições. XP permanece mesmo após derrotas."),18)
+			text(GameLocale.text("LEVEL %d REACHED — choose a permanent upgrade") % choice.level,26)
+			text(GameLocale.text("These bonuses stack for future expeditions. XP is kept after defeat."),18)
 
 			for key in choice.options:action(GameLocale.text(Profile.BONUSES[key].name)+" — "+GameLocale.text(Profile.BONUSES[key].description),choose_level_bonus.bind(key))
 			return
-	if run.farm_blessing_all_run:text(GameLocale.text("Bênção do banquete: +1 vida às suas criaturas até o fim da expedição."),18)
-	elif run.farm_blessing_pending:text(GameLocale.text("Bênção preparada: +1 vida às suas criaturas no próximo combate."),18)
+	if run.farm_blessing_all_run:text(GameLocale.text("Feast blessing: +1 health to your creatures for the rest of the expedition."),18)
+	elif run.farm_blessing_pending:text(GameLocale.text("Blessing ready: +1 health to your creatures in the next battle."),18)
 	match run.phase:
 		"intro":
 			opening_story()
 		"farm":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-farm.webp",GameLocale.text("Fazenda do Vale"),GameLocale.text("Pão fresco e conversa à porta da fazenda."))
-			text(GameLocale.text("A família recebe sua visita entre os campos. Como você deseja retribuir a hospitalidade?"),22,choices)
+			var choices:=illustrated_encounter("res://assets/ui/adventure-farm.webp",GameLocale.text("Vale Farm"),GameLocale.text("Fresh bread and conversation at the farm gate."))
+			text(GameLocale.text("The family welcomes you among the fields. How will you repay their hospitality?"),22,choices)
 			var recovery: int=mini(run.max_life()-run.current_life,run.encounter_recovery())
-			if recovery>0:text(GameLocale.text("Ao concluir a visita, recupere %d de vida.") % recovery,18,choices)
-			action(GameLocale.text("Conversar com os moradores"),farm_recruits,"",choices)
-			var gift:=action(GameLocale.text("Dar um presente · 2 ouro"),farm_gift,"adventure-gold-icon",choices)
+			if recovery>0:text(GameLocale.text("Recover %d life when the visit ends.") % recovery,18,choices)
+			action(GameLocale.text("Talk to the villagers"),farm_recruits,"",choices)
+			var gift:=action(GameLocale.text("Give a gift · 2 gold"),farm_gift,"adventure-gold-icon",choices)
 			gift.disabled=run.gold<2
-			var grand:=action(GameLocale.text("Dar um grande presente · 4 ouro"),farm_gift.bind(true),"adventure-gold-icon",choices)
+			var grand:=action(GameLocale.text("Give a large gift · 4 gold"),farm_gift.bind(true),"adventure-gold-icon",choices)
 			grand.disabled=run.gold<4
 		"farm_recruit":
-			text(GameLocale.text("Escolha uma destas criaturas da Aldeia para seu deck."))
-			card_choices(run.options,GameLocale.text("Recrutar"),farm_take_card)
+			text(GameLocale.text("Choose one of these Village creatures for your deck."))
+			card_choices(run.options,GameLocale.text("Recruit"),farm_take_card)
 		"faction":
-			text(GameLocale.text("As caravanas aguardam no acampamento. Escolha sua origem e reúna aliados.") if run.is_wastes() else GameLocale.text("Uma fenda ameaça a pequena Vila do Vale. Escolha sua origem e reúna aliados."))
+			text(GameLocale.text("The caravans await at camp. Choose your origin and gather allies.") if run.is_wastes() else GameLocale.text("A rift threatens the small Vale Village. Choose your origin and gather allies."))
 			text(GameLocale.text(State.DECK_RULES),18)
 			var factions:=GridContainer.new();factions.columns=3;factions.add_theme_constant_override("h_separation",10);factions.add_theme_constant_override("v_separation",10);body.add_child(factions)
 			for f in State.STARTING_FACTIONS:
@@ -208,162 +210,215 @@ func render() -> void:
 				choice.expand_icon=true
 				choice.add_theme_constant_override("icon_max_width",32)
 		"draft":
-			text(GameLocale.text("Recrute seu aliado %d/15. Escolha uma carta.") % (run.deck.size()+1))
-			text(GameLocale.text("O deck começa com 15 cartas e pode crescer além de 22, sem limite de cópias por carta."),16)
+			text(GameLocale.text("Recruit ally %d/15. Choose a card.") % (run.deck.size()+1))
+			text(GameLocale.text("The deck starts at 15 cards and can grow beyond 22, with no limit on copies of each card."),16)
 			if run.options.is_empty():run.options=run.draft_options()
-			card_choices(run.options, GameLocale.text("Recrutar"), pick_card)
-			add_reroll_button("DraftReroll",GameLocale.text("Trocar as cartas · custa 1 dado"))
+			card_choices(run.options, GameLocale.text("Recruit"), pick_card)
+			add_reroll_button("DraftReroll",GameLocale.text("Reroll cards · costs 1 die"))
 		"power","midpower":
-			var choices:=illustrated_encounter("res://assets/art/wastes_sandstorm.webp",GameLocale.text("O obelisco das areias"),GameLocale.text("A areia dança ao redor de uma inscrição antiga.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-power-sanctuary.webp",GameLocale.text("O despertar do viajante"),GameLocale.text("Uma luz antiga desperta entre as pedras do santuário."))
-			text(GameLocale.text("Escolha um poder para esta expedição."),22,choices)
+			var choices:=illustrated_encounter("res://assets/art/wastes_sandstorm.webp",GameLocale.text("Obelisk of the Sands"),GameLocale.text("Sand dances around an ancient inscription.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-power-sanctuary.webp",GameLocale.text("The Traveler\'s Awakening"),GameLocale.text("An ancient light stirs among the sanctuary stones."))
+			text(GameLocale.text("Choose a power for this expedition."),22,choices)
 			if run.options.is_empty():run.options=run.power_options()
 			for p in run.options:
 				var power_button:=action(GameLocale.text(State.POWERS[p].name)+"\n"+GameLocale.text(State.POWERS[p].description),pick_power.bind(p),"",choices)
 				power_button.custom_minimum_size.y=96
 				power_button.name="AdventurePower_"+p
 				power_button.icon=preload("res://scripts/ui/card_skin.gd").texture(State.POWER_ICONS[p]);power_button.expand_icon=true;power_button.add_theme_constant_override("icon_max_width",38)
-			add_reroll_button("PowerReroll",GameLocale.text("Trocar os poderes · custa 1 dado"),choices)
+			add_reroll_button("PowerReroll",GameLocale.text("Reroll powers · costs 1 die"),choices)
 		"map":
 			var navigation:=HBoxContainer.new();navigation.add_theme_constant_override("separation",20);body.add_child(navigation)
-			var instruction: String=GameLocale.text("Arraste o mapa em qualquer direção")
-			if not run.is_wastes() and run.step==State.CROSSING_STEP:instruction=GameLocale.text("Travessia obrigatória · ponte ou rio")
+			var instruction: String=GameLocale.text("Drag the map in any direction")
+			if not run.is_wastes() and run.step==State.CROSSING_STEP:instruction=GameLocale.text("Crossing required · bridge or river")
 			run.ensure_routes()
-			var direction:=Label.new();direction.text=instruction+GameLocale.text(" · etapa %d/%d") % [run.step+1,run.route_rows.size()];direction.add_theme_font_size_override("font_size",16);direction.modulate=Color("b4c9c1");direction.size_flags_horizontal=Control.SIZE_EXPAND_FILL;navigation.add_child(direction)
+			var direction:=Label.new();direction.text=instruction+GameLocale.text(" · stage %d/%d") % [run.step+1,run.route_rows.size()];direction.add_theme_font_size_override("font_size",16);direction.modulate=Color("b4c9c1");direction.size_flags_horizontal=Control.SIZE_EXPAND_FILL;navigation.add_child(direction)
 			var map_spacer:=Control.new();map_spacer.name="AdventureMapTopSpace";map_spacer.custom_minimum_size.y=4;body.add_child(map_spacer)
-			var map_scroll:=preload("res://scripts/aventura/adventure_map_scroll.gd").new();map_scroll.name="AdventureMapScroll";map_scroll.custom_minimum_size.y=740;map_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;map_scroll.configure(run);body.add_child(map_scroll)
-			var map=preload("res://scripts/aventura/adventure_map.gd").new();map.configure(run);map.route_selected.connect(choose_map_node);map_scroll.add_child(map)
-			var focus:=Button.new();focus.name="LocateAdventureRoute";focus.text=GameLocale.text("Localizar caminho");focus.pressed.connect(func():
+			var map_scroll:=preload("res://scripts/adventure/adventure_map_scroll.gd").new();map_scroll.name="AdventureMapScroll";map_scroll.custom_minimum_size.y=740;map_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;map_scroll.configure(run);body.add_child(map_scroll)
+			var map=preload("res://scripts/adventure/adventure_map.gd").new();map.configure(run);map.route_selected.connect(choose_map_node);map_scroll.add_child(map)
+			var focus:=Button.new();focus.name="LocateAdventureRoute";focus.text=GameLocale.text("Find current route");focus.pressed.connect(func():
 				var center:=Vector2.ZERO;var count:=0
 				for branch in range(run.route_rows[run.step].size()):
 					if run.route_available(branch):center+=map.node_center(run.step,branch);count+=1
 				center/=maxi(1,count);map_scroll.follow_stage(center.x,center.y+28.0))
 			navigation.add_child(focus)
 		"combat":
-			text(GameLocale.text("Há um confronto em andamento neste caminho."))
-			action(GameLocale.text("Retomar confronto"),resume_encounter)
+			text(GameLocale.text("A battle is in progress on this route."))
+			action(GameLocale.text("Resume battle"),resume_encounter)
 		"healer":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-healer.webp",GameLocale.text("Sáfira do Oásis"),GameLocale.text("A esfinge tritura ervas junto à água.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-healer.webp",GameLocale.text("Curandeira"),GameLocale.text("À sombra da tenda, a curandeira recebe os feridos."))
-			text(GameLocale.text("Vida atual: %d/%d") % [run.current_life,run.max_life()],22,choices)
+			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-healer.webp",GameLocale.text("Safira of the Oasis"),GameLocale.text("The sphinx grinds herbs beside the water.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-healer.webp",GameLocale.text("Healer"),GameLocale.text("In the shade of her tent, the healer tends to the wounded."))
+			text(GameLocale.text("Current life: %d/%d") % [run.current_life,run.max_life()],22,choices)
 			if run.preparation_active:
-				action(GameLocale.text("Recuperar toda a vida · grátis"),heal_at_node.bind(false),"hud-life",choices)
+				action(GameLocale.text("Restore all life · free"),heal_at_node.bind(false),"hud-life",choices)
+			elif run.current_life>=run.max_life():
+				var bonus: int=run.healer_max_life_bonus()
+				var cost: int=run.healer_max_life_cost()
+				var boost_btn:=action(GameLocale.text("Increase max castle life by +%d · %d gold") % [bonus,cost],upgrade_max_life_at_healer,"item-heart",choices)
+				boost_btn.name="HealerMaxLifeBoost"
+				boost_btn.disabled=run.gold<cost
+				if boost_btn.disabled:boost_btn.tooltip_text=GameLocale.text("Not enough gold (requires %d gold).") % cost
+				action(GameLocale.text("Continue"),heal_at_node.bind(false),"",choices).name="HealerLeave"
 			else:
 				var heal_amount: int=mini(run.max_life()-run.current_life,ceili(run.max_life()*0.25))
-				action(GameLocale.text("Curar %d de vida · grátis") % heal_amount if heal_amount>0 else GameLocale.text("Seguir viagem"),heal_at_node.bind(false),"hud-life",choices)
-				var full_heal:=action(GameLocale.text("Recuperar toda a vida · %d ouro") % run.healer_cost(),heal_at_node.bind(true),"adventure-gold-icon",choices)
+				action(GameLocale.text("Restore %d life · free") % heal_amount if heal_amount>0 else GameLocale.text("Continue"),heal_at_node.bind(false),"hud-life",choices)
+				var full_heal:=action(GameLocale.text("Restore all life · %d gold") % run.healer_cost(),heal_at_node.bind(true),"adventure-gold-icon",choices)
 				full_heal.disabled=run.gold<run.healer_cost()
 				full_heal.visible=heal_amount>0 and run.current_life+heal_amount<run.max_life()
 		"treasure":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.webp",GameLocale.text("Tesouro das Dunas"),GameLocale.text("A areia revela o que os viajantes perderam.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-chest.webp",GameLocale.text("Tesouro da estrada"),GameLocale.text("O brilho do ouro denuncia o esconderijo."))
-			text(GameLocale.text("Você encontrou %d ouro no tesouro.") % run.treasure_roll,22,choices)
-			action(GameLocale.text("Prosseguir"),finish_service_encounter,"",choices)
+			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.webp",GameLocale.text("Dune Treasure"),GameLocale.text("The sand reveals what travelers left behind.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-chest.webp",GameLocale.text("Roadside Treasure"),GameLocale.text("The glint of gold gives away the hiding place."))
+			text(GameLocale.text("You found %d gold in the treasure.") % run.treasure_roll,22,choices)
+			action(GameLocale.text("Continue"),finish_service_encounter,"",choices)
 		"reward":
-			text(GameLocale.text("Vitória"),32)
-			var rewards: Array[String]=["+"+str(run.victory_gold)+GameLocale.text(" ouro"),"+"+str(run.last_xp_gained)+GameLocale.text(" XP da expedição")]
-			if run.victory_recovery>0:rewards.append("+"+str(run.victory_recovery)+GameLocale.text(" de vida recuperada"))
+			text(GameLocale.text("Victory"),32)
+			var rewards: Array[String]=["+"+str(run.victory_gold)+GameLocale.text(" gold"),"+"+str(run.last_xp_gained)+GameLocale.text(" expedition XP")]
+			if run.victory_recovery>0:rewards.append("+"+str(run.victory_recovery)+GameLocale.text(" life recovered"))
 			if run.extra_item_reward:rewards.append("1 item")
 			text("  ·  ".join(rewards),20)
 			if not run.reward_message.is_empty():text(run.reward_message,22)
-			text(GameLocale.text("Escolha uma carta para o deck"),26)
-			card_choices(run.options, GameLocale.text("Recrutar"), pick_card)
-			add_reroll_button("RewardReroll",GameLocale.text("Trocar as cartas da vitória · custa 1 dado"))
+			text(GameLocale.text("Choose a card for your deck"),26)
+			card_choices(run.options, GameLocale.text("Recruit"), pick_card)
+			add_reroll_button("RewardReroll",GameLocale.text("Reroll victory cards · costs 1 die"))
 		"shop":
 			market_display()
 		"upgrade":
-			text(GameLocale.text("Recompensa do encontro — escolha uma melhoria para toda a expedição."))
-			action(GameLocale.text("Vitalidade · +1 vida inicial em cada duelo"),upgrade_life)
+			text(GameLocale.text("Encounter reward — choose an upgrade for the expedition."))
+			action(GameLocale.text("Vitality · +1 starting life in every duel"),upgrade_life)
 
-			action(GameLocale.text("Bolsa de suprimentos · +2 ouro"),upgrade_gold)
+			action(GameLocale.text("Supply pouch · +2 gold"),upgrade_gold)
 		"healing_potion":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-healing-potion.webp",GameLocale.text("Poção de cura"),GameLocale.text("Um frasco rubro guarda um pouco de alívio para a jornada."))
-			text(GameLocale.text("Recupera até %d de vida do seu castelo.") % State.POTION_HEALING,22,choices)
-			action(GameLocale.text("Beber poção"),drink_healing_potion,"hud-life",choices)
-			action(GameLocale.text("Guardar para depois"),stash_healing_potion,"adventure-potion-icon",choices)
-			text(GameLocale.text("Use no mapa antes do fim do próximo encontro. Nada de guardar até ter 99!"),18,choices)
-			add_reroll_button("ItemReroll",GameLocale.text("Trocar o item · custa 1 dado"),choices)
+			var choices:=illustrated_encounter("res://assets/ui/adventure-healing-potion.webp",GameLocale.text("Healing Potion"),GameLocale.text("A crimson flask offers a little relief for the journey."))
+			text(GameLocale.text("Restores up to %d life to your castle.") % State.POTION_HEALING,22,choices)
+			action(GameLocale.text("Drink potion"),drink_healing_potion,"hud-life",choices)
+			action(GameLocale.text("Save for later"),stash_healing_potion,"adventure-potion-icon",choices)
+			text(GameLocale.text("Use on the map before the next encounter ends. No hoarding until you have 99!"),18,choices)
+			add_reroll_button("ItemReroll",GameLocale.text("Reroll item · costs 1 die"),choices)
 		"equip","item":
 			var spec: Dictionary=State.Items.DEFINITIONS[run.pending_item]
 			var icon:=TextureRect.new();icon.texture=load(spec.icon);icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;icon.custom_minimum_size=Vector2(64,64);body.add_child(icon)
+			if run.sandstorm_found and not run.sandstorm_log.is_empty():text(run.sandstorm_log,20)
 			text(GameLocale.text(spec.name)+" — "+GameLocale.text(spec.description))
-			text(GameLocale.text("Escolha uma destas cartas: todas as cópias dela, atuais e futuras, receberão o item nesta expedição."),18)
-			card_choices(run.options,GameLocale.text("Aprimorar"),equip)
-			add_reroll_button("ItemReroll",GameLocale.text("Trocar o item · custa 1 dado"))
+			text(GameLocale.text("Choose a card. Every current and future copy receives this item for the expedition."),18)
+			card_choices(run.options,GameLocale.text("Upgrade"),equip)
+			add_reroll_button("ItemReroll",GameLocale.text("Reroll item · costs 1 die"))
 		"bridge":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-bridge.webp",GameLocale.text("A ponte está bloqueada"),GameLocale.text("Os bandidos vigiam a passagem sobre o rio."))
-			text(GameLocale.text("O chefe dos bandidos exige sua bolsa. Mais abaixo, pedras rasas permitem cruzar o rio."),22,choices)
-			var toll:=action(GameLocale.text("Pagar %d ouro e recuperar 10%% de vida") % run.gold,bridge_choice.bind("pay"),"adventure-gold-icon",choices)
+			var choices:=illustrated_encounter("res://assets/ui/adventure-bridge.webp",GameLocale.text("The bridge is blocked"),GameLocale.text("Bandits watch the bridge over the river."))
+			text(GameLocale.text("The bandit leader demands your purse. Downriver, shallow stones offer a crossing."),22,choices)
+			var toll:=action(GameLocale.text("Pay %d gold and recover 10%% life") % run.gold,bridge_choice.bind("pay"),"adventure-gold-icon",choices)
 			toll.disabled=run.gold<=0
-			action(GameLocale.text("Lutar · +2 ouro e um item extras"),bridge_choice.bind("fight"),"fury-icon",choices)
-			action(GameLocale.text("Desviar pelo rio"),show_river_crossing,"",choices)
+			action(GameLocale.text("Fight · +2 gold and an extra item"),bridge_choice.bind("fight"),"fury-icon",choices)
+			action(GameLocale.text("Detour via the river"),show_river_crossing,"",choices)
 		"raiders":
-			var choices:=illustrated_encounter(WASTES_RAIDERS_ART,GameLocale.text("Saqueadores das Dunas"),GameLocale.text("Uma corda atravessa a passagem estreita."))
-			text(GameLocale.text("Os saqueadores exigem sua bolsa. Uma trilha entre as pedras contorna a emboscada, mas o terreno é instável."),22,choices)
-			var toll:=action(GameLocale.text("Entregar todo o ouro (%d)") % run.gold,wastes_raider_choice.bind("pay"),"adventure-gold-icon",choices)
+			var choices:=illustrated_encounter(WASTES_RAIDERS_ART,GameLocale.text("Dune Raiders"),GameLocale.text("A rope stretches across the narrow pass."))
+			text(GameLocale.text("The raiders demand your purse. A rocky trail skirts the ambush, but the ground is unstable."),22,choices)
+			var toll:=action(GameLocale.text("Hand over all your gold (%d)") % run.gold,wastes_raider_choice.bind("pay"),"adventure-gold-icon",choices)
 			toll.name="RaidersPay"
 			toll.disabled=run.gold<=0
-			var flee:=action(GameLocale.text("Fugir pela trilha lateral"),wastes_raider_choice.bind("flee"),"",choices)
+			var flee:=action(GameLocale.text("Escape along the side trail"),wastes_raider_choice.bind("flee"),"",choices)
 			flee.name="RaidersFlee"
-			flee.tooltip_text=GameLocale.text("O desvio pode custar vida ou parte do ouro.")
-			action(GameLocale.text("Enfrentar os saqueadores"),wastes_raider_choice.bind("fight"),"fury-icon",choices).name="RaidersFight"
+			flee.tooltip_text=GameLocale.text("The detour could cost life or some gold.")
+			action(GameLocale.text("Fight the raiders"),wastes_raider_choice.bind("fight"),"fury-icon",choices).name="RaidersFight"
 		"wastes_salvage":
-			var choices:=illustrated_encounter(WASTES_SALVAGE_ART,GameLocale.text("Caravana Soterrada"),GameLocale.text("A areia cede, e a roda de uma carroça volta a aparecer."))
-			text(GameLocale.text("Você ajuda os viajantes a desenterrar a carroça. Eles oferecem parte da carga ou a companhia de um dos seus."),22,choices)
-			action(GameLocale.text("Aceitar %d ouro") % State.WASTES_SALVAGE_GOLD,take_salvage_gold,"adventure-gold-icon",choices)
-			action(GameLocale.text("Procurar um novo aliado"),show_salvage_recruits,"",choices)
+			var choices:=illustrated_encounter(WASTES_SALVAGE_ART,GameLocale.text("Buried Caravan"),GameLocale.text("The sand gives way, revealing a wagon wheel."))
+			text(GameLocale.text("You help the travelers dig out their wagon. They offer part of their cargo or the company of one of their own."),22,choices)
+			action(GameLocale.text("Accept %d gold") % State.WASTES_SALVAGE_GOLD,take_salvage_gold,"adventure-gold-icon",choices)
+			action(GameLocale.text("Look for a new ally"),show_salvage_recruits,"",choices)
 		"wastes_salvage_recruit":
-			text(GameLocale.text("Escolha um aliado da caravana"),30)
-			card_choices(run.options,GameLocale.text("Recrutar"),take_salvage_recruit)
+			text(GameLocale.text("Choose a caravan ally"),30)
+			card_choices(run.options,GameLocale.text("Recruit"),take_salvage_recruit)
 		"chinjorin":
 			chinjorin_panel()
+		"sandstorm":
+			var choices:=illustrated_encounter(WASTES_SANDSTORM_ART,GameLocale.text("Sandstorm"),GameLocale.text("A wall of sand swallows the dunes before you."))
+			var next_chance: int=roundi(run.sandstorm_next_chance()*100.0)
+			text(GameLocale.text("You spot a safe cave — but a metallic glint shines in the sand through the gale.\nTurn %d/%d · The storm ends after turn 4.") % [run.sandstorm_turns,State.SANDSTORM_MAX_TURNS],20,choices)
+			if not run.sandstorm_log.is_empty():
+				var status:=Label.new()
+				status.text=run.sandstorm_log
+				status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				status.add_theme_font_size_override("font_size",19)
+				status.add_theme_color_override("font_color",Color("f5d28b"))
+				choices.add_child(status)
+			if run.current_life<=6:
+				var warning:=PanelContainer.new()
+				warning.name="SandstormDangerAlert"
+				var warn_color:=Color("ff7a70") if run.current_life<=3 else Color("f5c56b")
+				var warn_style:=preload("res://scripts/ui/ui_theme.gd").pill(Color(0.24,0.06,0.06,0.92) if run.current_life<=3 else Color(0.22,0.14,0.04,0.92),warn_color,14,8)
+				warning.add_theme_stylebox_override("panel",warn_style)
+				var warn_label:=Label.new()
+				warn_label.text=GameLocale.text("⚠ MORTAL DANGER: your life is critically low (%d/%d)! Searching further may end the expedition.") % [run.current_life,run.max_life()] if run.current_life<=3 else GameLocale.text("⚠ Warning: low life remaining (%d/%d). Each search deals 1–3 damage and can cause defeat.") % [run.current_life,run.max_life()]
+				warn_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				warn_label.add_theme_font_size_override("font_size",18)
+				warn_label.add_theme_color_override("font_color",warn_color.lightened(0.25))
+				warning.add_child(warn_label)
+				choices.add_child(warning)
+			var search_btn:=action(GameLocale.text("Search for items in the storm · lose 1–3 life (%d%% chance)") % next_chance,search_sandstorm_action,"fury-icon",choices)
+			search_btn.name="SandstormSearch"
+			var hide_btn:=action(GameLocale.text("Hide in the cave · safe (items disappear)"),hide_sandstorm_action,"item-shield",choices)
+			hide_btn.name="SandstormHide"
+		"sun_altar":
+			var choices:=illustrated_encounter(WASTES_ALTAR_ART,GameLocale.text("Shattered Sun Altar"),GameLocale.text("Ancient runes pulse between a golden chalice and an obsidian idol."))
+			text(GameLocale.text("Desert energy radiates from the cracked stone. Which offering do you choose?"),20,choices)
+			var heal_amount: int=ceili(run.max_life()*0.30)
+			action(GameLocale.text("Drink from the golden chalice · restore %d life (30%%)") % heal_amount,sun_altar_action.bind("chalice"),"item-heart",choices).name="AltarChalice"
+			var idol_btn:=action(GameLocale.text("Touch the obsidian idol · lose 4 life, gain +1 die and +3 gold"),sun_altar_action.bind("idol"),"hud-dice",choices)
+			idol_btn.name="AltarIdol"
+			idol_btn.disabled=run.current_life<=4
+			if idol_btn.disabled:idol_btn.tooltip_text=GameLocale.text("Not enough life to pay the 4 life cost.")
+			var crack_btn:=action(GameLocale.text("Break the altar crack · lose 3 life, find 1 new item"),sun_altar_action.bind("crack"),"adventure-gold-icon",choices)
+			crack_btn.name="AltarCrack"
+			crack_btn.disabled=run.current_life<=3
+			if crack_btn.disabled:crack_btn.tooltip_text=GameLocale.text("Not enough life to pay the 3 life cost.")
+			action(GameLocale.text("Move on without touching the altar"),sun_altar_action.bind("leave"),"",choices).name="AltarLeave"
 		"river":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-river.webp",GameLocale.text("O vau da correnteza"),GameLocale.text("As pedras rasas marcam a passagem para a outra margem."))
-			text(GameLocale.text("A água parece rasa, mas o fundo é traiçoeiro."),22,choices)
-			text(GameLocale.text("50% de contratempo\n25% de encontrar um companheiro\n25% de encontrar um tesouro"),19,choices)
-			action(GameLocale.text("Cruzar o rio"),cross_river,"",choices)
+			var choices:=illustrated_encounter("res://assets/ui/adventure-river.webp",GameLocale.text("The Rushing Ford"),GameLocale.text("Shallow stones mark the way to the far bank."))
+			text(GameLocale.text("The water looks shallow, but the riverbed is treacherous."),22,choices)
+			text(GameLocale.text("50% setback\n25% chance to find a companion\n25% chance to find treasure"),19,choices)
+			action(GameLocale.text("Cross the river"),cross_river,"",choices)
 		"river_recruit":
-			text(GameLocale.text("Um companheiro improvável"),27)
+			text(GameLocale.text("An unlikely companion"),27)
 			text(run.event_message,18)
-			card_choices(run.options,GameLocale.text("Recrutar"),river_take_card)
+			card_choices(run.options,GameLocale.text("Recruit"),river_take_card)
 		"spell_clearing":
-			text(GameLocale.text("Clareira dos Sussurros"),32)
-			text(GameLocale.text("Depois da ponte, três encantamentos aguardam entre as pedras antigas. Escolha uma magia antes de seguir até a Curandeira."),20)
-			card_choices(run.options,GameLocale.text("Recrutar"),take_clearing_spell)
+			text(GameLocale.text("Glade of Whispers"),32)
+			text(GameLocale.text("Beyond the bridge, three enchantments wait among the ancient stones. Choose a spell before moving on to the healer."),20)
+			card_choices(run.options,GameLocale.text("Recruit"),take_clearing_spell)
 		"fortune":
 			fortune_panel()
 		"chest":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-chest.webp",GameLocale.text("Baú Misterioso"),GameLocale.text("Entre as raízes, um baú antigo ainda guarda seu segredo."))
-			text(GameLocale.text("Um baú fechado. Pode conter ouro, um item… ou um mímico (50%)."),22,choices)
-			action(GameLocale.text("Abrir o baú"),open_chest,"",choices)
-			action(GameLocale.text("Ir embora sem abrir"),leave_chest,"",choices)
+			var choices:=illustrated_encounter("res://assets/ui/adventure-chest.webp",GameLocale.text("Mysterious Chest"),GameLocale.text("Among the roots, an old chest still guards its secret."))
+			text(GameLocale.text("A sealed chest. It may hold gold, an item… or a mimic (50%)."),22,choices)
+			action(GameLocale.text("Open the chest"),open_chest,"",choices)
+			action(GameLocale.text("Leave without opening it"),leave_chest,"",choices)
 		"event_result":
 			if run.event_art=="fortune":fortune_panel()
 			else:
 				var choices: Control=body
-				if run.event_art=="banquet":choices=illustrated_encounter("res://assets/ui/adventure-farm-banquet.webp",GameLocale.text("Um lugar à mesa"),GameLocale.text("A família serve uma refeição para os viajantes."))
-				elif run.event_art=="river":choices=illustrated_encounter("res://assets/ui/adventure-river.webp",GameLocale.text("Do outro lado do rio"),GameLocale.text("A correnteza fica para trás, e a trilha reaparece."))
-				elif run.event_art=="raiders":choices=illustrated_encounter(WASTES_RAIDERS_ART,GameLocale.text("Passagem liberada"),GameLocale.text("A caravana de Kharim aguarda depois do desfiladeiro."))
+				if run.event_art=="banquet":choices=illustrated_encounter("res://assets/ui/adventure-farm-banquet.webp",GameLocale.text("A place at the table"),GameLocale.text("The family serves a meal to the travelers."))
+				elif run.event_art=="river":choices=illustrated_encounter("res://assets/ui/adventure-river.webp",GameLocale.text("On the Far Bank"),GameLocale.text("The current is behind you and the trail reappears."))
+				elif run.event_art=="raiders":choices=illustrated_encounter(WASTES_RAIDERS_ART,GameLocale.text("Way Ahead Cleared"),GameLocale.text("Kharim\'s caravan awaits beyond the ravine."))
+				elif run.event_art=="sandstorm":choices=illustrated_encounter(WASTES_SANDSTORM_ART,GameLocale.text("The storm subsided"),GameLocale.text("The wind finally falls silent between the dunes and the cave."))
+				elif run.event_art=="sun_altar":choices=illustrated_encounter(WASTES_ALTAR_ART,GameLocale.text("Shattered Sun Altar"),GameLocale.text("The runes slowly fade beneath the desert dust."))
 				text(run.event_message,22,choices)
-				action(GameLocale.text("Prosseguir"),finish_event,"",choices)
+				action(GameLocale.text("Continue"),finish_event,"",choices)
 		"retry":
-			text(GameLocale.text("Seu castelo caiu. Você pode usar uma vida extra para repetir este mesmo confronto."),26)
-			if run.raider_held_gold>0:text(GameLocale.text("Os saqueadores ainda têm %d de seu ouro.") % run.raider_held_gold,18)
-			text(GameLocale.text("Vida ao tentar novamente: %d/%d · tentativas extras restantes: %d") % [run.current_life,run.max_life(),run.retries_left],18)
-			action(GameLocale.text("Usar vida extra e tentar novamente"),retry_combat)
-			action(GameLocale.text("Encerrar expedição"),decline_retry)
+			text(GameLocale.text("Your castle has fallen. Spend an extra life to retry this battle."),26)
+			if run.raider_held_gold>0:text(GameLocale.text("The raiders still have %d of your gold.") % run.raider_held_gold,18)
+			text(GameLocale.text("Life on retry: %d/%d · extra attempts left: %d") % [run.current_life,run.max_life(),run.retries_left],18)
+			action(GameLocale.text("Spend an extra life and retry"),retry_combat)
+			action(GameLocale.text("End expedition"),decline_retry)
 		"victory","defeat","abandoned":
 			if run.phase=="victory":
-				var epilogue:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.webp",GameLocale.text("A rota reaberta"),GameLocale.text("As caravanas voltam a atravessar os Ermos.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-epilogue.webp",GameLocale.text("O retorno à Vila do Vale"),GameLocale.text("Os sinos da vila anunciam a volta dos viajantes."))
-				text(GameLocale.text("Com a queda de Nádir, a guarda volta às tumbas. Ao anoitecer, as primeiras caravanas retomam a estrada.") if run.is_wastes() else GameLocale.text("Sem o dragão, a Fenda enfim se fecha. Quando os sinos anunciam a chegada da expedição, o povo da vila sai para receber quem reabriu a estrada."),22,epilogue)
-				action(GameLocale.text("Repetir aventura"),new_run,"",epilogue)
-			else:text(GameLocale.text("Você abandonou a expedição.") if run.phase=="abandoned" else GameLocale.text("A expedição terminou."),30)
+				var epilogue:=illustrated_encounter("res://assets/ui/adventure-wastes-opening.webp",GameLocale.text("The Road Reopened"),GameLocale.text("Caravans cross the Wastes once again.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-epilogue.webp",GameLocale.text("The return to Vale Village"),GameLocale.text("Village bells announce the travelers\' return."))
+				text(GameLocale.text("With Nadir defeated, his guard returns to its tombs. As dusk falls, the first caravans take the road again.") if run.is_wastes() else GameLocale.text("With the dragon gone, the rift finally closes. When the bells announce the expedition\'s return, the villagers come out to welcome those who reopened the road."),22,epilogue)
+				action(GameLocale.text("Play adventure again"),new_run,"",epilogue)
+			else:text(GameLocale.text("You abandoned the expedition.") if run.phase=="abandoned" else GameLocale.text("The expedition has ended."),30)
 			expedition_summary()
-			if run.phase!="victory":action(GameLocale.text("Repetir aventura"),new_run)
-			action(GameLocale.text("Seleção de aventuras"),return_to_selection)
+			if run.phase!="victory":action(GameLocale.text("Play adventure again"),new_run)
+			action(GameLocale.text("Adventure selection"),return_to_selection)
 
 func chinjorin_panel() -> void:
 	if run.chinjorin_stake==0:
-		var column:=illustrated_encounter(WASTES_GAMBLER_ART,GameLocale.text("Mei, a apostadora"),GameLocale.text("Mei bate três dados de osso na borda da tigela vermelha."))
-		text(GameLocale.text("“Chinjorin. Três dados por vez, três rodadas. Se vier um par, o dado solto decide. Trincas e algumas sequências também valem. No fim, vence quem somar mais.”"),22,column)
-		text(GameLocale.text("A vitória paga o dobro da aposta. No empate, você recebe sua aposta de volta."),18,column)
+		var column:=illustrated_encounter(WASTES_GAMBLER_ART,GameLocale.text("Mei, the Gambler"),GameLocale.text("Mei taps three bone dice against the rim of the red bowl."))
+		text(GameLocale.text("“Chinjorin. Three dice at a time, three rounds. Roll a pair and the odd die decides. Triples and some runs count too. Highest total wins.”"),22,column)
+		text(GameLocale.text("A win pays double the stake. In a tie, you get your stake back."),18,column)
 		chinjorin_bet_actions(column,true)
 		return
 	var count: int=run.chinjorin_rounds.size()
@@ -382,7 +437,7 @@ func chinjorin_panel() -> void:
 	thrower.name="ChinjorinThrower"
 	thrower.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	thrower.add_theme_font_size_override("font_size",23)
-	thrower.text=GameLocale.text("Aguardando a primeira jogada") if count==0 else GameLocale.text("Última jogada de Mei")
+	thrower.text=GameLocale.text("Waiting for the first roll") if count==0 else GameLocale.text("Mei\'s last roll")
 	table.add_child(thrower)
 	var bowl:=ChinjorinBowl.new()
 	bowl.name="ChinjorinBowl"
@@ -398,22 +453,22 @@ func chinjorin_panel() -> void:
 	details.alignment=BoxContainer.ALIGNMENT_CENTER
 	details.add_theme_constant_override("separation",16)
 	sidebar.add_child(details)
-	text(GameLocale.text("Você %d  ·  %d Mei") % [totals.x,totals.y],32,details)
+	text(GameLocale.text("You %d  ·  %d Mei") % [totals.x,totals.y],32,details)
 	var item_bet: bool=run.chinjorin_bet==Chinjorin.Bet.ITEM
-	text(GameLocale.text("%d ouro por um equipamento") % run.chinjorin_stake if item_bet else GameLocale.text("Aposta · %d ouro") % run.chinjorin_stake,20,details)
+	text(GameLocale.text("%d gold for a piece of equipment") % run.chinjorin_stake if item_bet else GameLocale.text("Stake · %d gold") % run.chinjorin_stake,20,details)
 	for index in range(count):
 		var roll: Dictionary=run.chinjorin_rounds[index]
-		text(GameLocale.text("Rodada %d  ·  Você %s (%d)  ·  Mei %s (%d)") % [index+1,dice_faces(roll.player),State.Chinjorin.score(roll.player),dice_faces(roll.gambler),State.Chinjorin.score(roll.gambler)],17,details)
+		text(GameLocale.text("Round %d  ·  You %s (%d)  ·  Mei %s (%d)") % [index+1,dice_faces(roll.player),State.Chinjorin.score(roll.player),dice_faces(roll.gambler),State.Chinjorin.score(roll.gambler)],17,details)
 	if finished:
-		var result: String=GameLocale.text("Vitória · +%d ouro") % run.chinjorin_stake if totals.x>totals.y else GameLocale.text("Derrota · −%d ouro") % run.chinjorin_stake
-		if item_bet and totals.x>totals.y:result=GameLocale.text("Vitória · 1 item")
-		if totals.x==totals.y:result=GameLocale.text("Empate · aposta devolvida")
+		var result: String=GameLocale.text("Victory · +%d gold") % run.chinjorin_stake if totals.x>totals.y else GameLocale.text("Defeat · −%d gold") % run.chinjorin_stake
+		if item_bet and totals.x>totals.y:result=GameLocale.text("Victory · 1 item")
+		if totals.x==totals.y:result=GameLocale.text("Tie · stake returned")
 		text(result,20,details)
 		if run.chinjorin_item_won():
-			action(GameLocale.text("Recolher o item"),claim_chinjorin_item,"",details).name="ChinjorinClaimItem"
+			action(GameLocale.text("Collect the item"),claim_chinjorin_item,"",details).name="ChinjorinClaimItem"
 		else:chinjorin_bet_actions(details,false)
 	else:
-		var roll_button:=action(GameLocale.text("Lançar os dados · rodada %d de %d") % [count+1,State.Chinjorin.ROUNDS],roll_chinjorin,"",details)
+		var roll_button:=action(GameLocale.text("Roll the dice · round %d of %d") % [count+1,State.Chinjorin.ROUNDS],roll_chinjorin,"",details)
 		roll_button.name="ChinjorinRoll"
 		roll_button.grab_focus()
 
@@ -422,16 +477,16 @@ func dice_faces(values: Array) -> String:
 
 func chinjorin_bet_actions(parent: Control,first_match: bool) -> void:
 	if not run.chinjorin_gold_closed:
-		var single:=action(GameLocale.text("Apostar 1 ouro"),start_chinjorin.bind(Chinjorin.Bet.SINGLE),"adventure-gold-icon",parent)
+		var single:=action(GameLocale.text("Bet 1 gold"),start_chinjorin.bind(Chinjorin.Bet.SINGLE),"adventure-gold-icon",parent)
 		single.name="ChinjorinSingleBet"
 		single.disabled=not run.can_start_chinjorin(Chinjorin.Bet.SINGLE)
 		if run.gold>1:
-			action(GameLocale.text("Apostar toda a bolsa · %d ouro") % run.gold,start_chinjorin.bind(Chinjorin.Bet.ALL_IN),"adventure-gold-icon",parent).name="ChinjorinBet"
+			action(GameLocale.text("Bet your whole purse · %d gold") % run.gold,start_chinjorin.bind(Chinjorin.Bet.ALL_IN),"adventure-gold-icon",parent).name="ChinjorinBet"
 	elif run.chinjorin_bet!=Chinjorin.Bet.ITEM:
-		var wager:=action(GameLocale.text("Disputar um item · %d ouro") % Chinjorin.ITEM_PRICE,start_chinjorin.bind(Chinjorin.Bet.ITEM),"adventure-gold-icon",parent)
+		var wager:=action(GameLocale.text("Play for an item · %d gold") % Chinjorin.ITEM_PRICE,start_chinjorin.bind(Chinjorin.Bet.ITEM),"adventure-gold-icon",parent)
 		wager.name="ChinjorinItemBet"
 		wager.disabled=not run.can_start_chinjorin(Chinjorin.Bet.ITEM)
-	action(GameLocale.text("Recusar e seguir viagem") if first_match else GameLocale.text("Voltar à estrada"),leave_chinjorin,"",parent)
+	action(GameLocale.text("Decline and move on") if first_match else GameLocale.text("Back to the road"),leave_chinjorin,"",parent)
 
 func add_mei_speech(parent: Control,line: String) -> void:
 	var row:=HBoxContainer.new()
@@ -473,23 +528,23 @@ func mei_round_comment() -> String:
 	var totals: Vector2i=run.chinjorin_totals()
 	if count<Chinjorin.ROUNDS:
 		return mei_roll_tip(0) if count==0 else mei_round_reaction(run.chinjorin_rounds.back(),count-1)
-	if totals.x==totals.y:return GameLocale.text("Deu empate. Aqui está sua aposta, até a última moeda.")
-	if totals.x<totals.y:return GameLocale.text("Ganhei! A tigela vermelha nunca me deixou na mão por muito tempo.")
-	if run.chinjorin_bet==Chinjorin.Bet.ITEM:return GameLocale.text("Até meu equipamento? Essa doeu. Escolha quem vai carregar o prêmio.")
-	if run.chinjorin_gold_closed:return GameLocale.text("Dobrou a bolsa? Lá se foi meu lucro. Chega de apostar ouro. Por cinco moedas, ponho um item na mesa.")
-	return GameLocale.text("Essa moeda era minha favorita… Vai me dar chance de ganhar de volta?")
+	if totals.x==totals.y:return GameLocale.text("A tie. Here\'s your stake, down to the last coin.")
+	if totals.x<totals.y:return GameLocale.text("I won! My red bowl never lets me down for long.")
+	if run.chinjorin_bet==Chinjorin.Bet.ITEM:return GameLocale.text("Even my equipment? That stings. Pick who\'ll carry the prize.")
+	if run.chinjorin_gold_closed:return GameLocale.text("You doubled your purse? There goes my profit. No more betting gold. For five coins, I\'ll put up an item.")
+	return GameLocale.text("That was my favorite coin… Will you give me a chance to win it back?")
 
 func mei_roll_tip(index: int) -> String:
-	return [GameLocale.text("A tigela é sua. Se dois dados casarem, só o que sobrou conta."),GameLocale.text("Três iguais também valem. Se forem três uns, melhor nem olhar."),GameLocale.text("Três faces diferentes? Só 1-2-3 e 4-5-6 rendem alguma coisa.")][index]
+	return [GameLocale.text("The bowl\'s yours. If two dice match, only the odd one counts."),GameLocale.text("Triples count too. If you roll three ones, I\'d rather not look."),GameLocale.text("Three different faces? Only 1-2-3 and 4-5-6 are worth anything.")][index]
 
 func mei_round_reaction(roll: Dictionary,index: int) -> String:
 	var player: int=Chinjorin.score(roll.player)
 	var mei: int=Chinjorin.score(roll.gambler)
 	if mei>player:
-		return [GameLocale.text("Essa foi minha! Ouviu como os dados caíram certinho?"),GameLocale.text("Boa, tigela! Agora vamos ver se você me alcança."),GameLocale.text("A última rodada é minha! E o total, como ficou?")][index]
+		return [GameLocale.text("That one\'s mine! Hear how neatly the dice landed?"),GameLocale.text("Well done, bowl! Let\'s see if you can catch me."),GameLocale.text("The last round is mine! What\'s the total?")][index]
 	if mei<player:
-		return [GameLocale.text("Ah, não. Esses dados sempre começam me dando trabalho."),GameLocale.text("De novo? Vou ter que sacudir esses dados direito."),GameLocale.text("Logo na última? Eu devia ter trocado de tigela.")][index]
-	return [GameLocale.text("Igualzinho. Parece que os dados também estão se conhecendo."),GameLocale.text("Empatamos nesta. Ninguém saiu na frente."),GameLocale.text("Empate na rodada. Agora é somar tudo.")][index]
+		return [GameLocale.text("Oh no. These dice always give me trouble at first."),GameLocale.text("Again? I\'ll have to give these dice a proper shake."),GameLocale.text("On the very last roll? I should\'ve changed bowls.")][index]
+	return [GameLocale.text("Exactly the same. The dice must be getting acquainted too."),GameLocale.text("A tie this round. Neither of us pulled ahead."),GameLocale.text("Round tied. Time to add it all up.")][index]
 
 func start_chinjorin(bet: int) -> void:
 	if run.start_chinjorin(bet):render()
@@ -508,12 +563,12 @@ func roll_chinjorin() -> void:
 	var roll: Dictionary=run.chinjorin_rounds.back()
 	var index: int=run.chinjorin_rounds.size()-1
 	speech.text=mei_roll_tip(index)
-	thrower.text=GameLocale.text("Sua jogada")
+	thrower.text=GameLocale.text("Your roll")
 	await throw_chinjorin_dice(bowl,roll.player)
 	await get_tree().create_timer(0.65).timeout
 	if not is_instance_valid(bowl) or not bowl.is_inside_tree():return
-	speech.text=[GameLocale.text("Minha vez. Vamos ver se os dados se lembram de mim."),GameLocale.text("A melhor trinca é a dos seis. Anda, tigela, colabora comigo!"),GameLocale.text("Última jogada. Se a tigela me ouvir, ainda dá.")][index]
-	thrower.text=GameLocale.text("Jogada de Mei")
+	speech.text=[GameLocale.text("My turn. Let\'s see if the dice remember me."),GameLocale.text("Sixes make the best triple. Come on, bowl, help me out!"),GameLocale.text("Last roll. If the bowl\'s listening, I still have a chance.")][index]
+	thrower.text=GameLocale.text("Mei\'s roll")
 	await throw_chinjorin_dice(bowl,roll.gambler,true)
 	if not is_instance_valid(bowl) or not bowl.is_inside_tree():return
 	speech.text=mei_round_reaction(roll,index)
@@ -565,21 +620,21 @@ func take_salvage_recruit(key: String) -> void:
 func fortune_panel() -> void:
 	var ambush: bool=run.phase=="event_result" and run.fortune_outcome=="ambush"
 	var path: String="res://assets/ui/adventure-fortune-ambush.webp" if ambush else "res://assets/ui/adventure-fortune.webp"
-	var caption: String=GameLocale.text("Os guardiões ergueram-se entre as ruínas.") if ambush else GameLocale.text("Uma moeda repousa entre o sol e a tempestade.")
-	var column:=illustrated_encounter(path,GameLocale.text("Guardiões do Santuário") if ambush else GameLocale.text("Sorte ou Revés"),caption)
+	var caption: String=GameLocale.text("The guardians rose among the ruins.") if ambush else GameLocale.text("A coin rests between the sun and the storm.")
+	var column:=illustrated_encounter(path,GameLocale.text("Sanctuary Guardians") if ambush else GameLocale.text("Fortune or Setback"),caption)
 	if run.phase=="fortune":
-		text(GameLocale.text("Uma moeda antiga repousa ao pé do santuário. Deposite 1 ouro e o destino revelará o que aguarda na estrada."),22,column)
-		text(GameLocale.text("50% de sorte\nOuro, cura com um dado ou um item."),18,column)
-		text(GameLocale.text("50% de revés\nFerimentos, perda de um dado ou emboscada."),18,column)
-		var offering:=action(GameLocale.text("Fazer a oferenda · %d ouro") % State.FORTUNE_PRICE,reveal_fortune,"adventure-gold-icon",column)
+		text(GameLocale.text("An ancient coin rests at the foot of the sanctuary. Offer 1 gold and fate will reveal what lies ahead."),22,column)
+		text(GameLocale.text("50% good fortune\nGold, healing and a die, or an item."),18,column)
+		text(GameLocale.text("50% setback\nInjury, loss of a die, or an ambush."),18,column)
+		var offering:=action(GameLocale.text("Make the offering · %d gold") % State.FORTUNE_PRICE,reveal_fortune,"adventure-gold-icon",column)
 		offering.name="FortuneOffering"
 		offering.disabled=run.gold<State.FORTUNE_PRICE
-		if offering.disabled:offering.tooltip_text=GameLocale.text("Você precisa de 1 ouro.")
-		action(GameLocale.text("Ir embora"),leave_fortune,"",column)
+		if offering.disabled:offering.tooltip_text=GameLocale.text("You need 1 gold.")
+		action(GameLocale.text("Leave"),leave_fortune,"",column)
 	else:
 		text(run.event_message,22,column)
-		if ambush:action(GameLocale.text("Enfrentar os guardiões"),fight_fortune_guardians,"fury-icon",column)
-		else:action(GameLocale.text("Prosseguir"),finish_event,"",column)
+		if ambush:action(GameLocale.text("Fight the guardians"),fight_fortune_guardians,"fury-icon",column)
+		else:action(GameLocale.text("Continue"),finish_event,"",column)
 
 func expedition_summary() -> void:
 	var panel:=PanelContainer.new()
@@ -588,7 +643,7 @@ func expedition_summary() -> void:
 	body.add_child(panel)
 	var row:=HBoxContainer.new()
 	panel.add_child(row)
-	var stats: Array=[[GameLocale.text("Vitórias"),run.xp_awarded_steps.size(),"fury-icon"],[GameLocale.text("Cartas no deck"),run.deck.size(),"deck-toggle-icon"],[GameLocale.text("Equipamentos"),run.equipment.size(),"armor-icon"],[GameLocale.text("XP recebido") if run.xp_settled else GameLocale.text("XP acumulado"),run.pending_xp,"vigor-icon"]]
+	var stats: Array=[[GameLocale.text("Wins"),run.xp_awarded_steps.size(),"fury-icon"],[GameLocale.text("Cards in deck"),run.deck.size(),"deck-toggle-icon"],[GameLocale.text("Equipment"),run.equipment.size(),"armor-icon"],[GameLocale.text("XP received") if run.xp_settled else GameLocale.text("XP earned"),run.pending_xp,"vigor-icon"]]
 	for stat in stats:
 		var column:=VBoxContainer.new()
 		column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -605,7 +660,7 @@ func expedition_summary() -> void:
 		column.add_child(value)
 
 func add_expedition_controls(header: HBoxContainer) -> void:
-	var save_button:=Button.new();save_button.name="SaveAndLeaveExpedition";save_button.icon=load("res://assets/ui/adventure-exit.svg");save_button.expand_icon=true;save_button.add_theme_constant_override("icon_max_width",30);save_button.custom_minimum_size=Vector2(54,54);save_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER;save_button.tooltip_text=GameLocale.text("Salvar e sair");save_button.pressed.connect(return_to_selection);header.add_child(save_button)
+	var save_button:=Button.new();save_button.name="SaveAndLeaveExpedition";save_button.icon=load("res://assets/ui/adventure-exit.svg");save_button.expand_icon=true;save_button.add_theme_constant_override("icon_max_width",30);save_button.custom_minimum_size=Vector2(54,54);save_button.size_flags_vertical=Control.SIZE_SHRINK_CENTER;save_button.tooltip_text=GameLocale.text("Save and quit");save_button.pressed.connect(return_to_selection);header.add_child(save_button)
 
 func add_reroll_button(node_name: String,hint: String,parent: Control=null) -> void:
 	var button:=Button.new();button.name=node_name;button.icon=load("res://assets/ui/adventure-reroll-dice.webp");button.expand_icon=true;button.add_theme_constant_override("icon_max_width",48);button.custom_minimum_size=Vector2(70,60);button.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN;button.tooltip_text=hint;button.disabled=not run.can_reroll_offer();button.pressed.connect(reroll_draft)
@@ -671,7 +726,7 @@ func add_stored_potion_button(header: HBoxContainer) -> void:
 	button.add_theme_constant_override("icon_max_width",36)
 	button.custom_minimum_size=Vector2(60,58)
 	button.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	button.tooltip_text=GameLocale.text("Poção de cura · expira ao fim do próximo encontro")
+	button.tooltip_text=GameLocale.text("Healing Potion · expires at the end of the next encounter")
 	button.pressed.connect(show_stored_potion)
 	header.add_child(button)
 
@@ -679,10 +734,10 @@ func show_stored_potion() -> void:
 	if not run.has_stored_healing_potion() or find_child("StoredPotionDialog",true,false):return
 	var dialog:=ConfirmationDialog.new()
 	dialog.name="StoredPotionDialog"
-	dialog.title=GameLocale.text("Poção guardada")
-	dialog.dialog_text=GameLocale.text("Recupera até %d de vida do castelo.\nBeba agora no mapa ou a poção vence ao fim do próximo encontro.") % State.POTION_HEALING
-	dialog.ok_button_text=GameLocale.text("Beber poção")
-	dialog.cancel_button_text=GameLocale.text("Voltar")
+	dialog.title=GameLocale.text("Stored potion")
+	dialog.dialog_text=GameLocale.text("Restores up to %d castle life.\nDrink it on the map before the end of the next encounter.") % State.POTION_HEALING
+	dialog.ok_button_text=GameLocale.text("Drink potion")
+	dialog.cancel_button_text=GameLocale.text("Back")
 	add_child(dialog)
 	dialog.get_ok_button().disabled=run.current_life>=run.max_life()
 	dialog.canceled.connect(dialog.queue_free)
@@ -722,7 +777,7 @@ func toggle_deck() -> void:
 	panel.show()
 	var content: Control=find_child("AdventureContentScroll",true,false)
 	var button: Button=find_child("AdventureDeckToggle",true,false)
-	if button:button.tooltip_text=GameLocale.text("Ocultar deck") if deck_open else GameLocale.text("Mostrar deck")
+	if button:button.tooltip_text=GameLocale.text("Hide deck") if deck_open else GameLocale.text("Show deck")
 	deck_tween=create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	deck_tween.tween_property(panel,"offset_left",-430.0 if deck_open else 20.0,0.28)
 	deck_tween.tween_property(panel,"offset_right",-30.0 if deck_open else 420.0,0.28)
@@ -733,7 +788,7 @@ func show_progress() -> void:
 	if is_instance_valid(progress_dialog) and progress_dialog.is_inside_tree():
 		progress_dialog.popup_centered()
 		return
-	progress_dialog=preload("res://scripts/aventura/adventure_progress_dialog.gd").new()
+	progress_dialog=preload("res://scripts/adventure/adventure_progress_dialog.gd").new()
 	progress_dialog.configure(run);add_child(progress_dialog)
 	progress_dialog.bonus_selected.connect(func(key: String):
 		progress_dialog.hide();progress_dialog.queue_free()
@@ -750,10 +805,11 @@ func fight(f: int) -> void:
 func card_choices(keys: Array, _caption: String, callback: Callable) -> void:
 	var grid:=GridContainer.new()
 	grid.name="AdventureCardChoices"
+	var is_draft: bool=run.phase=="draft"
 	var compact_choices: bool=run.phase in ["draft","item","equip"]
 	if compact_choices:grid.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
 	grid.columns=3
-	grid.add_theme_constant_override("h_separation",8 if run.phase=="draft" else 10 if compact_choices else 18)
+	grid.add_theme_constant_override("h_separation",14 if is_draft else 10 if compact_choices else 18)
 	grid.add_theme_constant_override("v_separation",18)
 	body.add_child(grid)
 	for key in keys:
@@ -761,7 +817,7 @@ func card_choices(keys: Array, _caption: String, callback: Callable) -> void:
 		column.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN if compact_choices else Control.SIZE_EXPAND_FILL
 		grid.add_child(column)
 		var card:=choice_card(key,callback)
-		card.custom_minimum_size=Vector2(320,427) if compact_choices else Vector2(280,374)
+		card.custom_minimum_size=Vector2(390,520) if is_draft else Vector2(320,427) if compact_choices else Vector2(280,374)
 		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		column.add_child(card)
 
@@ -815,12 +871,12 @@ func build_sidebar() -> void:
 	column.add_theme_constant_override("separation",12)
 	margin.add_child(column)
 	var heading:=Label.new()
-	heading.text=GameLocale.text("DECK ATUAL · %d cartas") % run.deck.size()
+	heading.text=GameLocale.text("CURRENT DECK · %d cards") % run.deck.size()
 	heading.add_theme_font_size_override("font_size",23)
 	column.add_child(heading)
-	var rules:=Label.new();rules.text=GameLocale.text("Sem limite de tamanho ou de cópias nesta expedição.");rules.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;rules.add_theme_font_size_override("font_size",15);column.add_child(rules)
+	var rules:=Label.new();rules.text=GameLocale.text("No deck size or copy limit for this expedition.");rules.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;rules.add_theme_font_size_override("font_size",15);column.add_child(rules)
 	var curve:=VBoxContainer.new();curve.name="AdventureManaCurve";column.add_child(curve)
-	var title:=Label.new();title.text=GameLocale.text("CURVA DE MANA");curve.add_child(title)
+	var title:=Label.new();title.text=GameLocale.text("MANA CURVE");curve.add_child(title)
 	var counts: Array[int]=[0,0,0,0,0,0,0,0]
 	for key in run.deck:counts[clampi(Match.CARD_DATA[key].cost,0,7)]+=1
 	var peak:=1
@@ -887,6 +943,8 @@ func choose_route(index: int) -> void:
 		"bridge":run.phase="bridge";run.event_claimed=false;render()
 		"raiders":run.phase="raiders";render()
 		"wastes_salvage","chinjorin":run.phase=node.kind;render()
+		"sandstorm":run.start_sandstorm();render()
+		"sun_altar":run.phase="sun_altar";render()
 		"river":run.phase="river";run.event_claimed=false;render()
 		"fortune":run.phase="fortune";run.event_claimed=false;render()
 		"chest":run.phase="chest";run.chest_result="";render()
@@ -900,6 +958,10 @@ func heal_at_node(full: bool) -> void:
 	if run.phase!="healer":return
 	if run.visit_healer(full):run.advance();render()
 
+func upgrade_max_life_at_healer() -> void:
+	if run.phase!="healer":return
+	if run.upgrade_healer_max_life():run.advance();render()
+
 func bridge_choice(choice: String) -> void:
 	if not run.resolve_bridge(choice):return
 	if run.in_combat:resume_encounter()
@@ -909,6 +971,18 @@ func wastes_raider_choice(choice: String) -> void:
 	if not run.resolve_wastes_raiders(choice):return
 	if run.in_combat:resume_encounter()
 	else:render()
+
+func search_sandstorm_action() -> void:
+	if run.search_sandstorm().is_empty():return
+	render()
+
+func hide_sandstorm_action() -> void:
+	if not run.hide_in_sandstorm_cave():return
+	render()
+
+func sun_altar_action(choice: String) -> void:
+	if run.resolve_sun_altar(choice).is_empty():return
+	render()
 
 func show_river_crossing() -> void:
 	if run.phase!="bridge":return
@@ -961,7 +1035,7 @@ func resume_encounter() -> void:
 
 func choose_level_bonus(key: String) -> void:
 	if run.profile==null or not run.profile.choose_bonus(key):return
-	recent_level_reward=GameLocale.text("Melhoria recebida · %s\n%s") % [GameLocale.text(Profile.BONUSES[key].name),GameLocale.text(Profile.BONUSES[key].description)]
+	recent_level_reward=GameLocale.text("Upgrade received · %s\n%s") % [GameLocale.text(Profile.BONUSES[key].name),GameLocale.text(Profile.BONUSES[key].description)]
 	if run.phase in ["intro","faction"] and run.deck.is_empty():
 		State.current=State.new(run.profile)
 		run=State.current
@@ -1021,7 +1095,7 @@ func add_market_wallet(header: HBoxContainer) -> void:
 	wallet.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	wallet.mouse_filter=Control.MOUSE_FILTER_PASS
 	header.add_child(wallet)
-	wallet.tooltip_text=GameLocale.text("Ouro disponível: %d") % run.gold
+	wallet.tooltip_text=GameLocale.text("Available gold: %d") % run.gold
 
 func market_gold(amount: int,unavailable: bool,icon_size: int) -> PanelContainer:
 	var badge:=PanelContainer.new()
@@ -1074,8 +1148,8 @@ func show_market_offer(key: String,price: int,premium: bool,source: Rect2) -> vo
 	var dialog:=ConfirmationDialog.new()
 	dialog.name="MarketOfferPreview"
 	dialog.title=Match.CARD_DATA[key].display_title()
-	dialog.ok_button_text=GameLocale.text("Comprar")
-	dialog.cancel_button_text=GameLocale.text("Voltar")
+	dialog.ok_button_text=GameLocale.text("Buy")
+	dialog.cancel_button_text=GameLocale.text("Back")
 	dialog.add_theme_stylebox_override("panel",preload("res://scripts/ui/ui_theme.gd").panel(Color("142431"),Color("8f7951"),16))
 	var content:=VBoxContainer.new()
 	content.add_theme_constant_override("separation",12)
@@ -1089,7 +1163,7 @@ func show_market_offer(key: String,price: int,premium: bool,source: Rect2) -> vo
 	content.add_child(price_row)
 	price_row.add_child(market_gold(price,run.gold<price,22))
 	var balance:=Label.new()
-	balance.text=GameLocale.text("Saldo insuficiente") if run.gold<price else GameLocale.text("Saldo: %d") % run.gold
+	balance.text=GameLocale.text("Insufficient gold") if run.gold<price else GameLocale.text("Balance: %d") % run.gold
 	price_row.add_child(balance)
 	add_child(dialog)
 	dialog.get_ok_button().disabled=run.gold<price
@@ -1131,15 +1205,15 @@ func add_merchant_identity(header: HBoxContainer,merchant: Dictionary) -> void:
 	merchant_name.add_theme_color_override("font_color",Color("ead09a"))
 	identity.add_child(merchant_name)
 	var location:=Label.new()
-	location.text=GameLocale.text("Mercador · ")+GameLocale.text(merchant.location)
+	location.text=GameLocale.text("Merchant · ")+GameLocale.text(merchant.location)
 	location.add_theme_font_size_override("font_size",15)
 	heading_column.add_child(location)
 
 func add_leave_market(header: HBoxContainer) -> void:
 	var leave:=Button.new()
 	leave.name="LeaveMarket"
-	leave.text=GameLocale.text("Voltar ao mapa")
-	leave.tooltip_text=GameLocale.text("Você pode voltar a este mercador até entrar no próximo encontro.")
+	leave.text=GameLocale.text("Back to the map")
+	leave.tooltip_text=GameLocale.text("You can revisit this merchant until you enter the next encounter.")
 	leave.custom_minimum_size=Vector2(205,52)
 	leave.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	leave.pressed.connect(finish_service_encounter)
@@ -1175,7 +1249,7 @@ func market_display() -> void:
 			sold.custom_minimum_size=MARKET_CARD_SIZE
 			sold.add_theme_stylebox_override("panel",preload("res://scripts/ui/ui_theme.gd").panel(Color("14232c"),Color("35414a"),10))
 			var label:=Label.new()
-			label.text=GameLocale.text("Vendido")
+			label.text=GameLocale.text("Sold")
 			label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 			label.modulate=Color("a0abb2")
 			sold.add_child(label)
@@ -1202,7 +1276,7 @@ func market_display() -> void:
 	greeting.add_theme_color_override("font_color",Color("ddd4c5"))
 	introduction.add_child(greeting)
 	var title:=Label.new()
-	title.text=GameLocale.text("OFERTA ESPECIAL")
+	title.text=GameLocale.text("SPECIAL OFFER")
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color",Color("eed39a"))
 	introduction.add_child(title)
@@ -1228,7 +1302,7 @@ func market_display() -> void:
 		outline.offset_bottom=1
 	else:
 		var sold:=Label.new()
-		sold.text=GameLocale.text("Oferta vendida") if run.shop_premium_sold else GameLocale.text("Sem oferta elegível")
+		sold.text=GameLocale.text("Offer sold") if run.shop_premium_sold else GameLocale.text("No eligible offer")
 		sold.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		sold.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		special=sold
@@ -1305,7 +1379,7 @@ func opening_story() -> void:
 	frame.focus_mode=Control.FOCUS_ALL
 	var art:=TextureRect.new();art.name="StoryArtwork";art.texture=load(State.ADVENTURES[run.adventure_id].art)
 	art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);frame.add_child(art)
-	enable_art_preview(art,GameLocale.text("Os Ermos se estendem além do acampamento.") if run.is_wastes() else GameLocale.text("O amanhecer marca a partida da Vila do Vale."))
+	enable_art_preview(art,GameLocale.text("The Wastes stretch beyond the camp.") if run.is_wastes() else GameLocale.text("The expedition leaves Vale Village at dawn."))
 	var margin:=MarginContainer.new();margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);margin.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	for edge in ["left","right","top","bottom"]:margin.add_theme_constant_override("margin_"+edge,40)
 	frame.add_child(margin)
@@ -1315,13 +1389,13 @@ func opening_story() -> void:
 	var dialogue:=PanelContainer.new();dialogue.name="OpeningDialogue";dialogue.mouse_filter=Control.MOUSE_FILTER_IGNORE;intro_overlay.add_child(dialogue)
 	dialogue.add_theme_stylebox_override("panel",preload("res://scripts/ui/ui_theme.gd").panel(Color(0.04,0.08,0.12,0.82),Color("af915c"),20))
 	var column:=VBoxContainer.new();column.add_theme_constant_override("separation",10);dialogue.add_child(column)
-	var heading:=Label.new();heading.text=GameLocale.text("Os portões sob a areia") if run.is_wastes() else GameLocale.text("Um chamado ao amanhecer");heading.add_theme_font_override("font",TitleFont);heading.add_theme_font_size_override("font_size",26);heading.modulate=Color("ead09a");column.add_child(heading)
+	var heading:=Label.new();heading.text=GameLocale.text("The gates beneath the sand") if run.is_wastes() else GameLocale.text("A call at dawn");heading.add_theme_font_override("font",TitleFont);heading.add_theme_font_size_override("font_size",26);heading.modulate=Color("ead09a");column.add_child(heading)
 	intro_label=Label.new();intro_label.name="ContinuousStory";intro_label.text=story;intro_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;intro_label.add_theme_font_size_override("font_size",20);column.add_child(intro_label)
 	var total:=story.length()
 	intro_label.visible_characters=mini(intro_characters,total)
 	var controls:=HBoxContainer.new();controls.mouse_filter=Control.MOUSE_FILTER_IGNORE;intro_overlay.add_child(controls)
-	var back:=Button.new();back.text=GameLocale.text("Seleção de aventuras");back.pressed.connect(return_to_selection);controls.add_child(back)
-	intro_button=Button.new();intro_button.text=GameLocale.text("Revelar história") if intro_characters<total else GameLocale.text("Contemplar a paisagem · clique novamente para partir");intro_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;intro_button.pressed.connect(intro_continue);controls.add_child(intro_button)
+	var back:=Button.new();back.text=GameLocale.text("Adventure selection");back.pressed.connect(return_to_selection);controls.add_child(back)
+	intro_button=Button.new();intro_button.text=GameLocale.text("Reveal story") if intro_characters<total else GameLocale.text("Take in the scenery · click again to leave");intro_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;intro_button.pressed.connect(intro_continue);controls.add_child(intro_button)
 	intro_button.name="IntroContinue";intro_button.custom_minimum_size.y=48
 	intro_overlay.visible=not intro_hidden
 	call_deferred("focus_intro")
@@ -1330,7 +1404,7 @@ func opening_story() -> void:
 		intro_tween.tween_property(intro_label,"visible_characters",total,float(total-intro_characters)/60.0)
 		intro_tween.finished.connect(func():
 			intro_characters=total
-			if is_instance_valid(intro_button):intro_button.text=GameLocale.text("Contemplar a paisagem · clique novamente para partir")
+			if is_instance_valid(intro_button):intro_button.text=GameLocale.text("Take in the scenery · click again to leave")
 			schedule_intro_fade())
 	elif not intro_hidden:schedule_intro_fade()
 
@@ -1357,7 +1431,7 @@ func intro_continue() -> void:
 	if is_instance_valid(intro_label) and intro_label.visible_characters<intro_label.text.length():
 		if intro_tween and intro_tween.is_valid():intro_tween.kill()
 		intro_characters=intro_label.text.length();intro_label.visible_characters=intro_characters
-		intro_button.text=GameLocale.text("Contemplar a paisagem · clique novamente para partir")
+		intro_button.text=GameLocale.text("Take in the scenery · click again to leave")
 		schedule_intro_fade()
 	elif not intro_hidden:
 		if intro_fade and intro_fade.is_valid():intro_fade.kill()
@@ -1371,13 +1445,13 @@ func checkpoint() -> void:
 
 func return_to_selection() -> void:
 	if not run.save_checkpoint():
-		var warning:=AcceptDialog.new();warning.title=GameLocale.text("Não foi possível salvar");warning.dialog_text=Save.last_error;add_child(warning);warning.confirmed.connect(warning.queue_free);warning.popup_centered();return
+		var warning:=AcceptDialog.new();warning.title=GameLocale.text("Could not save");warning.dialog_text=Save.last_error;add_child(warning);warning.confirmed.connect(warning.queue_free);warning.popup_centered();return
 	get_tree().change_scene_to_file("res://scenes/adventure_select.tscn")
 
 func show_xp_payout() -> void:
 	if not run.xp_animation_pending or xp_payout_shown:return
 	xp_payout_shown=true
-	var dialog=preload("res://scripts/aventura/adventure_xp_payout.gd").new();dialog.configure(run);add_child(dialog)
+	var dialog=preload("res://scripts/adventure/adventure_xp_payout.gd").new();dialog.configure(run);add_child(dialog)
 	dialog.acknowledged.connect(func():
 		run.xp_animation_pending=false;run.save_checkpoint();dialog.queue_free();render())
 	dialog.popup_centered()

@@ -13,5 +13,5 @@ artwork = ExtResource("2")
 block = 2
 faction = 0
 field_artwork_focus = Vector2(0.5, 0.34)
-lore = "Seu posto tem a melhor vista e a pior fila de inimigos."
-title = "Guardião da Muralha"
+lore = "His post has the best view and the worst line of enemies."
+title = "Wall Guardian"

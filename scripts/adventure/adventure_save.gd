@@ -1,6 +1,6 @@
 extends RefCounted
 const Match=preload("res://scripts/core/match.gd")
-const Items=preload("res://scripts/aventura/adventure_items.gd")
+const Items=preload("res://scripts/adventure/adventure_items.gd")
 static var path := "user://adventure_run.save"
 static var enabled := true
 static var last_error := ""
@@ -47,11 +47,11 @@ static func save_run(run) -> bool:
  var snapshot: Dictionary={"version":1,"adventure":run.adventure_id,"state":state,"duel":duel,"cards":cards,"rng_state":run.rng.state}
  var temporary: String=path+".tmp"
  var file:=FileAccess.open(temporary,FileAccess.WRITE)
- if file==null:last_error=GameLocale.text("Não foi possível salvar a expedição.");return false
+ if file==null:last_error=GameLocale.text("Could not save the expedition.");return false
  file.store_var(snapshot,false);file.flush()
  var status:=file.get_error();file.close()
  if status!=OK or DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))!=OK:
-  last_error=GameLocale.text("Não foi possível concluir o salvamento da expedição.");return false
+  last_error=GameLocale.text("Could not finish saving the expedition.");return false
  return true
 
 static func restore_fields(object: Object,values: Dictionary) -> void:
@@ -66,20 +66,20 @@ static func load_run(profile=null):
  last_error=""
  if not FileAccess.file_exists(path):return null
  var file:=FileAccess.open(path,FileAccess.READ)
- if file==null:last_error=GameLocale.text("Não foi possível ler a expedição salva.");return null
+ if file==null:last_error=GameLocale.text("Could not load the saved expedition.");return null
  var data=preload("res://scripts/core/save_schema.gd").normalize(file.get_var(false));file.close()
  if not data is Dictionary or data.get("version",0)!=1 or not data.get("state") is Dictionary:
-  last_error=GameLocale.text("O salvamento da expedição é inválido.");return null
+  last_error=GameLocale.text("The expedition save is invalid.");return null
  for key in data.get("cards",{}):
   var record: Dictionary=data.cards[key]
-  if not Match.CARD_DATA.has(record.base):last_error=GameLocale.text("Uma carta da expedição não está disponível.");return null
+  if not Match.CARD_DATA.has(record.base):last_error=GameLocale.text("An expedition card is unavailable.");return null
   var card: CardData=Match.CARD_DATA[record.base].duplicate()
   restore_fields(card,record.fields)
   for meta in record.metadata:card.set_meta(meta,record.metadata[meta])
   Match.CARD_DATA[key]=card;Match.CARDS[key]=card.combat_data()
   Items.serial=maxi(Items.serial,int(String(key).trim_prefix("adventure_item_")))
- if profile==null:profile=load("res://scripts/aventura/adventure_profile.gd").new()
- var run=load("res://scripts/aventura/adventure_state.gd").new(profile,String(data.get("adventure","village_to_rift")))
+ if profile==null:profile=load("res://scripts/adventure/adventure_profile.gd").new()
+ var run=load("res://scripts/adventure/adventure_state.gd").new(profile,String(data.get("adventure","village_to_rift")))
  restore_fields(run,data.state);run.rng.state=int(data.get("rng_state",run.rng.state))
  if data.get("duel",{}) is Dictionary and not data.duel.is_empty():
   var duel=Match.new(run.deck,run.enemy,0,false,run.rules())

@@ -13,5 +13,5 @@ creature_type = 3
 faction = 8
 field_artwork_focus = Vector2(0.44, 0.24)
 first_strike = true
-lore = "O primeiro corte encerra muitas discussões na estrada das caravanas."
-title = "Duelista das Dunas"
+lore = "The first cut ends many arguments along the caravan road."
+title = "Dune Duelist"

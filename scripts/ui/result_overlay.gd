@@ -62,7 +62,7 @@ func _ready() -> void:
  content.alignment = BoxContainer.ALIGNMENT_CENTER
  content.add_theme_constant_override("separation", 12)
  panel.add_child(content)
- content.add_child(label(GameLocale.text("D U E L O   E N C E R R A D O"), 14, gold))
+ content.add_child(label(GameLocale.text("D U E L   O V E R"), 14, gold))
  var emblem := TextureRect.new()
  emblem.texture = CardSkin.texture("victory-medallion")
  emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -72,28 +72,28 @@ func _ready() -> void:
  if winner != 0:
   emblem.modulate = Color(0.7, 0.75, 0.9)
  content.add_child(emblem)
- var title := label([GameLocale.text("VITÓRIA"), GameLocale.text("DERROTA"), GameLocale.text("EMPATE")][winner], 54, gold)
+ var title := label([GameLocale.text("VICTORY"), GameLocale.text("DEFEAT"), GameLocale.text("DRAW")][winner], 54, gold)
  title.name = "ResultTitle"
  title.add_theme_font_override("font", preload("res://assets/fonts/title_font.tres"))
  content.add_child(title)
- content.add_child(label([GameLocale.text("O castelo inimigo caiu. A noite é sua."), GameLocale.text("Seu castelo caiu. Um novo duelo espera por você."), GameLocale.text("Os dois castelos caíram neste duelo.")][winner], 21))
+ content.add_child(label([GameLocale.text("The enemy castle has fallen. The night is yours."), GameLocale.text("Your castle has fallen. Another duel awaits."), GameLocale.text("Both castles fell in this duel.")][winner], 21))
  content.add_child(UiTheme.gold_divider())
  var summary_badge := PanelContainer.new()
  summary_badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
  summary_badge.add_theme_stylebox_override("panel", UiTheme.pill(Color(0.05, 0.10, 0.16, 0.90), Color(gold.r, gold.g, gold.b, 0.45), 16, 6))
- var summary := label(GameLocale.text("Deck: %s   •   Vida restante: %d") % [deck_name, maxi(0, remaining_life)], 17, Color("bfd4e6"))
+ var summary := label(GameLocale.text("Deck: %s   •   Remaining life: %d") % [deck_name, maxi(0, remaining_life)], 17, Color("bfd4e6"))
  summary_badge.add_child(summary)
  content.add_child(summary_badge)
  var buttons := HBoxContainer.new()
  buttons.alignment = BoxContainer.ALIGNMENT_CENTER
  buttons.add_theme_constant_override("separation", 14)
  content.add_child(buttons)
- var replay := action(GameLocale.text("Jogar novamente"), func(): replay_requested.emit())
+ var replay := action(GameLocale.text("Play again"), func(): replay_requested.emit())
  replay.name = "ReplayButton"
  UiTheme.primary(replay)
  buttons.add_child(replay)
- buttons.add_child(action(GameLocale.text("Menu inicial"), func(): menu_requested.emit()))
- var view := action(GameLocale.text("Ver tabuleiro"), func(): dismissed.emit())
+ buttons.add_child(action(GameLocale.text("Main menu"), func(): menu_requested.emit()))
+ var view := action(GameLocale.text("View battlefield"), func(): dismissed.emit())
  view.add_theme_font_size_override("font_size", 15)
  view.custom_minimum_size.y = 34
  content.add_child(view)

@@ -14,5 +14,5 @@ death_summon_key = null
 entry_effect = 13
 field_artwork_focus = Vector2(0.42, 0.2)
 legendary = true
-lore = "— Sou apenas um simples camponês — diz Bento, sem tirar os olhos da estrada."
-title = "Bento, o Camponês"
+lore = "“I\'m only a simple farmer,” says Bento, his eyes still on the road."
+title = "Bento, the Farmer"

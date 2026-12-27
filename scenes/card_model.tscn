@@ -37,7 +37,7 @@ mouse_filter=1
 script=ExtResource("1")
 card_data=ExtResource("2")
 [node name="CardCanvas" type="Control" parent="."]
-clip_contents=true
+clip_contents=false
 offset_right=360.0
 offset_bottom=480.0
 mouse_filter=2

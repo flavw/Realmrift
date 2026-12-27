@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/defiled_crypt.webp" id="2"]
 [resource]
 script=ExtResource("1")
-title="Cripta Profanada"
-lore="Toda manhã, mais um morador decide sair."
+title="Desecrated Crypt"
+lore="Every morning, another resident decides to leave."
 cost=4
 attack=0
 health=5

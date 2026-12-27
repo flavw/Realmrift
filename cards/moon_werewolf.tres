@@ -13,5 +13,5 @@ creature_type = 3
 faction = 5
 field_artwork_focus = Vector2(0.5, 0.34)
 fury = 1
-lore = "Nas noites de névoa, os passos chegam antes da silhueta."
-title = "Lobisomem das Brumas"
+lore = "On foggy nights, the footsteps arrive before the silhouette."
+title = "Mist Werewolf"

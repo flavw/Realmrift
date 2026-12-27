@@ -7,13 +7,12 @@
 script = ExtResource("1")
 cost = 9
 attack = 3
-health = 20
-antimagic = 1
+health = 18
 artwork = ExtResource("2")
 collectible = false
 creature_type = 3
 dragon_breaths = true
 faction = 5
 flying = true
-lore = "Seu hálito dissolve pedra; sua sombra anuncia o fim da estrada."
-title = "Dragão Negro da Fenda"
+lore = "Its breath dissolves stone. Its shadow marks the end of the road."
+title = "Black Rift Dragon"

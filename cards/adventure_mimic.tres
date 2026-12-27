@@ -6,10 +6,12 @@
 [resource]
 script = ExtResource("1")
 cost = 6
-health = 14
+attack = 1
+health = 12
 artwork = ExtResource("2")
 collectible = false
 creature_type = 3
+frame_override = "ruin"
 fury = 1
-lore = "O tesouro aguardava sua próxima refeição."
-title = "Mímico Devorador"
+lore = "The treasure was waiting for its next meal."
+title = "Devouring Mimic"

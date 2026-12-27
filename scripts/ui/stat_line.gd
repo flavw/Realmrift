@@ -9,6 +9,8 @@ var text: String:
  get:
   return "*/*" if variable_stats else "%d/%d" % [values[0],values[1]]
 var values: Array = [0,0,0,0,0]
+var preview_health := -1
+var preview_health_color := Color("ff5c6a")
 var attack_label: Label
 var health_label: Label
 
@@ -36,13 +38,30 @@ func set_values(attack: int, health: int, base_attack: int, base_health: int, ma
  if is_node_ready():
   redraw_values()
 
+func set_preview_health(value: int, color: Color = Color("ff5c6a")) -> void:
+ preview_health = value
+ preview_health_color = color
+ if is_node_ready():
+  redraw_values()
+
+func clear_preview_health() -> void:
+ if preview_health < 0:
+  return
+ preview_health = -1
+ if is_node_ready():
+  redraw_values()
+
 func redraw_values() -> void:
  if not is_node_ready() or not is_instance_valid(attack_label):
   return
  attack_label.text = "*" if variable_stats else str(values[0])
- health_label.text = "*" if variable_stats else str(values[1])
+ if preview_health >= 0:
+  health_label.text = str(preview_health)
+  health_label.add_theme_color_override("font_color",preview_health_color)
+ else:
+  health_label.text = "*" if variable_stats else str(values[1])
+  health_label.add_theme_color_override("font_color",PENALTY if values[1]<values[4] or values[1]<values[3] else (BONUS if values[1]>values[3] else NORMAL))
  attack_label.add_theme_color_override("font_color",BONUS if values[0]>values[2] else (PENALTY if values[0]<values[2] else NORMAL))
- health_label.add_theme_color_override("font_color",PENALTY if values[1]<values[4] or values[1]<values[3] else (BONUS if values[1]>values[3] else NORMAL))
  var font_size := get_theme_font_size("font_size")
  var font := get_theme_font("font")
  var widths: Array[float] = []
@@ -59,4 +78,4 @@ func redraw_values() -> void:
   label.position = Vector2(x,0)
   label.size = Vector2(widths[i],size.y)
   x += widths[i]
- tooltip_text = GameLocale.text("Ataque %d (base %d) / Vida %d de %d (base %d)") % [values[0],values[2],values[1],values[4],values[3]]
+ tooltip_text = GameLocale.text("Attack %d (base %d) / Health %d of %d (base %d)") % [values[0],values[2],values[1],values[4],values[3]]

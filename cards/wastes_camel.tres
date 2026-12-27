@@ -14,5 +14,5 @@ collectible = false
 creature_type = 1
 faction = 8
 field_artwork_focus = Vector2(0.5, 0.33)
-lore = "Pacientes diante do calor, teimosos diante do perigo."
-title = "Camelo"
+lore = "Patient in the heat, stubborn in the face of danger."
+title = "Camel"

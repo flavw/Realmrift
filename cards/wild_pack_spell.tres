@@ -5,13 +5,13 @@
 
 [resource]
 script = ExtResource("1")
-cost = 2
+cost = 1
 attack = 0
 health = 0
 artwork = ExtResource("2")
 artwork_focus = Vector2(0.5, 0.44)
 card_type = 1
 faction = 6
-lore = "Mesmo rivais escutam o chamado da floresta."
+lore = "Even rivals heed the forest\'s call."
 spell_effect = 13
-title = "União da Matilha"
+title = "Pack Bond"

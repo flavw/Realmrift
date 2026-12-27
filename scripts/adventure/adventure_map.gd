@@ -5,15 +5,15 @@ const MapTexture=preload("res://assets/ui/adventure-world-map-expanded.webp")
 const MAP_SIZE=Vector2(3240,1080)
 const START_POINT=Vector2(0.053,0.39)
 const WASTES_START=Vector2(0.039,0.53)
-const WASTES_POINTS=[Vector2(0.09,0.66),Vector2(0.147,0.39),Vector2(0.19,0.27),Vector2(0.235,0.53),Vector2(0.273,0.33),Vector2(0.318,0.56),Vector2(0.435,0.66),Vector2(0.535,0.57),Vector2(0.61,0.29),Vector2(0.672,0.57),Vector2(0.732,0.66),Vector2(0.795,0.5),Vector2(0.873,0.58),Vector2(0.949,0.32)]
-const WASTES_BRANCH_POINTS={1:[Vector2(0.148,0.77)],6:[Vector2(0.423,0.24)],7:[Vector2(0.532,0.28),Vector2(0.552,0.81)],12:[Vector2(0.866,0.28)]}
+const WASTES_POINTS=[Vector2(0.09,0.66),Vector2(0.147,0.39),Vector2(0.19,0.27),Vector2(0.235,0.53),Vector2(0.273,0.33),Vector2(0.318,0.56),Vector2(0.415,0.66),Vector2(0.495,0.66),Vector2(0.565,0.46),Vector2(0.625,0.29),Vector2(0.682,0.57),Vector2(0.742,0.66),Vector2(0.802,0.5),Vector2(0.875,0.58),Vector2(0.949,0.32)]
+const WASTES_BRANCH_POINTS={1:[Vector2(0.148,0.77)],5:[Vector2(0.318,0.25)],6:[Vector2(0.415,0.26)],7:[Vector2(0.495,0.26)],10:[Vector2(0.682,0.25)],13:[Vector2(0.868,0.28)]}
 const TRAVELED_PATH=Color("f5d266")
 const FUTURE_PATH=Color("83dba3")
 const CLOSED_PATH=Color(0.62,0.69,0.64,0.35)
 const STAGE_X=[0.096,0.132,0.195,0.315,0.375,0.46,0.55,0.635,0.705,0.765,0.83,0.9,0.925]
 const STAGE_Y=[[0.37],[0.21,0.60],[0.44,0.79,0.35],[0.65,0.35],[0.26,0.75],[0.44,0.21,0.65,0.88,0.76],[0.32,0.65],[0.84,0.56,0.28],[0.44,0.62],[0.45,0.77],[0.46],[0.23,0.67],[0.50]]
 const Names=preload("res://scripts/core/faction_names.gd")
-const State=preload("res://scripts/aventura/adventure_state.gd")
+const State=preload("res://scripts/adventure/adventure_state.gd")
 var run
 func configure(state) -> void:
  run=state
@@ -27,7 +27,7 @@ func configure(state) -> void:
  backdrop.mouse_filter=Control.MOUSE_FILTER_IGNORE
  backdrop.show_behind_parent=true
  var reveal:=ShaderMaterial.new()
- reveal.shader=preload("res://scripts/adventure_map_reveal.gdshader")
+ reveal.shader=preload("res://scripts/shaders/adventure_map_reveal.gdshader")
  reveal.set_shader_parameter("revealed_until",reveal_progress())
  backdrop.material=reveal
  add_child(backdrop)
@@ -39,12 +39,12 @@ func configure(state) -> void:
  start.size=Vector2(74,74)
  start.position=start_point()-start.size*0.5
  start.mouse_filter=Control.MOUSE_FILTER_PASS
- start.tooltip_text=GameLocale.text("Acampamento dos Ermos · ponto de partida") if run.is_wastes() else GameLocale.text("Vila do Vale · ponto de partida")
+ start.tooltip_text=GameLocale.text("Wastes Camp · starting point") if run.is_wastes() else GameLocale.text("Vale Village · starting point")
  add_child(start)
  for at in range(run.route_rows.size()):
   for branch in range(run.route_rows[at].size()):
    var data: Dictionary=run.route_rows[at][branch]
-   var b:=preload("res://scripts/aventura/adventure_map_node.gd").new()
+   var b:=preload("res://scripts/adventure/adventure_map_node.gd").new()
    b.name="Route_%d_%d" % [at,branch]
    b.position=node_center(at,branch)-Vector2(50,50);b.size=Vector2(100,100)
    for style in ["normal","hover","pressed","disabled","focus"]:b.add_theme_stylebox_override(style,StyleBoxEmpty.new())
@@ -63,8 +63,10 @@ func configure(state) -> void:
    if run.is_wastes() and data.kind=="power_event":special=""
    if data.kind=="wastes_salvage":special="res://assets/ui/adventure-wastes-salvage.webp"
    if data.kind=="chinjorin":special="res://assets/ui/adventure-wastes-gambler.webp"
+   if data.kind=="sandstorm":special="res://assets/ui/adventure-wastes-sandstorm.webp"
+   if data.kind=="sun_altar":special="res://assets/ui/adventure-wastes-altar.webp"
    art.texture=load(special) if not special.is_empty() else Match.CARD_DATA[data.portrait].artwork
-   var material:=ShaderMaterial.new();material.shader=preload("res://scripts/adventure_node.gdshader")
+   var material:=ShaderMaterial.new();material.shader=preload("res://scripts/shaders/adventure_node.gdshader")
    if not special.is_empty():material.set_shader_parameter("crop",Vector2.ONE);material.set_shader_parameter("focus",Vector2(0.5,0.5))
    if data.kind=="chest":material.set_shader_parameter("crop",Vector2(0.42,0.58));material.set_shader_parameter("focus",Vector2(0.40,0.49))
    if data.kind=="bridge":material.set_shader_parameter("crop",Vector2(0.5,0.75));material.set_shader_parameter("focus",Vector2(0.69,0.5))
@@ -74,6 +76,8 @@ func configure(state) -> void:
    if run.is_wastes() and data.kind=="healer":material.set_shader_parameter("crop",Vector2(0.36,0.46));material.set_shader_parameter("focus",Vector2(0.57,0.23))
    if data.kind=="wastes_salvage":material.set_shader_parameter("crop",Vector2(0.32,0.54))
    if data.kind=="chinjorin":material.set_shader_parameter("crop",Vector2(0.30,0.53));material.set_shader_parameter("focus",Vector2(0.5,0.36))
+   if data.kind=="sandstorm":material.set_shader_parameter("crop",Vector2(0.68,0.95));material.set_shader_parameter("focus",Vector2(0.55,0.5))
+   if data.kind=="sun_altar":material.set_shader_parameter("crop",Vector2(0.75,0.95));material.set_shader_parameter("focus",Vector2(0.5,0.5))
    material.set_shader_parameter("rim",Color("f5ca68") if not b.disabled else Color("bd6558") if data.kind=="boss" else Color("76b89b") if data.kind not in ["combat","boss"] else Color("8e9aa4"))
    art.material=material;b.add_child(art)
    if at!=run.step:art.modulate=Color(0.8,0.82,0.85) if at>run.step else Color(0.65,0.65,0.65)
@@ -84,12 +88,12 @@ func configure(state) -> void:
     b.focus_entered.connect(func():material.set_shader_parameter("highlight",true))
     b.focus_exited.connect(func():material.set_shader_parameter("highlight",b.get_local_mouse_position().distance_to(b.size*0.5)<b.size.x*0.5))
    var label:=Label.new();label.position=Vector2(-32,104);label.size=Vector2(164,52);label.mouse_filter=Control.MOUSE_FILTER_IGNORE;label.add_theme_font_size_override("font_size",18);label.max_lines_visible=2;label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-   var title: String={"farm":GameLocale.text("Fazenda"),"item":"Item","bridge":GameLocale.text("Ponte dos bandidos"),"river":GameLocale.text("Vau do rio"),"spell_clearing":GameLocale.text("Clareira dos Sussurros"),"fortune":GameLocale.text("Sorte ou revés"),"chest":GameLocale.text("Baú Misterioso"),"healer":GameLocale.text("Curandeira"),"treasure":GameLocale.text("Tesouro"),"power_event":GameLocale.text("Poder")}.get(data.kind,"")
-   if data.kind in ["combat","boss"]:title=GameLocale.text("Dragão Negro · chefe final") if data.kind=="boss" else GameLocale.text("Duelo · ")+Names.name_for(data.faction)
-   if data.kind=="shop":title=GameLocale.text("Mercador · ")+GameLocale.text(run.expedition_merchant(at).name)
-   if run.is_wastes() and data.kind=="healer":title=GameLocale.text("Sáfira do Oásis")
+   var title: String={"farm":GameLocale.text("Farm"),"item":"Item","bridge":GameLocale.text("Bandit Bridge"),"river":GameLocale.text("River Ford"),"spell_clearing":GameLocale.text("Glade of Whispers"),"fortune":GameLocale.text("Fortune or Setback"),"chest":GameLocale.text("Mysterious Chest"),"healer":GameLocale.text("Healer"),"treasure":GameLocale.text("Treasure"),"power_event":GameLocale.text("Power")}.get(data.kind,"")
+   if data.kind in ["combat","boss"]:title=GameLocale.text("Black Dragon · final boss") if data.kind=="boss" else GameLocale.text("Duel · ")+Names.name_for(data.faction)
+   if data.kind=="shop":title=GameLocale.text("Merchant · ")+GameLocale.text(run.expedition_merchant(at).name)
+   if run.is_wastes() and data.kind=="healer":title=GameLocale.text("Safira of the Oasis")
    title=GameLocale.text(data.get("title",title))
-   if data.get("preparation",false):title=GameLocale.text("Reforço · ")+title
+   if data.get("preparation",false):title=GameLocale.text("Reinforcement · ")+title
    label.add_theme_color_override("font_color",Color("fff4de"));label.add_theme_color_override("font_shadow_color",Color.BLACK);label.add_theme_constant_override("shadow_offset_x",1);label.add_theme_constant_override("shadow_offset_y",2);label.add_theme_constant_override("outline_size",3);label.add_theme_color_override("font_outline_color",Color("172028"))
    label.text=title
    if data.kind=="shop":
@@ -112,7 +116,7 @@ func configure(state) -> void:
     icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
     name_row.add_child(icon)
     var role:=label.duplicate() as Label
-    role.text=GameLocale.text("Mercador")
+    role.text=GameLocale.text("Merchant")
     role.autowrap_mode=TextServer.AUTOWRAP_OFF
     role.text_overrun_behavior=TextServer.OVERRUN_NO_TRIMMING
     name_row.add_child(role)
@@ -124,18 +128,18 @@ func configure(state) -> void:
     b.caption=label
    b.caption.name="RouteCaption"
    b.tooltip_text=title
-   if shop_reopen:b.tooltip_text+=GameLocale.text(" · voltar à loja")
+   if shop_reopen:b.tooltip_text+=GameLocale.text(" · return to the shop")
    elif at<run.step:
-    if run.chosen_routes.get(at,branch)==branch:b.tooltip_text+=GameLocale.text(" · etapa concluída")
-    else:b.tooltip_text+=GameLocale.text(" · outra rota foi escolhida nesta etapa")
-   elif at>run.step:b.tooltip_text+=GameLocale.text(" · caminho futuro")
-   elif b.disabled:b.tooltip_text+=GameLocale.text(" · caminho indisponível")
-   if data.kind=="spell_clearing":b.tooltip_text=title+(GameLocale.text(" · magia recolhida") if run.clearing_spell_claimed else GameLocale.text(" · acesso pela Ponte dos Bandidos"))
+    if run.chosen_routes.get(at,branch)==branch:b.tooltip_text+=GameLocale.text(" · completed")
+    else:b.tooltip_text+=GameLocale.text(" · another route was chosen at this stage")
+   elif at>run.step:b.tooltip_text+=GameLocale.text(" · upcoming route")
+   elif b.disabled:b.tooltip_text+=GameLocale.text(" · route unavailable")
+   if data.kind=="spell_clearing":b.tooltip_text=title+(GameLocale.text(" · spell collected") if run.clearing_spell_claimed else GameLocale.text(" · accessible through Bandit Bridge"))
    var elite: bool=data.get("encounter","")=="wastes_elite"
-   if not b.disabled and data.kind=="combat":b.tooltip_text+=GameLocale.text("\n%d cartas · %d de vida no castelo") % [data.deck.size(),20 if elite else run.enemy_castle_life()]
-   if elite:b.tooltip_text+=GameLocale.text("\nVitória: +2 ouro e um item além da recompensa normal")
-   if at==run.stages().rfind("combat"):b.tooltip_text+=GameLocale.text("\nAo vencer: cura total e escolha entre Item ou Poder")
-   if not b.disabled and data.kind=="fortune":b.tooltip_text+=GameLocale.text("\nOferenda de 1 ouro · 50% de sorte e 50% de revés")
+   if not b.disabled and data.kind=="combat":b.tooltip_text+=GameLocale.text("\n%d cards · %d castle life") % [data.deck.size(),20 if elite else run.enemy_castle_life()]
+   if elite:b.tooltip_text+=GameLocale.text("\nVictory: +2 gold and an item in addition to normal rewards")
+   if at==run.stages().rfind("combat"):b.tooltip_text+=GameLocale.text("\nVictory: full heal and a choice of item or power")
+   if not b.disabled and data.kind=="fortune":b.tooltip_text+=GameLocale.text("\nOffer 1 gold · 50% fortune and 50% setback")
  queue_redraw()
 func _ready() -> void:
  var tree:=get_tree()

@@ -35,7 +35,7 @@ static func animate_generous_peasant_apples(host: Node, action: Dictionary, snap
 	var origin: Vector2 = source.get_global_rect().get_center()
 	var atk_b: int = int(action.get("buff_attack", 0))
 	var hp_b: int = int(action.get("buff_health", 0))
-	var text_b: String = ("+%d/+%d" % [atk_b, hp_b]) if atk_b > 0 and hp_b > 0 else (("+%d vida" % hp_b) if hp_b > 0 else ("+%d ataque" % atk_b))
+	var text_b: String = ("+%d/+%d" % [atk_b, hp_b]) if atk_b > 0 and hp_b > 0 else (("+%d health" % hp_b) if hp_b > 0 else ("+%d attack" % atk_b))
 	var flights: Array[Tween] = []
 	for idx in range(targets.size()):
 		var target: Control = snapshot[side].get(targets[idx])
@@ -88,16 +88,59 @@ static func animate_extra_chamados(host: Node, action: Dictionary, snapshot: Arr
 			await host.status_effect("bounce_return", target).finished
 	var zt: Array = action.get("zombie_transforms", [])
 	if not zt.is_empty():
-		host.play_sound("zombie_rise")
+		host.play_sound("zombie_transform")
 		var last_tween: Tween = null
 		for entry in zt:
 			var target: Control = snapshot[int(entry.side)].get(entry.id)
 			if not is_instance_valid(target):
 				continue
+			spawn_zombie_transform_burst(host, target)
+			host.pulse_hit_card(target, Color(0.62, 1.35, 0.56), 5.0)
 			host.float_result(target, GameLocale.text("Zumbi 2/2"), Color("a9f084"))
 			last_tween = host.status_effect("zombie_rise", target)
 		if last_tween != null:
 			await last_tween.finished
+
+static func spawn_zombie_transform_burst(host: Node, target: Control) -> void:
+	var layer: Control = host.root if host.get("root") != null else host
+	var center: Vector2 = target.global_position + target.size * 0.5
+	var ring := Panel.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.top_level = true
+	ring.z_index = 40
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.28, 0.72, 0.24, 0.28)
+	style.border_color = Color(0.68, 1.0, 0.52, 0.92)
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(90)
+	ring.add_theme_stylebox_override("panel", style)
+	ring.size = Vector2(56, 56)
+	ring.position = center - ring.size * 0.5
+	ring.pivot_offset = ring.size * 0.5
+	layer.add_child(ring)
+	var tw := ring.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(ring, "scale", Vector2(2.6, 2.6), 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ring, "modulate:a", 0.0, 0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(ring.queue_free)
+	for i in range(8):
+		var angle := (TAU * float(i)) / 8.0
+		var wisp := ColorRect.new()
+		wisp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wisp.top_level = true
+		wisp.z_index = 41
+		wisp.color = Color(0.62, 0.98, 0.50, 0.92) if i % 2 == 0 else Color(0.26, 0.62, 0.28, 0.85)
+		wisp.size = Vector2(10, 10)
+		wisp.position = center + Vector2(cos(angle), sin(angle)) * 18.0 - wisp.size * 0.5
+		wisp.rotation = angle + 0.785
+		layer.add_child(wisp)
+		var dest := center + Vector2(cos(angle) * 58.0, sin(angle) * 42.0 - 46.0)
+		var wt := wisp.create_tween()
+		wt.set_parallel(true)
+		wt.tween_property(wisp, "position", dest, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		wt.tween_property(wisp, "scale", Vector2(0.25, 0.25), 0.52)
+		wt.tween_property(wisp, "modulate:a", 0.0, 0.52).set_delay(0.10)
+		wt.chain().tween_callback(wisp.queue_free)
 
 static func animate_bento_scythe(host: Node, action: Dictionary, snapshot: Array) -> void:
 	var targets: Array = action.get("bento_targets", [])
@@ -142,7 +185,7 @@ static func show_turn_banner(host: Node, is_player_turn: bool, custom_label: Str
 	banner.add_child(center)
 
 	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(680, 140)
+	holder.custom_minimum_size = Vector2(960, 226)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(holder)
 
@@ -153,13 +196,10 @@ static func show_turn_banner(host: Node, is_player_turn: bool, custom_label: Str
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# Blend pure black edges cleanly if present
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD if not is_player_turn else CanvasItemMaterial.BLEND_MODE_MIX
 		if is_player_turn:
-			art.modulate = Color(1.0, 0.96, 0.88, 0.95)
+			art.modulate = Color(1.0, 0.96, 0.88, 0.98)
 		else:
-			art.modulate = Color(0.95, 0.56, 0.62, 0.92)
+			art.modulate = Color(0.95, 0.56, 0.62, 0.96)
 		holder.add_child(art)
 	else:
 		var fallback := Panel.new()
@@ -168,16 +208,16 @@ static func show_turn_banner(host: Node, is_player_turn: bool, custom_label: Str
 		holder.add_child(fallback)
 
 	var lbl := Label.new()
-	lbl.text = custom_label if not custom_label.is_empty() else (GameLocale.text("SEU TURNO") if is_player_turn else GameLocale.text("TURNO DA IA"))
+	lbl.text = custom_label if not custom_label.is_empty() else (GameLocale.text("YOUR TURN") if is_player_turn else GameLocale.text("AI TURN"))
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.add_theme_font_override("font", TitleFont)
-	lbl.add_theme_font_size_override("font_size", 36)
+	lbl.add_theme_font_size_override("font_size", 50)
 	lbl.add_theme_color_override("font_color", Color("ffe7a6") if is_player_turn else Color("f6bfc8"))
 	lbl.add_theme_color_override("font_outline_color", Color("070c14"))
-	lbl.add_theme_constant_override("outline_size", 6)
+	lbl.add_theme_constant_override("outline_size", 7)
 	holder.add_child(lbl)
 
 	holder.pivot_offset = holder.custom_minimum_size * 0.5
@@ -188,4 +228,5 @@ static func show_turn_banner(host: Node, is_player_turn: bool, custom_label: Str
 	tween.tween_property(holder, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_interval(0.46)
 	tween.chain().tween_property(banner, "modulate:a", 0.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(banner.queue_free)
 	tween.chain().tween_callback(banner.queue_free)

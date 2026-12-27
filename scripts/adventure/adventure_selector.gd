@@ -1,7 +1,7 @@
 extends Control
-const State=preload("res://scripts/aventura/adventure_state.gd")
-const Save=preload("res://scripts/aventura/adventure_save.gd")
-const Profile=preload("res://scripts/aventura/adventure_profile.gd")
+const State=preload("res://scripts/adventure/adventure_state.gd")
+const Save=preload("res://scripts/adventure/adventure_save.gd")
+const Profile=preload("res://scripts/adventure/adventure_profile.gd")
 const UiTheme=preload("res://scripts/ui/ui_theme.gd")
 const TitleFont=preload("res://assets/fonts/title_font.tres")
 var profile
@@ -18,13 +18,13 @@ func render() -> void:
  var background:=ColorRect.new();background.color=Color("08121c");background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(background)
  var center:=CenterContainer.new();center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);add_child(center)
  var column:=VBoxContainer.new();column.custom_minimum_size.x=1140;column.add_theme_constant_override("separation",16);center.add_child(column)
- var title:=Label.new();title.text=GameLocale.text("Escolha sua aventura");title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;title.add_theme_font_override("font",TitleFont);title.add_theme_font_size_override("font_size",34);title.add_theme_color_override("font_color",Color("f2dba4"));column.add_child(title)
+ var title:=Label.new();title.text=GameLocale.text("Choose your adventure");title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;title.add_theme_font_override("font",TitleFont);title.add_theme_font_size_override("font_size",34);title.add_theme_color_override("font_color",Color("f2dba4"));column.add_child(title)
  column.add_child(UiTheme.gold_divider(0.45))
  var tiles:=HBoxContainer.new();tiles.add_theme_constant_override("separation",20);column.add_child(tiles)
  for id in State.ADVENTURES:add_adventure_tile(tiles,id)
  if not Save.last_error.is_empty():
   var error:=Label.new();error.text=Save.last_error;column.add_child(error)
- add_button(column,GameLocale.text("Voltar ao menu inicial"),func():get_tree().change_scene_to_file("res://scenes/start_menu.tscn"),"BackToMenu")
+ add_button(column,GameLocale.text("Back to main menu"),func():get_tree().change_scene_to_file("res://scenes/start_menu.tscn"),"BackToMenu")
 
 func add_adventure_tile(tiles: HBoxContainer,id: String) -> void:
  var definition: Dictionary=State.ADVENTURES[id]
@@ -41,20 +41,20 @@ func add_adventure_tile(tiles: HBoxContainer,id: String) -> void:
  var has_active_here := false
  if current!=null and current.adventure_id==id:
   var count: int=current.current_stage_count()
-  var status:=Label.new();status.text=GameLocale.text("Expedição salva · etapa %d/%d · %d cartas · %d XP acumulado") % [mini(current.step+1,count),count,current.deck.size(),current.pending_xp];status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+  var status:=Label.new();status.text=GameLocale.text("Saved expedition · stage %d/%d · %d cards · %d XP earned") % [mini(current.step+1,count),count,current.deck.size(),current.pending_xp];status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   status.add_theme_stylebox_override("normal",UiTheme.pill(Color("091724"),Color("7ab4d6"),10,6,7))
   status.add_theme_color_override("font_color",Color("bfe6ff"))
   content.add_child(status)
   if current.phase not in ["victory","defeat","abandoned"] or current.xp_animation_pending or not current.xp_settled:
    has_active_here = true
-   var cont_btn:=add_button(content,GameLocale.text("Ver resultado") if current.phase in ["victory","defeat","abandoned"] else GameLocale.text("Continuar expedição"),continue_run,"ContinueExpedition")
+   var cont_btn:=add_button(content,GameLocale.text("View result") if current.phase in ["victory","defeat","abandoned"] else GameLocale.text("Continue expedition"),continue_run,"ContinueExpedition")
    UiTheme.primary(cont_btn)
   if current.phase not in ["victory","defeat","abandoned"]:
-   var abandon:=add_button(content,GameLocale.text("Abandonar expedição"),confirm_abandon,"AbandonExpedition")
+   var abandon:=add_button(content,GameLocale.text("Abandon expedition"),confirm_abandon,"AbandonExpedition")
    abandon.icon=preload("res://assets/ui/adventure-abandon.svg")
    abandon.expand_icon=true
    abandon.add_theme_constant_override("icon_max_width",26)
- var start_btn:=add_button(content,GameLocale.text("Iniciar nova expedição"),new_run.bind(id),"NewExpedition" if id==State.DEFAULT_ADVENTURE else "NewWastesExpedition")
+ var start_btn:=add_button(content,GameLocale.text("Start a new expedition"),new_run.bind(id),"NewExpedition" if id==State.DEFAULT_ADVENTURE else "NewWastesExpedition")
  if not has_active_here:UiTheme.primary(start_btn)
 
 func add_button(parent: Node,value: String,callback: Callable,node_name: String) -> Button:
@@ -76,7 +76,7 @@ func new_run(id: String=State.DEFAULT_ADVENTURE) -> void:
  get_tree().change_scene_to_file("res://scenes/adventure.tscn")
 
 func confirm_abandon(start_new: bool=false) -> void:
- var dialog:=ConfirmationDialog.new();dialog.name="ConfirmAbandon";dialog.title=GameLocale.text("Abandonar expedição?");dialog.dialog_text=GameLocale.text("Você receberá os %d XP acumulados e encerrará esta expedição.") % State.current.pending_xp;add_child(dialog)
+ var dialog:=ConfirmationDialog.new();dialog.name="ConfirmAbandon";dialog.title=GameLocale.text("Abandon expedition?");dialog.dialog_text=GameLocale.text("You\'ll receive the %d XP earned and end this expedition.") % State.current.pending_xp;add_child(dialog)
  dialog.confirmed.connect(func():
   dialog.queue_free()
   if State.current.abandon():
