@@ -518,7 +518,7 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 	if entry_effect!=EntryEffect.NONE:
 		var details: String=GameLocale.text("When you play this creature from hand:")
 		if entry_effect==EntryEffect.BUFF_ALLY and entry_health_village_only:
-			details+=GameLocale.text("\nChoose another ally. They gain +%d attack this turn (+%d attack this turn if they’re from the Village).") % [entry_attack,entry_attack+1]
+			details+=GameLocale.text("\nChoose another ally. Permanently grants +%d attack (+%d/+%d if they’re from the Village).") % [entry_attack,entry_attack,entry_health]
 		elif entry_effect==EntryEffect.GRANT_SMITH_CHOICE:
 			details+=GameLocale.text("\nChoose: another ally permanently gains +%d attack or +%d Armor.") % [entry_value,entry_secondary]
 		elif entry_effect==EntryEffect.BUFF_ALLY:
@@ -618,7 +618,7 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 	if trample:
 		entries.append({"name":GameLocale.text("Trample"),"badge":"Trample","icon":"trample-icon","description":GameLocale.text("When attacking a creature, physical damage beyond its remaining health after Armor and Flying hits the enemy castle. Does not apply to counterattacks.")})
 	if turn_blessing>0:
-		entries.append({"name":GameLocale.text("Dawn Blessing %d") % turn_blessing,"badge":"DawnBlessing","value":turn_blessing,"icon":"devotion-icon","description":GameLocale.text("At the start of your turn, apply Heal %d to a random wounded ally, excluding Walls and Artifacts. Heal deals magic damage to Undead. If no eligible ally is wounded, deal %d radiant damage to a random enemy creature. Radiant damage ignores Armor and doubles against Undead.") % [turn_blessing,turn_blessing]})
+		entries.append({"name":GameLocale.text("Dawn Blessing %d") % turn_blessing,"badge":"DawnBlessing","value":turn_blessing,"icon":"dawn-blessing-icon","description":GameLocale.text("At the start of your turn, apply Heal %d to a random wounded ally, excluding Walls and Artifacts. Heal deals magic damage to Undead. If no eligible ally is wounded, deal %d radiant damage to a random enemy creature. Radiant damage ignores Armor and doubles against Undead.") % [turn_blessing,turn_blessing]})
 	if turn_castle_damage>0:entries.append({"name":GameLocale.text("Excavation %d") % turn_castle_damage,"badge":"Mining","value":turn_castle_damage,"icon":"mining-icon","description":GameLocale.text("At the start of your turn, deal %d physical damage to each castle. Armor reduces the damage. Each creature with Excavation triggers separately.") % turn_castle_damage})
 	if turn_draw>0:entries.append({"name":GameLocale.text("Draw %d at turn start") % turn_draw,"badge":"TurnDraw","value":turn_draw,"icon":"draw-icon","description":GameLocale.text("At the start of your turn, draw %d card(s).") % turn_draw})
 	if not turn_summon_key.is_empty():
@@ -695,7 +695,7 @@ func entry_needs_target() -> bool:
 func entry_summary() -> String:
 	match entry_effect:
 		EntryEffect.BUFF_ALLY:
-			if entry_health_village_only:return GameLocale.text("+%d attack this turn (+%d if Village)") % [entry_attack,entry_attack+1]
+			if entry_health_village_only:return GameLocale.text("+%d attack (+%d/+%d if Village)") % [entry_attack,entry_attack,entry_health]
 			var target: String=GameLocale.text("allied Human") if entry_human_only else GameLocale.text("ally")
 			if entry_attack==0:return GameLocale.text("+%d health to an %s") % [entry_health,target]
 			if entry_health==0:return GameLocale.text("+%d attack to an %s") % [entry_attack,target]

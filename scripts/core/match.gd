@@ -682,26 +682,18 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
   CardData.EntryEffect.BUFF_ALLY,CardData.EntryEffect.BUFF_MONSTER_UNDEAD:
    if target>=0:
     var ally: Dictionary=p.board[target]
-    if card.get("entry_health_village_only",false):
-     var temp_attack: int=int(card.get("entry_attack",0))+(1 if unit_faction(ally)==CardData.Faction.VILLAGER else 0)
-     ally["turn_attack"]=int(ally.get("turn_attack",0))+temp_attack
-     last_action["buff_target"]=ally.id
-     last_action["buff_attack"]=temp_attack
-     last_action["buff_health"]=0
-     log_event(GameLocale.text("Call: %s grants +%d attack this turn to %s.") % [GameLocale.text(card.name),temp_attack,GameLocale.text(ally.name)])
+    var attack_bonus: int=card.get("entry_attack",0)
+    var health_bonus:=entry_health_bonus(card,ally)
+    grant_stats(ally,attack_bonus,health_bonus)
+    last_action["buff_target"]=ally.id
+    last_action["buff_attack"]=attack_bonus
+    last_action["buff_health"]=health_bonus
+    if health_bonus==0:
+     log_event(GameLocale.text("Call: %s grants +%d attack to %s.") % [GameLocale.text(card.name),attack_bonus,GameLocale.text(ally.name)])
+    elif attack_bonus!=0:
+     log_event(GameLocale.text("Call: %s grants +%d/+%d to %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
     else:
-     var attack_bonus: int=card.get("entry_attack",0)
-     var health_bonus:=entry_health_bonus(card,ally)
-     grant_stats(ally,attack_bonus,health_bonus)
-     last_action["buff_target"]=ally.id
-     last_action["buff_attack"]=attack_bonus
-     last_action["buff_health"]=health_bonus
-     if health_bonus==0:
-      log_event(GameLocale.text("Call: %s grants +%d attack to %s.") % [GameLocale.text(card.name),attack_bonus,GameLocale.text(ally.name)])
-     elif attack_bonus!=0:
-      log_event(GameLocale.text("Call: %s grants +%d/+%d to %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
-     else:
-      log_event(GameLocale.text("Call: %s grants +%d health to %s.") % [GameLocale.text(card.name),health_bonus,GameLocale.text(ally.name)])
+     log_event(GameLocale.text("Call: %s grants +%d health to %s.") % [GameLocale.text(card.name),health_bonus,GameLocale.text(ally.name)])
   CardData.EntryEffect.GRANT_SMITH_CHOICE:
    if target>=0:
     var ally: Dictionary=p.board[target]

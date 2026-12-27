@@ -1388,6 +1388,8 @@ messages = {
 [&"", &"Choose a creature and deal %d necrotic damage. Deals double damage to creatures with Heal, Quick Heal, or Devotion. Restores Undead up to maximum health, ignores Armor and Artifacts. Amplify increases the base amount. Antimagic protects against damage."]: [&"Escolha uma criatura para causar %d de dano necrótico. Causa dano dobrado em criaturas com Cura, Cura Célere ou Devoção. Restaura Mortos-vivos até a vida máxima, ignora Armadura e Artefatos. Amplificar aumenta o dano base. Antimagia protege contra o dano."],
 [&"", &"%s: Cast %s on %s for %d necrotic damage%s."]: [&"%s: Lançou %s em %s causando %d de dano necrótico%s."],
 [&"", &" (doubled)"]: [&" (dobrado)"],
+[&"", &"\nChoose another ally. Permanently grants +%d attack (+%d/+%d if they’re from the Village)."]: [&"\nEscolha outro aliado. Concede permanentemente +%d de ataque (+%d/+%d se for da Aldeia)."],
+[&"", &"+%d attack (+%d/+%d if Village)"]: [&"+%d ataque (+%d/+%d se Aldeia)"],
 [&"", &"Slow: %s fell before striking."]: [&"Lento: %s cai antes de golpear."],
 [&"", &"\nSlow: your creature falls before striking"]: [&"\nLento: sua criatura cai antes do golpe"],
 [&"", &"\nSlow: your creature strikes last"]: [&"\nLento: sua criatura golpeia por último"],

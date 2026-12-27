@@ -1424,7 +1424,13 @@ func select(index: int) -> void:
 	casting = -1
 	summoning = -1
 	healing = false
-	magic = duel.has_magic_target(0,index)
+	var shot_power: int = 0
+	if int(unit.get("necrotic_damage", 0)) > 0:
+		shot_power = int(unit.get("necrotic_damage", 0)) + duel.magic_bonus(0)
+	elif int(unit.get("magic_damage", 0)) > 0:
+		shot_power = int(unit.get("magic_damage", 0)) + duel.magic_bonus(0)
+	var prefer_physical: bool = shot_power > 0 and not unit.get("wall", false) and not unit.get("rooted", false) and Match.physical_attack(unit) > shot_power
+	magic = false if prefer_physical else duel.has_magic_target(0,index)
 	redraw()
 
 func play(index: int) -> void:
