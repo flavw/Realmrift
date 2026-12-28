@@ -2485,8 +2485,8 @@ func show_boss_speech(raw_text: String) -> void:
 	bubble.add_child(lbl)
 	vfx_layer.add_child(bubble)
 	var pos := Vector2(get_viewport_rect().size.x * 0.5 - 180.0, 220.0)
-	if duel != null and duel.creature_boss_id >= 0:
-		var boss_node := field_node(1, duel.creature_boss_id)
+	if duel != null and duel.creature_boss_id >= 0 and field_nodes.size() > 1:
+		var boss_node: Control = field_nodes[1].get(duel.creature_boss_id)
 		if is_instance_valid(boss_node):
 			var br := boss_node.get_global_rect()
 			pos = Vector2(clampf(br.end.x + 14.0, 40.0, get_viewport_rect().size.x - 400.0), clampf(br.position.y + 8.0, 40.0, 320.0))
