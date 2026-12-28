@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/ray_of_enfeeblement.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 2
+attack = 0
+health = 0
+artwork = ExtResource("2")
+artwork_focus = Vector2(0.5, 0.35)
+card_type = 1
+collectible = false
+faction = 7
+lore = "A king's breath from beneath the sand turns steel heavy and arms numb."
+spell_effect = 24
+spell_secondary = 3
+spell_value = 4
+title = "Ray of Enfeeblement"

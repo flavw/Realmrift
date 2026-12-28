@@ -165,6 +165,8 @@ var forecast_sigils: Array[Control]=[]
 var forecast_stat_nodes: Array[Control]=[]
 var ai_speed_multiplier := 1.0
 var last_entered_ids: Array[int] = []
+var deal_opening_hand: bool = false
+var last_rendered_hand_size: int = -1
 const TitleFont=preload("res://assets/fonts/title_font.tres")
 var block_feedback_until: int=0
 var vfx_layer: CanvasLayer
@@ -325,7 +327,7 @@ func _ready() -> void:
 	input_shield.mouse_filter = Control.MOUSE_FILTER_STOP
 	input_shield.hide()
 	lock_layer.add_child(input_shield)
-	for kind in ["summon","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow","holy_nova","radiant_cure","necrotic_shot","scythe","apple_toss","whip_crack","bounce_whoosh","zombie_rise","zombie_transform","astral","lightning","fireball","sandstorm","necrotic","roots","holy_beam","shadow","fortify","roar","antimagic","acid"]:
+	for kind in ["summon","summon_vanguard","summon_vanguard_2","summon_arcane","summon_arcane_2","summon_village","summon_village_2","summon_underworld","summon_underworld_2","summon_luminaries","summon_luminaries_2","summon_ruin","summon_ruin_2","summon_wilds","summon_wilds_2","summon_necropolis","summon_necropolis_2","summon_wastes","summon_wastes_2","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow","holy_nova","radiant_cure","necrotic_shot","scythe","apple_toss","whip_crack","bounce_whoosh","zombie_rise","zombie_transform","card_draw","mulligan_swap","illusion_shatter","astral","lightning","fireball","sandstorm","necrotic","roots","holy_beam","shadow","fortify","roar","antimagic","acid"]:
 		var player := AudioStreamPlayer.new()
 		player.stream = load("res://assets/audio/%s.ogg" % kind)
 		player.volume_db = Music.volume_db(music.effects_volume,-10.0)
@@ -572,12 +574,16 @@ func redraw() -> void:
 		actions.add_child(physical_button)
 	var spell: Dictionary = duel.players[0].board[selected] if has_selection else {}
 	var spell_damage: int = spell.get("magic_damage", 0)
-	if spell_damage > 0:
+	if spell_damage > 0 and not spell.get("arrow_shot",false):
 		spell_damage += duel.magic_bonus(0)
 	var spell_cost: int = spell.get("magic_cost", 1)
 	if spell_damage > 0:
 		var fiery: bool=int(spell.get("magic_splash",0))>0
-		actions.add_child(ability_button("flame-icon" if fiery else "arcane-icon", (GameLocale.text("Burning Hands %d • %d mana + exhaust") if fiery else GameLocale.text("Arcane Shot %d • %d mana + exhaust")) % [spell_damage, spell_cost], func(): magic = true; healing = false; redraw(), can_act() and spell.get("ready", false) and duel.players[0].mana >= spell_cost and duel.has_magic_target(0,selected),magic and not healing))
+		var storm: bool=bool(spell.get("call_lightning",false))
+		var arrow: bool=bool(spell.get("arrow_shot",false))
+		var icon_key: String="flame-icon" if fiery else ("lightning-icon" if storm else ("arrow-shot-icon" if arrow else "arcane-icon"))
+		var label_tpl: String=GameLocale.text("Burning Hands %d • %d mana + exhaust") if fiery else (GameLocale.text("Call Lightning %d • %d mana + exhaust") if storm else (GameLocale.text("Longshot %d • %d mana + exhaust") if arrow else GameLocale.text("Arcane Shot %d • %d mana + exhaust")))
+		actions.add_child(ability_button(icon_key, label_tpl % [spell_damage, spell_cost], func(): magic = true; healing = false; redraw(), can_act() and spell.get("ready", false) and duel.players[0].mana >= spell_cost and duel.has_magic_target(0,selected),magic and not healing))
 	var necrotic_power: int = int(spell.get("necrotic_damage", 0))
 	if necrotic_power > 0:
 		necrotic_power += duel.magic_bonus(0)
@@ -737,6 +743,10 @@ func redraw() -> void:
 		art.set_meta("preview_managed", true)
 		art.ability_context = context_for(Match.CARDS[key],0,false)
 		art.ability_context["castable"] = duel.has_spell_target(0,i)
+		var eff_cost: int = duel.effective_spell_cost(0, Match.CARDS[key])
+		if eff_cost != Match.CARD_DATA[key].cost:
+			art.get_node("CardCanvas/Cost").text = str(eff_cost)
+			art.get_node("CardCanvas/Cost").modulate = Color("8dffb5")
 		if duel.adventure_rules.get("farm_blessing",false) and Match.CARD_DATA[key].card_type==CardData.CardType.CREATURE:
 			art.current_health=Match.CARD_DATA[key].health+1
 			art.ability_context["max_health"]=art.current_health
@@ -768,14 +778,26 @@ func redraw() -> void:
 		art.set_meta("hand_playable",playable)
 		if playable and hand_bonus_ready(Match.CARD_DATA[key]):
 			add_hand_bonus_glow(art)
-		if i==p.hand.size()-1 and duel.turn==0 and not duel.draw_events.is_empty():
-			var last_ev: Dictionary=duel.draw_events.back()
-			if int(last_ev.get("side",-1))==0 and not last_ev.get("destroyed",false):
+		if deal_opening_hand or (i==p.hand.size()-1 and duel.turn==0 and not duel.draw_events.is_empty()):
+			var should_animate_draw: bool=deal_opening_hand
+			if not should_animate_draw:
+				var last_ev: Dictionary=duel.draw_events.back()
+				should_animate_draw=int(last_ev.get("side",-1))==0 and not last_ev.get("destroyed",false)
+			if should_animate_draw:
+				var draw_delay: float=float(i)*0.075 if deal_opening_hand else 0.0
+				if i==0 or not deal_opening_hand:play_sound("card_draw")
+				var base_pos: Vector2=art.position
+				art.modulate.a=0.0
+				art.scale=Vector2(0.64,0.64)
+				art.rotation=0.16 if not deal_opening_hand else (float(i)-float(p.hand.size()-1)*0.5)*0.06
+				art.position=base_pos+Vector2(140.0 if not deal_opening_hand else 70.0, 54.0)
 				var slide_tw:=art.create_tween().set_parallel(true)
-				art.modulate.a=0.45
-				slide_tw.tween_property(art,"modulate:a",1.0,0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-				art.position.x+=68.0
-				slide_tw.tween_property(art,"position:x",art.position.x-68.0,0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				slide_tw.tween_property(art,"modulate:a",1.0,0.22).set_delay(draw_delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				slide_tw.tween_property(art,"position",base_pos,0.34).set_delay(draw_delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+				slide_tw.tween_property(art,"scale",Vector2.ONE,0.36).set_delay(draw_delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				slide_tw.tween_property(art,"rotation",0.0,0.32).set_delay(draw_delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	deal_opening_hand=false
+	last_rendered_hand_size=p.hand.size()
 	var log_label := label_text(duel.history[-1] if not duel.history.is_empty() else "", 12)
 	log_label.name="BattleHistory"
 	log_label.hide()
@@ -784,6 +806,10 @@ func redraw() -> void:
 	root.add_child(log_label)
 	finish_if_needed()
 	update_targeting_arrow.call_deferred()
+	if duel != null and not duel.pending_boss_speech.is_empty():
+		var speech: String = duel.pending_boss_speech
+		duel.pending_boss_speech = ""
+		show_boss_speech(speech)
 	update_discovery()
 	if not duel.opening and not duel.draw_events.is_empty():
 		var events: Array=duel.draw_events.duplicate(true)
@@ -1203,7 +1229,7 @@ func context_for(unit: Dictionary, side: int, on_board: bool = true) -> Dictiona
 		for target_side in [side,1-side]:
 			for i in range(duel.players[target_side].board.size()):
 				if duel.can_heal(side,actor_index,i,target_side,true):quick_target=true
-	return {"crypt_sentence":unit.get("crypt_sentence",false),"mimic_sleeping":unit.get("mimic_sleeping",false),"farm_blessing_persistent":unit.get("farm_blessing_persistent",false),"farm_blessing":unit.get("farm_blessing",false),"side":side,"on_board":on_board,"turn":duel.turn,"ready":unit.get("ready",false),"mana":duel.players[side].mana,"busy":busy,"winner":duel.winner,"max_health":unit.get("max_health",unit.get("health",1)),"magic_target":duel.has_magic_target(side,duel.players[side].board.find(unit)) if on_board else true,"heal_target":heal_target,"quick_heal_target":quick_target,"quick_heal_used":unit.get("quick_heal_used",false),"magic_bonus":duel.magic_bonus(side),"armor":unit.get("armor",0),"vigor":unit.get("vigor",false),"poison":unit.get("poison",0),"persistent_poison":unit.get("persistent_poison",0),"rooted":unit.get("rooted",false),"bleeding":unit.get("bleeding",0),"aura_attack":unit.get("aura_attack",0),"turn_attack":unit.get("turn_attack",0),"turn_flying":unit.get("turn_flying",false),"turn_swift":unit.get("turn_swift",false),"turn_impulsive":unit.get("turn_impulsive",false),"granted_impulsive":unit.get("granted_impulsive",false),"antimagic":unit.get("antimagic",0),"fury_used":unit.get("fury_used",false)}
+	return {"weaken_attack":int(unit.get("weaken_attack",0)),"weaken_turns":int(unit.get("weaken_turns",0)),"crypt_sentence":unit.get("crypt_sentence",false),"mimic_sleeping":unit.get("mimic_sleeping",false),"farm_blessing_persistent":unit.get("farm_blessing_persistent",false),"farm_blessing":unit.get("farm_blessing",false),"iron_discipline_bonus":int(unit.get("iron_discipline_bonus",0)),"side":side,"on_board":on_board,"turn":duel.turn,"ready":unit.get("ready",false),"mana":duel.players[side].mana,"busy":busy,"winner":duel.winner,"max_health":unit.get("max_health",unit.get("health",1)),"magic_target":duel.has_magic_target(side,duel.players[side].board.find(unit)) if on_board else true,"heal_target":heal_target,"quick_heal_target":quick_target,"quick_heal_used":unit.get("quick_heal_used",false),"magic_bonus":duel.magic_bonus(side),"armor":unit.get("armor",0),"vigor":unit.get("vigor",false),"poison":unit.get("poison",0),"persistent_poison":unit.get("persistent_poison",0),"rooted":unit.get("rooted",false),"bleeding":unit.get("bleeding",0),"aura_attack":unit.get("aura_attack",0),"turn_attack":unit.get("turn_attack",0),"turn_flying":unit.get("turn_flying",false),"turn_swift":unit.get("turn_swift",false),"turn_impulsive":unit.get("turn_impulsive",false),"granted_impulsive":unit.get("granted_impulsive",false),"antimagic":unit.get("antimagic",0),"fury_used":unit.get("fury_used",false)}
 
 func show_preview(data: CardData, health: int, owner: Control) -> void:
 	if busy or is_instance_valid(deck_editor) or not is_instance_valid(preview):
@@ -1332,7 +1358,7 @@ func add_hero(side: int, parent: Node = null) -> void:
 		castle.add_child(mark)
 	if side==1 and duel.creature_boss_id>=0:
 		life.text="—"
-		art.texture=preload("res://assets/art/adventure-mimic.webp")
+		art.texture=preload("res://assets/art/adventure_mimic.webp")
 		castle.tooltip_text=GameLocale.text("The castle is irrelevant in this encounter. Defeat the Devouring Mimic.")
 	if side==1 and can_act() and not magic and not healing and casting<0 and summoning<0 and (selected_attacker_is_rooted() or not duel.attack_blockers(0,selected,-1).is_empty()):
 		var blocked:=Control.new()
@@ -1429,7 +1455,7 @@ func select(index: int) -> void:
 		shot_power = int(unit.get("necrotic_damage", 0)) + duel.magic_bonus(0)
 	elif int(unit.get("magic_damage", 0)) > 0:
 		shot_power = int(unit.get("magic_damage", 0)) + duel.magic_bonus(0)
-	var prefer_physical: bool = shot_power > 0 and not unit.get("wall", false) and not unit.get("rooted", false) and Match.physical_attack(unit) > shot_power
+	var prefer_physical: bool = bool(unit.get("arrow_shot",false)) or (shot_power > 0 and not unit.get("wall", false) and not unit.get("rooted", false) and Match.physical_attack(unit) > shot_power)
 	magic = false if prefer_physical else duel.has_magic_target(0,index)
 	redraw()
 
@@ -1469,7 +1495,7 @@ func play(index: int) -> void:
 	if not duel.play(0, index):
 		return
 	var action: Dictionary=duel.last_action.duplicate(true)
-	play_sound("summon")
+	play_faction_summon_sound(action)
 	casting = -1
 	summoning = -1
 	selected = -1
@@ -1776,6 +1802,14 @@ func animate_turn_opening(action: Dictionary) -> void:
 		await animate_records(blessing.get("cure_hits",[]),field_nodes,"arcane_area","magic")
 		await animate_records(blessing.get("radiant_hits",[]),field_nodes,"holy_impact","devotion")
 		await animate_devotion(blessing,field_nodes)
+	var id_buff: Dictionary=action.get("iron_discipline",{})
+	if not id_buff.is_empty():
+		var target_node: Control=field_nodes[int(id_buff.get("side",0))].get(int(id_buff.get("id",-1)))
+		if is_instance_valid(target_node):
+			play_sound("buff")
+			pulse_hit_card(target_node,Color("ffd86b"),4.5)
+			float_result(target_node,GameLocale.text("+%d Attack") % int(id_buff.get("amount",1)),Color("ffe08c"))
+			await status_effect("spell_buff",target_node,int(id_buff.get("amount",1))).finished
 	animate_turn_summons(action)
 
 func animate_turn_summons(action: Dictionary) -> void:
@@ -2024,7 +2058,7 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 		await animate_deaths(action,snapshot)
 		return
 	if kind=="summon":
-		play_sound("summon")
+		play_faction_summon_sound(action)
 		show_armor_from_summon(action,snapshot)
 		if action.has("granted_ability"):
 			play_sound("buff")
@@ -2275,6 +2309,11 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 				else:
 					pulse_hit_card(victim,Color(1.5,0.95,0.55),3.5)
 					float_result(victim,"−%d" % int(hit.amount),Color("ffd393"))
+	elif kind == "magic" and action.get("arrow_shot", false) and is_instance_valid(attacker) and is_instance_valid(destination):
+		await animate_arrow_between(attacker.get_global_rect().get_center(), destination.get_global_rect().get_center())
+		float_result(destination, "−%d" % int(action.get("amount", 0)), Color("ff8d86"))
+	elif kind == "magic" and action.get("call_lightning", false) and is_instance_valid(destination):
+		await animate_conductive_bolt(attacker, destination, int(action.get("amount", 0)), false, bool(action.get("antimagic_blocked", false)))
 	elif kind == "magic" and is_instance_valid(attacker) and is_instance_valid(destination):
 		spawn_cast_sigil(attacker,"arcane")
 		await animate_missile(attacker, destination)
@@ -2395,6 +2434,144 @@ func animate_deaths(action: Dictionary,snapshot: Array) -> void:
 			await fade.finished
 		else:
 			fade.kill()
+	if action.has("boss_phase2"):
+		await animate_boss_phase2(action)
+
+const FACTION_SUMMON_SOUNDS := [
+	["summon_vanguard", "summon_vanguard_2"],
+	["summon_arcane", "summon_arcane_2"],
+	["summon_village", "summon_village_2"],
+	["summon_underworld", "summon_underworld_2"],
+	["summon_luminaries", "summon_luminaries_2"],
+	["summon_ruin", "summon_ruin_2"],
+	["summon_wilds", "summon_wilds_2"],
+	["summon_necropolis", "summon_necropolis_2"],
+	["summon_wastes", "summon_wastes_2"],
+]
+var last_summon_variant: Dictionary = {}
+
+func play_faction_summon_sound(action: Dictionary) -> void:
+	var key: String = String(action.get("card", ""))
+	if Match.CARD_DATA.has(key):
+		var faction: int = int(Match.CARD_DATA[key].faction)
+		if faction >= 0 and faction < FACTION_SUMMON_SOUNDS.size():
+			var variants: Array = FACTION_SUMMON_SOUNDS[faction]
+			var prev: int = int(last_summon_variant.get(faction, -1))
+			var pick: int = (prev + 1) % variants.size() if prev >= 0 else 0
+			last_summon_variant[faction] = pick
+			play_sound(variants[pick])
+			return
+	play_sound("summon")
+
+func show_boss_speech(raw_text: String) -> void:
+	var old_bubble := vfx_layer.find_child("BossSpeechBubble", false, false)
+	if is_instance_valid(old_bubble):
+		old_bubble.queue_free()
+	var bubble := PanelContainer.new()
+	bubble.name = "BossSpeechBubble"
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bubble.custom_minimum_size = Vector2(360, 0)
+	bubble.z_index = 95
+	var bstyle := UiTheme.panel(Color(0.05, 0.08, 0.13, 0.94), Color("e5c174"), 16)
+	bstyle.set_border_width_all(2)
+	bstyle.set_corner_radius_all(16)
+	bubble.add_theme_stylebox_override("panel", bstyle)
+	var lbl := Label.new()
+	lbl.text = "“" + GameLocale.text(raw_text) + "”"
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 19)
+	lbl.add_theme_color_override("font_color", Color("f7ecd2"))
+	bubble.add_child(lbl)
+	vfx_layer.add_child(bubble)
+	var pos := Vector2(get_viewport_rect().size.x * 0.5 - 180.0, 220.0)
+	if duel != null and duel.creature_boss_id >= 0:
+		var boss_node := field_node(1, duel.creature_boss_id)
+		if is_instance_valid(boss_node):
+			var br := boss_node.get_global_rect()
+			pos = Vector2(clampf(br.end.x + 14.0, 40.0, get_viewport_rect().size.x - 400.0), clampf(br.position.y + 8.0, 40.0, 320.0))
+	bubble.global_position = pos
+	bubble.modulate.a = 0.0
+	bubble.scale = Vector2(0.92, 0.92)
+	var tw := bubble.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(bubble, "modulate:a", 1.0, 0.22)
+	tw.tween_property(bubble, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_interval(3.4)
+	tw.chain().tween_property(bubble, "modulate:a", 0.0, 0.45)
+	tw.chain().tween_callback(bubble.queue_free)
+
+func animate_boss_phase2(action: Dictionary) -> void:
+	var info: Dictionary = action.get("boss_phase2", {})
+	if info.is_empty():
+		return
+	play_sound("illusion_shatter")
+	var overlay := Control.new()
+	overlay.name = "BossPhase2Overlay"
+	overlay.top_level = true
+	overlay.z_index = 90
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+	var flash := ColorRect.new()
+	flash.color = Color(0.68, 0.42, 0.96, 0.42)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(flash)
+	var ftw := flash.create_tween()
+	ftw.tween_property(flash, "modulate:a", 0.0, 0.72).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var center := Vector2(get_viewport_rect().size.x * 0.5, get_viewport_rect().size.y * 0.30)
+	for i in range(14):
+		var angle := (TAU * float(i)) / 14.0 + randf_range(-0.12, 0.12)
+		var shard := ColorRect.new()
+		shard.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shard.color = Color("f4dc9a") if i % 3 == 0 else (Color("c89bff") if i % 3 == 1 else Color("9ef5b8"))
+		shard.size = Vector2(randf_range(12, 22), randf_range(26, 44))
+		shard.position = center - shard.size * 0.5
+		shard.pivot_offset = shard.size * 0.5
+		shard.rotation = angle
+		overlay.add_child(shard)
+		var dist := randf_range(140.0, 320.0)
+		var stw := shard.create_tween().set_parallel(true)
+		stw.tween_property(shard, "position", center + Vector2(cos(angle), sin(angle)) * dist - shard.size * 0.5, 0.68).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		stw.tween_property(shard, "rotation", angle + randf_range(-2.2, 2.2), 0.68)
+		stw.tween_property(shard, "modulate:a", 0.0, 0.68).set_delay(0.12)
+	var banner := PanelContainer.new()
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bstyle := UiTheme.panel(Color(0.06, 0.03, 0.10, 0.92), Color("e5c16a"), 18)
+	bstyle.set_border_width_all(3)
+	bstyle.shadow_size = 20
+	bstyle.shadow_color = Color(0.55, 0.25, 0.85, 0.65)
+	banner.add_theme_stylebox_override("panel", bstyle)
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 6)
+	banner.add_child(vbox)
+	var k_label := label_text(GameLocale.text("PHASE II"), 22)
+	k_label.add_theme_font_override("font", TitleFont)
+	k_label.modulate = Color("ffd97d")
+	vbox.add_child(k_label)
+	var msg_label := label_text(String(info.get("message", GameLocale.text("It was only an illusion! Nadir reveals his true form!"))), 28)
+	msg_label.add_theme_font_override("font", TitleFont)
+	msg_label.modulate = Color("f6ecff")
+	vbox.add_child(msg_label)
+	banner.size = Vector2(920, 118)
+	banner.position = Vector2((get_viewport_rect().size.x - banner.size.x) * 0.5, (get_viewport_rect().size.y - banner.size.y) * 0.44)
+	banner.pivot_offset = banner.size * 0.5
+	banner.modulate.a = 0.0
+	banner.scale = Vector2(0.86, 0.86)
+	overlay.add_child(banner)
+	var btw := banner.create_tween()
+	btw.set_parallel(true)
+	btw.tween_property(banner, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	btw.tween_property(banner, "scale", Vector2.ONE, 0.30).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(1.85).timeout
+	if is_instance_valid(overlay):
+		var out_tw := overlay.create_tween()
+		out_tw.tween_property(overlay, "modulate:a", 0.0, 0.32)
+		await out_tw.finished
+		if is_instance_valid(overlay):
+			overlay.queue_free()
 
 func animate_summon_poison(action: Dictionary) -> void:
 	var immune: Dictionary=action.get("poison_immune_target",{})
@@ -2958,6 +3135,7 @@ func finish_mulligan(indices: Array) -> void:
 	mulligan_layer.queue_free()
 	mulligan_layer=null
 	mulligan_view=null
+	deal_opening_hand=true
 	redraw()
 	if duel.turn==1 and duel.winner==-1:await run_ai_turn()
 
@@ -2997,7 +3175,7 @@ func summon_target(side: int,index: int,choice: String="") -> void:
 	var action: Dictionary=duel.last_action.duplicate(true)
 	var arrow_target:=entry_arrow_destination(action,field_nodes)
 	var has_ghosts: bool=capture_visual_dead(boards_before,action.get("dead",[]))
-	play_sound("summon")
+	play_faction_summon_sound(action)
 	summoning=-1
 	casting=-1
 	selected=-1
@@ -3186,7 +3364,8 @@ func hover_hand_card(card: Control,active: bool) -> void:
 		await get_tree().create_timer(0.12).timeout
 		if not is_instance_valid(card) or not card.get_meta("hand_hover",false) or ArtViewer.is_open(self):return
 		mana_preview_owner=card
-		update_mana_cost_preview(card.card_data.cost)
+		var preview_cost: int = duel.effective_spell_cost(0, card.card_data.combat_data()) if duel != null else card.card_data.cost
+		update_mana_cost_preview(preview_cost)
 	card.pivot_offset=Vector2(card.size.x*0.5,card.size.y)
 	card.z_index=30 if active else 0
 	card.set_hint_forced(active)
@@ -3201,15 +3380,32 @@ func update_mana_cost_preview(cost: int) -> void:
 	var p: Dictionary=duel.players[0]
 	var temporary: int=int(p.get("temporary_mana",0))
 	var capacity: int=10
+	var max_m: int=int(p.max_mana)
 	var available: int=maxi(0,int(p.mana)-temporary)
+	var total_gems: int=maxi(capacity,max_m+temporary)
 	var paid: int=mini(maxi(cost,0),int(p.mana)) if cost>=0 else 0
+	var deficit: int=maxi(0,cost-int(p.mana)) if cost>=0 else 0
 	var temporary_paid: int=mini(temporary,paid)
 	var normal_paid: int=mini(available,paid-temporary_paid)
-	for i in range(maxi(capacity,int(p.max_mana)+temporary)):
+	var deficit_remaining: int=deficit
+	var missing_indices: Dictionary={}
+	if deficit_remaining>0:
+		for i in range(total_gems):
+			if deficit_remaining<=0:break
+			var is_temp: bool=i>=max_m and i<max_m+temporary
+			if i<available or is_temp:continue
+			missing_indices[i]=true
+			deficit_remaining-=1
+	for i in range(total_gems):
 		var gem:=mana_bar.find_child("ManaGem%d" % i,true,false) as TextureRect
 		if not gem:continue
-		var will_spend: bool=(i>=int(p.max_mana) and i<int(p.max_mana)+temporary_paid) if gem.get_meta("temporary",false) else (i>=available-normal_paid and i<available)
-		gem.get_node("ManaSpendRing").visible=will_spend
+		var is_temp: bool=bool(gem.get_meta("temporary",false))
+		var will_spend: bool=(i>=max_m and i<max_m+temporary_paid) if is_temp else (i>=available-normal_paid and i<available)
+		var is_missing: bool=missing_indices.has(i)
+		var ring:=gem.get_node("ManaSpendRing")
+		ring.set("missing",is_missing)
+		ring.queue_redraw()
+		ring.visible=will_spend or is_missing
 func hide_forecast() -> void:
 	forecast_owner=null
 	clear_forecast_sigils()

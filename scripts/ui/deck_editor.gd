@@ -491,7 +491,7 @@ func build_collection_filters(parent: VBoxContainer) -> void:
   labels=[GameLocale.text("All factions (%d)") % total]
   for faction in range(FactionNames.PT.size()):
    labels.append("%s (%d)" % [FactionNames.name_for(faction),counts[faction]])
-  labels.append(GameLocale.text("Specials & Tokens (%d)") % extras_total)
+  labels.append(GameLocale.text("Specials (%d)") % extras_total)
  for label in labels:picker.add_item(label)
  picker.select(maxi(0,values.find(faction_filter)))
  picker.item_selected.connect(func(index):faction_filter=values[index];reset_collection_scroll();render())

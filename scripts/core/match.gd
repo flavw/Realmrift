@@ -8,6 +8,9 @@ static var CARD_DATA = {
  "venom_stalker": preload("res://cards/venom_stalker.tres"),
  "furious_ghoul": preload("res://cards/furious_ghoul.tres"),
  "adventure_buried_king": preload("res://cards/adventure_buried_king.tres"),
+ "adventure_buried_king_phase2": preload("res://cards/adventure_buried_king_phase2.tres"),
+ "tomb_guard": preload("res://cards/tomb_guard.tres"),
+ "ray_of_enfeeblement": preload("res://cards/ray_of_enfeeblement.tres"),
  "dawn_goddess_statue": preload("res://cards/dawn_goddess_statue.tres"),
  "silas_undead_apostle": preload("res://cards/silas_undead_apostle.tres"),
  "silas_ally_zombie": preload("res://cards/silas_ally_zombie.tres"),
@@ -48,6 +51,7 @@ static var CARD_DATA = {
  "defiled_crypt": preload("res://cards/defiled_crypt.tres"),
  "restless_skeleton": preload("res://cards/restless_skeleton.tres"),
  "crypt_zombie": preload("res://cards/crypt_zombie.tres"),
+ "crypt_zombie_female": preload("res://cards/crypt_zombie_female.tres"),
  "wastes_hyena": preload("res://cards/wastes_hyena.tres"),
  "hungry_ghoul": preload("res://cards/hungry_ghoul.tres"),
  "wandering_ogre": preload("res://cards/wandering_ogre.tres"),
@@ -65,6 +69,8 @@ static var CARD_DATA = {
  "wild_beast_druid": preload("res://cards/wild_beast_druid.tres"),
  "wild_swift_boar": preload("res://cards/wild_swift_boar.tres"),
  "wild_elf": preload("res://cards/wild_elf.tres"),
+ "wild_eagle": preload("res://cards/wild_eagle.tres"),
+ "kimyr_storm_druid": preload("res://cards/kimyr_storm_druid.tres"),
  "wild_badger": preload("res://cards/wild_badger.tres"),
  "wild_scout": preload("res://cards/wild_scout.tres"),
  "wild_archer": preload("res://cards/wild_archer.tres"),
@@ -154,11 +160,17 @@ static func build_cards() -> Dictionary:
   result[key] = CARD_DATA[key].combat_data()
  return result
 var creature_boss_id := -1
+var buried_king_phase := 1
 var mimic_turns := 0
+var wastes_elite_turns := 0
+var wastes_elite_guardian_given := false
+var nadir_taunts_seen: Dictionary = {}
+var pending_boss_speech := ""
 var adventure_rules: Dictionary = {}
 var castle_traps: Array = [[],[]]
 var adventure_opening_applied := false
 var adventure_creatures_played := 0
+var adventure_first_swift_used := false
 var caravan_raid_casts := 0
 var raider_gold_stolen := 0
 var players: Array = []
@@ -204,11 +216,12 @@ static func default_deck(style: int = 0) -> Array[String]:
   ]
  if style==WILD_DECK_STYLE:
   return [
-   "wild_wolf","messenger_hawk","messenger_hawk",
-   "wild_scout","wild_scout","wild_stag","wild_stag","wild_roots","thorn_snare","wild_pack_spell",
-   "wild_ancient_ent","wild_sprout_druid","wild_sprout_druid","wild_roots_druid","wild_regeneration",
-   "wild_beast_druid","wild_swift_boar","wild_wasp",
-   "wild_badger","wild_elf","wild_archer","wild_guardian",
+   "wild_wolf","wild_pack_spell","messenger_hawk","messenger_hawk",
+   "wild_scout","wild_stag","wild_roots","thorn_snare",
+   "wild_sprout_druid","wild_sprout_druid","wild_wasp","wild_wasp",
+   "wild_elf","wild_roots_druid","wild_regeneration","wild_beast_druid",
+   "wild_swift_boar","wild_badger","wild_archer","wild_guardian",
+   "kimyr_storm_druid","wild_ancient_ent",
   ]
  var recipes := [
   ["squire", "squire", "sentinel", "sentinel", "wall_smith", "vanguard_spearman", "warrior", "warrior", "wall_guard", "moon_herald", "iron_stance", "dwarf_smith", "wall_guard", "moon_herald", "bloodblade", "antimagic_guardian", "vanguard_bastion", "generous_peasant", "valeria_implacavel", "bloodblade"],
@@ -353,7 +366,7 @@ func _init(player_deck: Array = [], ai_deck: Array = [], starting_side: int = 0,
   if side == 0 and adventure_rules.get("enabled",false):
    players[side].hp += int(adventure_rules.get("life_bonus",0)) + (5 if "starting_life" in adventure_rules.get("powers",[]) else 0)
   if side==1 and adventure_rules.get("enabled",false):
-   players[side].hp=clampi(int(adventure_rules.get("enemy_castle_life",20)),1,20)
+   players[side].hp=clampi(int(adventure_rules.get("enemy_castle_life",20)),1,30)
   players[side]["max_hp"] = players[side].hp
   players[side]["armor"]=1 if side==0 and has_adventure_power("castle_armor") else 0
   if side==0 and adventure_rules.get("enabled",false):players[side].hp=clampi(int(adventure_rules.get("current_life",players[side].hp)),1,players[side].max_hp)
@@ -362,10 +375,12 @@ func _init(player_deck: Array = [], ai_deck: Array = [], starting_side: int = 0,
  if is_creature_encounter():
   players[1].hand.clear();players[1].deck.clear()
   if is_mimic_boss():players[1].hand.assign(["wild_roots","wild_roots","wild_roots","horde_roar","horde_roar"])
-  elif is_buried_king():players[1].hand.assign(["restless_skeleton","restless_skeleton","zombie_helper","zombie_helper","crypt_sentinel"])
+  elif is_buried_king():players[1].hand.assign(["restless_skeleton","zombie_helper","crypt_sentinel","profane_blight","sepulchral_tide","crypt_sentence","ray_of_enfeeblement","ray_of_enfeeblement","ray_of_enfeeblement"])
   var boss: Dictionary=spawn_unit(1,creature_boss_key())
   creature_boss_id=boss.id
   if is_mimic_boss():boss["mimic_sleeping"]=true
+ if adventure_rules.get("enabled",false) and adventure_rules.get("encounter","")=="wastes_elite":
+  players[1].max_mana=1
  if not opening:
   draw_events.clear()
   begin_turn()
@@ -428,9 +443,21 @@ func begin_turn() -> void:
  if turn==1 and creature_boss_id>=0:
   p.max_mana=mini(boss_mana_cap(),mimic_turns)
   mimic_turns+=1
+ if has_adventure_power("mana_flow") and p.max_mana == 1 and not (turn == 1 and creature_boss_id >= 0):
+  p.max_mana = mini(10, p.max_mana + 1)
+ if turn == 1 and adventure_rules.get("enabled",false) and adventure_rules.get("encounter","")=="wastes_elite":
+  wastes_elite_turns += 1
+  if wastes_elite_turns == 4 and not wastes_elite_guardian_given:
+   wastes_elite_guardian_given = true
+   if "rotting_guardian" not in p.hand:
+    if "rotting_guardian" in p.deck:p.deck.erase("rotting_guardian")
+    if p.hand.size() < MAX_HAND_SIZE:p.hand.append("rotting_guardian")
+    else:p.hand[p.hand.size()-1] = "rotting_guardian"
+ if turn == 1 and creature_boss_id >= 0 and has_adventure_power("mana_flow") and mimic_turns == 2:
+  p.max_mana = mini(boss_mana_cap(), p.max_mana + 1)
  p.mana = p.max_mana
  p.temporary_mana = 0
- if turn == 0 and p.max_mana == 1 and "first_mana" in adventure_rules.get("powers",[]):
+ if turn == 0 and (p.max_mana == 1 or (p.max_mana == 2 and has_adventure_power("mana_flow"))) and "first_mana" in adventure_rules.get("powers",[]):
   p.mana += 1
   p.temporary_mana += 1
  log_event(GameLocale.text("%s\'s turn — %d mana.") % [side_name(turn),p.mana] if multiplayer_names.size()==2 else GameLocale.text("Your turn — %d mana.") % p.mana if turn == 0 else GameLocale.text("AI turn — %d mana.") % p.mana)
@@ -456,9 +483,21 @@ func begin_turn() -> void:
   if turn==1 and unit.id==creature_boss_id and is_dragon_boss() and mimic_turns==1 and first_player==1:
    unit.ready=false
    unit.summoned_this_turn=true
+  if turn==1 and unit.id==creature_boss_id and is_buried_king() and mimic_turns==1:
+   unit.ready=false
+   unit.summoned_this_turn=true
+   if not nadir_taunts_seen.has("turn1"):
+    nadir_taunts_seen["turn1"]=true
+    pending_boss_speech="Turn back, mortals. These sands have claimed far stronger armies than yours."
   if unit.get("crypt_sentence",false) and unit.health>0:
    unit.health-=1
    log_event(GameLocale.text("%s loses 1 life from Crypt Sentence.") % GameLocale.text(unit.name),turn)
+  if int(unit.get("weaken_turns",0))>0:
+   unit.weaken_turns=int(unit.weaken_turns)-1
+   if unit.weaken_turns<=0:
+    unit.weaken_turns=0
+    unit.weaken_attack=0
+    log_event(GameLocale.text("%s is no longer weakened.") % GameLocale.text(unit.name),turn)
   var max_antimagic: int=antimagic_capacity(unit)
   unit.antimagic=mini(max_antimagic,int(unit.get("antimagic",0))+1)
   if int(unit.get("rural_pride",0))>0 and neutral_field(turn):
@@ -504,19 +543,39 @@ func begin_turn() -> void:
  for source in p.board.duplicate():
   var summon_key: String=String(source.get("turn_summon_key",""))
   if source.health<=0 or summon_key.is_empty():continue
+  var is_nadir_guard: bool = source.id==creature_boss_id and is_buried_king()
+  if is_nadir_guard:
+   var guard_cost: int = 3 if buried_king_phase>=2 else 2
+   if mimic_turns==1 or p.mana<guard_cost:continue
+   p.mana-=guard_cost
+  if summon_key=="crypt_zombie" and randf()<0.40:summon_key="crypt_zombie_female"
   var companion: Dictionary=spawn_unit(turn,summon_key)
   if companion.is_empty():
-   log_event(GameLocale.text("%s\'s Reanimate: no room to summon.") % GameLocale.text(source.name),turn)
+   log_event((GameLocale.text("%s\'s Raise Guard: no room to summon.") if is_nadir_guard else GameLocale.text("%s\'s Reanimate: no room to summon.")) % GameLocale.text(source.name),turn)
    continue
   if not last_action.has("turn_summons"):last_action["turn_summons"]=[]
   last_action.turn_summons.append({"side":turn,"id":companion.id,"key":summon_key,"source":source.id})
-  log_event(GameLocale.text("Reanimate: %s summons %s.") % [GameLocale.text(source.name),GameLocale.text(companion.name)],turn)
+  log_event((GameLocale.text("Raise Guard: %s summons %s.") if is_nadir_guard else GameLocale.text("Reanimate: %s summons %s.")) % [GameLocale.text(source.name),GameLocale.text(companion.name)],turn)
  resolve_turn_blessing(turn)
  if winner!=-1:return
  refresh_auras()
  draw(turn)
  if winner!=-1:return
- if turn==0 and p.max_mana==1 and "extra_draw" in adventure_rules.get("powers",[]):draw(0)
+ if turn == 0 and has_adventure_power("turn_buff_weakest") and not p.board.is_empty():
+  var weakest: Dictionary = {}
+  var weakest_atk: int = 999999
+  for ally in p.board:
+   if ally.health <= 0: continue
+   var atk: int = physical_attack(ally)
+   if atk < weakest_atk:
+    weakest_atk = atk
+    weakest = ally
+  if not weakest.is_empty():
+   grant_stats(weakest, 1, 0)
+   weakest["iron_discipline_bonus"] = int(weakest.get("iron_discipline_bonus", 0)) + 1
+   last_action["iron_discipline"] = {"side": 0, "id": weakest.id, "amount": 1}
+   log_event(GameLocale.text("Iron Discipline: %s gains +1 permanent attack.") % GameLocale.text(weakest.name), 0)
+ if turn==0 and (p.max_mana==1 or (p.max_mana==2 and has_adventure_power("mana_flow"))) and "extra_draw" in adventure_rules.get("powers",[]):draw(0)
  if winner!=-1:return
  for observer in p.board.duplicate():
   if observer.health<=0:continue
@@ -668,8 +727,11 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
  var card: Dictionary=CARDS[key]
  if int(card.get("entry_effect",0))==CardData.EntryEffect.GRANT_ROGUE_CHOICE and target>=0 and entry_choice not in ["loot","envenom"]:return false
  if int(card.get("entry_effect",0))==CardData.EntryEffect.GRANT_SMITH_CHOICE and target>=0 and entry_choice not in ["attack","armor"]:return false
- spend_mana(p,card.cost)
+ spend_mana(p,effective_spell_cost(side,card))
  p.hand.remove_at(hand_index)
+ if side==0 and has_adventure_power("spell_castle_heal") and players[0].hp<int(players[0].get("max_hp",players[0].hp)):
+  players[0].hp+=1
+  log_event(GameLocale.text("Vital Essence: Your castle recovers 1 health."),0)
  var unit: Dictionary=spawn_unit(side,key)
  if side==0:apply_adventure_keyword(unit)
  last_action = {"kind": "summon", "side": side, "attacker": unit.id, "card": key, "dead": []}
@@ -682,18 +744,35 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
   CardData.EntryEffect.BUFF_ALLY,CardData.EntryEffect.BUFF_MONSTER_UNDEAD:
    if target>=0:
     var ally: Dictionary=p.board[target]
-    var attack_bonus: int=card.get("entry_attack",0)
-    var health_bonus:=entry_health_bonus(card,ally)
-    grant_stats(ally,attack_bonus,health_bonus)
-    last_action["buff_target"]=ally.id
-    last_action["buff_attack"]=attack_bonus
-    last_action["buff_health"]=health_bonus
-    if health_bonus==0:
-     log_event(GameLocale.text("Call: %s grants +%d attack to %s.") % [GameLocale.text(card.name),attack_bonus,GameLocale.text(ally.name)])
-    elif attack_bonus!=0:
-     log_event(GameLocale.text("Call: %s grants +%d/+%d to %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
+    if card.get("entry_undead_permanent",false):
+     if is_undead(ally):
+      var ua: int=int(card.get("entry_attack",0))
+      var uh: int=int(card.get("entry_health",0))
+      grant_stats(ally,ua,uh)
+      last_action["buff_target"]=ally.id
+      last_action["buff_attack"]=ua
+      last_action["buff_health"]=uh
+      log_event(GameLocale.text("Call: %s grants +%d/+%d to %s.") % [GameLocale.text(card.name),ua,uh,GameLocale.text(ally.name)])
+     else:
+      var ta: int=int(card.get("entry_attack",0))
+      ally["turn_attack"]=int(ally.get("turn_attack",0))+ta
+      last_action["buff_target"]=ally.id
+      last_action["buff_attack"]=ta
+      last_action["buff_health"]=0
+      log_event(GameLocale.text("Call: %s grants +%d attack this turn to %s.") % [GameLocale.text(card.name),ta,GameLocale.text(ally.name)])
     else:
-     log_event(GameLocale.text("Call: %s grants +%d health to %s.") % [GameLocale.text(card.name),health_bonus,GameLocale.text(ally.name)])
+     var attack_bonus: int=card.get("entry_attack",0)
+     var health_bonus:=entry_health_bonus(card,ally)
+     grant_stats(ally,attack_bonus,health_bonus)
+     last_action["buff_target"]=ally.id
+     last_action["buff_attack"]=attack_bonus
+     last_action["buff_health"]=health_bonus
+     if health_bonus==0:
+      log_event(GameLocale.text("Call: %s grants +%d attack to %s.") % [GameLocale.text(card.name),attack_bonus,GameLocale.text(ally.name)])
+     elif attack_bonus!=0:
+      log_event(GameLocale.text("Call: %s grants +%d/+%d to %s.") % [GameLocale.text(card.name),attack_bonus,health_bonus,GameLocale.text(ally.name)])
+     else:
+      log_event(GameLocale.text("Call: %s grants +%d health to %s.") % [GameLocale.text(card.name),health_bonus,GameLocale.text(ally.name)])
   CardData.EntryEffect.GRANT_SMITH_CHOICE:
    if target>=0:
     var ally: Dictionary=p.board[target]
@@ -882,7 +961,7 @@ func resolve_discovery(side: int,key: String) -> bool:
  return true
 
 static func is_undead(unit: Dictionary) -> bool:
- return int(unit.get("creature_type",-1))==CardData.CreatureType.UNDEAD
+ return int(unit.get("creature_type",-1))==CardData.CreatureType.UNDEAD or String(unit.get("key",""))=="adventure_buried_king"
 
 func human_has_died() -> bool:
  return human_deaths[0]>0 or human_deaths[1]>0
@@ -1109,7 +1188,7 @@ func can_target(side: int, index: int, target: int, magical: bool = false, targe
  if target>=0 and foe.board[target].get("stealth",false):return false
  if magical and unit.get("root_power",false):return target>=0 and p.mana>=1 and not foe.board[target].get("spell_immune",false)
  if magical:
-  return unit.get("magic_damage", 0) > 0 and p.mana >= unit.get("magic_cost", 1) and (target>=0 or int(unit.get("magic_splash",0))==0)
+  return unit.get("magic_damage", 0) > 0 and p.mana >= unit.get("magic_cost", 1) and (target>=0 or (int(unit.get("magic_splash",0))==0 and not unit.get("call_lightning",false)))
  if unit.get("wall",false) or unit.get("rooted",false) or unit.get("crypt_sentence",false) or unit.get("end_random_attack",false) or physical_attack(unit) <= 0:
   return false
  if has_flying(unit):
@@ -1259,7 +1338,11 @@ func heal(side: int, index: int, target: int, target_side: int=-1, quick: bool=f
   log_event(GameLocale.text("%s restores %d life to the %s.") % [GameLocale.text(caster.name),restored,castle_name(side)])
  else:
   apply_healing(owner,unit,amount,side)
-  if is_undead(unit):last_action.kind="magic"
+  if is_undead(unit):
+   last_action.kind="magic"
+   if unit.id == creature_boss_id and is_buried_king() and buried_king_phase == 1 and not nadir_taunts_seen.has("heal"):
+    nadir_taunts_seen["heal"] = true
+    pending_boss_speech = "Foolish light! How did you know...?"
  if quick:log_event(GameLocale.text("%s uses Quick Heal %d.") % [GameLocale.text(caster.name),amount],side)
  trigger_bleeding(caster,side)
  remove_dead()
@@ -1313,7 +1396,15 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
    log_event(GameLocale.text("%s uses Entangle on %s.") % [GameLocale.text(unit.name),GameLocale.text(victim.name)])
   else:
    spend_mana(p,unit.magic_cost)
+   if unit.get("call_lightning",false):last_action["call_lightning"]=true
+   if unit.get("arrow_shot",false):last_action["arrow_shot"]=true
   if unit.get("root_power",false):pass
+  elif unit.get("arrow_shot",false):
+   var arrow_power: int = int(unit.magic_damage)
+   var dealt: int = damage_castle(1-side,arrow_power,false) if target<0 else damage(foe.board[target],arrow_power,false)
+   last_action["amount"]=dealt
+   last_action["antimagic_blocked"]=false
+   log_event(GameLocale.text("%s shoots an arrow for %d physical damage to %s.") % [GameLocale.text(unit.name),dealt,castle_name(1-side) if target<0 else GameLocale.text(foe.board[target].name)])
   elif int(unit.get("magic_splash",0))>0:
    last_action["fire_hits"]=[]
    for hit in magic_hit_plan(side,index,target):
@@ -1332,7 +1423,7 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
    last_action["amount"]=dealt
    last_action["antimagic_blocked"]=target>=0 and dealt==0 and total_magic>0
    log_event(GameLocale.text("%s: Antimagic negates the magic damage.") % GameLocale.text(foe.board[target].name) if last_action.antimagic_blocked else GameLocale.text("%s deals %d magic damage to %s.") % [GameLocale.text(unit.name),dealt,castle_name(1-side) if target<0 else GameLocale.text(foe.board[target].name)])
-  if not unit.get("root_power",false):trigger_resonance(side)
+  if not unit.get("root_power",false) and not unit.get("arrow_shot",false):trigger_resonance(side)
  elif target == -1:
   last_action["amount"]=damage_castle(1-side,physical_attack(unit))
   foe.poison=0
@@ -1412,7 +1503,11 @@ func check_winner() -> void:
   return
  if creature_boss_id>=0:
   if players[0].hp<=0:winner=1
-  elif not players[1].board.any(func(u):return u.id==creature_boss_id and u.health>0):winner=0
+  elif not players[1].board.any(func(u):return u.id==creature_boss_id and u.health>0):
+   if is_buried_king() and buried_king_phase==1:
+    trigger_buried_king_phase2()
+   else:
+    winner=0
   return
  if players[0].hp <= 0 and players[1].hp <= 0:
   winner = 2
@@ -1493,6 +1588,37 @@ func ai_step() -> bool:
  if discovery_side==1:return resolve_discovery(1,discovery_options.pick_random())
  var p: Dictionary=players[1]
  var enemy: Dictionary=players[0]
+ if adventure_rules.get("enabled",false) and adventure_rules.get("encounter","")=="wastes_elite" and wastes_elite_turns == 4:
+  var g_idx: int = p.hand.find("rotting_guardian")
+  if g_idx >= 0 and play(1, g_idx):
+   return true
+ if is_buried_king():
+  if mimic_turns == 1:
+   return false
+  if p.mana >= 2:
+   var chill_idx: int = p.hand.find("ray_of_enfeeblement")
+   if chill_idx >= 0:
+    var best_t: int = -1
+    var best_atk: int = 2
+    for ti in range(enemy.board.size()):
+     var eu: Dictionary = enemy.board[ti]
+     if int(eu.get("weaken_turns", 0)) > 0: continue
+     if not can_cast(1, chill_idx, 0, ti): continue
+     var eatk: int = physical_attack(eu)
+     if eatk >= 3 and eatk > best_atk:
+      best_atk = eatk
+      best_t = ti
+    if best_t >= 0 and cast(1, chill_idx, 0, best_t):
+     return true
+  if not nadir_taunts_seen.has("low_player") and players[0].hp <= 10:
+   nadir_taunts_seen["low_player"] = true
+   pending_boss_speech = "Your walls crumble like dry dune stone."
+  if buried_king_phase >= 2 and not nadir_taunts_seen.has("low_boss"):
+   for bu in p.board:
+    if bu.id == creature_boss_id and bu.health <= 6:
+     nadir_taunts_seen["low_boss"] = true
+     pending_boss_speech = "Impossible! This throne cannot fall!"
+     break
  if is_dragon_boss():
   for i in range(p.board.size()):
    if p.board[i].id!=creature_boss_id:continue
@@ -1614,7 +1740,7 @@ func can_cast(side: int, hand_index: int, target_side: int, target: int) -> bool
  if hand_index < 0 or hand_index >= p.hand.size() or target_side < 0 or target_side > 1:
   return false
  var card: Dictionary = CARDS[p.hand[hand_index]]
- if card.get("card_type",0) != CardData.CardType.SPELL or p.mana < card.cost:
+ if card.get("card_type",0) != CardData.CardType.SPELL or p.mana < effective_spell_cost(side,card):
   return false
  if card.get("neutral_deck_only",false) and not p.get("neutral_deck",false):return false
  var target_player: Dictionary = players[target_side]
@@ -1641,6 +1767,10 @@ func can_cast(side: int, hand_index: int, target_side: int, target: int) -> bool
    if target<0 or target>=players[target_side].board.size():return false
    var victim_pb: Dictionary=players[target_side].board[target]
    return victim_pb.health>0 and not victim_pb.get("stealth",false) and not victim_pb.get("spell_immune",false) and not has_type(victim_pb,CardData.CreatureType.ARTIFACT) and (target_side!=side or is_undead(victim_pb))
+  CardData.SpellEffect.WEAKEN_ATTACK:
+   if target_side!=1-side or target<0 or target>=players[target_side].board.size():return false
+   var victim_wk: Dictionary=players[target_side].board[target]
+   return victim_wk.health>0 and not victim_wk.get("stealth",false) and not victim_wk.get("spell_immune",false)
   CardData.SpellEffect.CASTLE_TRAP,CardData.SpellEffect.VENOM_TRAP:
    return target_side==side and target==-1
   CardData.SpellEffect.GRANT_PACK:
@@ -1701,7 +1831,7 @@ func cast_multiple(side: int,hand_index: int,targets: Array) -> bool:
  if int(card.spell_effect)!=CardData.SpellEffect.MAGIC_MISSILES:return false
  var amount:int=int(card.spell_value)+magic_bonus(side)
  last_action={"kind":"spell","side":side,"attacker":-1,"target_side":1-side,"target":-1,"castle":false,"effect":card.spell_effect,"card":key,"dead":[],"missile_hits":[]}
- spend_mana(p,card.cost);p.hand.remove_at(hand_index)
+ spend_mana(p,effective_spell_cost(side,card));p.hand.remove_at(hand_index)
  for target in targets:
   var is_castle: bool=target.index<0
   var victim: Dictionary={} if is_castle else players[target.side].board[target.index]
@@ -1735,8 +1865,11 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
   if trap_choice not in [1,2]:return false
  var unit: Dictionary = {} if target < 0 else players[target_side].board[target]
  last_action = {"kind":"spell","side":side,"attacker":-1,"target_side":target_side,"target":-1 if target<0 else unit.get("id",-1),"castle":target<0 and card.spell_effect not in [CardData.SpellEffect.AREA_ARCANE,CardData.SpellEffect.RUIN_ROAR,CardData.SpellEffect.GRANT_PACK,CardData.SpellEffect.SANDSTORM],"effect":card.spell_effect,"card":key,"dead":[]}
- spend_mana(p,card.cost)
+ spend_mana(p,effective_spell_cost(side,card))
  p.hand.remove_at(hand_index)
+ if side==0 and has_adventure_power("spell_castle_heal") and players[0].hp<int(players[0].get("max_hp",players[0].hp)):
+  players[0].hp+=1
+  log_event(GameLocale.text("Vital Essence: Your castle recovers 1 health."),0)
  match int(card.spell_effect):
   CardData.SpellEffect.CARAVAN_RAID:
    last_action["amount"]=damage_castle(target_side,int(card.spell_value)+caravan_raid_casts,true)
@@ -1782,6 +1915,11 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
    var result: int=apply_necrotic_damage(target_side,unit,amount)
    last_action["amount"]=maxi(0,result)
    last_action["antimagic_blocked"]=result==0 and not is_undead(unit)
+  CardData.SpellEffect.WEAKEN_ATTACK:
+   unit["weaken_attack"] = int(card.spell_value)
+   unit["weaken_turns"] = int(card.spell_secondary)
+   last_action["amount"] = int(card.spell_value)
+   log_event(GameLocale.text("%s casts %s on %s: −%d attack for %d turns.") % [side_name(side), GameLocale.text(card.name), GameLocale.text(unit.name), int(card.spell_value), int(card.spell_secondary)], side)
   CardData.SpellEffect.CASTLE_TRAP:
    castle_traps[side].append({"remaining":trap_choice,"damage":int(card.spell_value)})
   CardData.SpellEffect.VENOM_TRAP:
@@ -1983,7 +2121,7 @@ func ai_spell_target(hand_index: int) -> Dictionary:
    best={"side":owner,"index":target}
  return best
 static func attack_value(unit: Dictionary) -> int:
- return int(unit.attack)+int(unit.get("aura_attack",0))+int(unit.get("turn_attack",0))+int(unit.get("mount_attack_bonus",0))
+ return maxi(0,int(unit.attack)+int(unit.get("aura_attack",0))+int(unit.get("turn_attack",0))+int(unit.get("mount_attack_bonus",0))-int(unit.get("weaken_attack",0)))
 
 static func has_flying(unit: Dictionary) -> bool:
  return bool(unit.get("flying",false)) or bool(unit.get("turn_flying",false))
@@ -2107,12 +2245,12 @@ func resolve_regeneration(side: int) -> void:
 
 static func entry_target_side(side: int,card: Dictionary) -> int:
  match int(card.get("entry_effect",0)):
-  CardData.EntryEffect.BUFF_ALLY,CardData.EntryEffect.ARMOR_ALLY,CardData.EntryEffect.BUFF_MONSTER_UNDEAD,CardData.EntryEffect.GRANT_ROGUE_CHOICE,CardData.EntryEffect.WHIP_ALLY:return side
-  CardData.EntryEffect.POISON_ENEMY,CardData.EntryEffect.DAMAGE_ENEMY,CardData.EntryEffect.RETURN_CREATURE,CardData.EntryEffect.DAMAGE_CREATURE,CardData.EntryEffect.TRANSFORM_INTO_ZOMBIES:return 1-side
+  CardData.EntryEffect.BUFF_ALLY,CardData.EntryEffect.ARMOR_ALLY,CardData.EntryEffect.BUFF_MONSTER_UNDEAD,CardData.EntryEffect.GRANT_ROGUE_CHOICE,CardData.EntryEffect.WHIP_ALLY,CardData.EntryEffect.RETURN_CREATURE:return side
+  CardData.EntryEffect.POISON_ENEMY,CardData.EntryEffect.DAMAGE_ENEMY,CardData.EntryEffect.DAMAGE_CREATURE,CardData.EntryEffect.TRANSFORM_INTO_ZOMBIES:return 1-side
  return -1
 
 static func entry_allows_either_side(card: Dictionary) -> bool:
- return card.get("entry_effect",0) in [CardData.EntryEffect.RETURN_CREATURE,CardData.EntryEffect.DAMAGE_CREATURE]
+ return card.get("entry_effect",0) in [CardData.EntryEffect.DAMAGE_CREATURE]
 
 func entry_target_options(side: int,card: Dictionary) -> Array[Dictionary]:
  var options: Array[Dictionary]=[]
@@ -2338,8 +2476,20 @@ func is_creature_encounter() -> bool:
 func boss_mana_cap() -> int:
  return 3 if is_mimic_boss() else 5 if is_dragon_boss() else 4
 
+func trigger_buried_king_phase2() -> void:
+ buried_king_phase=2
+ nadir_taunts_seen["phase2"]=true
+ pending_boss_speech="A clever trick—to shatter my shroud! Now meet the king beneath the sand."
+ var phase2: Dictionary=create_board_unit(1,"adventure_buried_king_phase2")
+ phase2.ready=false
+ players[1].board.insert(0,phase2)
+ creature_boss_id=phase2.id
+ var msg:=GameLocale.text("It was only an illusion! Nadir reveals his true form!")
+ last_action["boss_phase2"]={"id":phase2.id,"key":"adventure_buried_king_phase2","title":phase2.name,"message":msg}
+ log_event(msg,1)
+
 func creature_boss_key() -> String:
- if is_buried_king():return "adventure_buried_king"
+ if is_buried_king():return "adventure_buried_king_phase2" if buried_king_phase>=2 else "adventure_buried_king"
  return "adventure_black_dragon" if is_dragon_boss() else "adventure_mimic"
 
 func creature_boss_name() -> String:
@@ -2418,7 +2568,20 @@ func apply_adventure_opening_powers() -> void:
     var unit: Dictionary=spawn_unit(0,creatures.pick_random())
     if not unit.is_empty():log_event(GameLocale.text("Unexpected Company summons %s for free.") % GameLocale.text(unit.name),0)
 
+func effective_spell_cost(side: int,card: Dictionary) -> int:
+ var cost: int=int(card.get("cost",0))
+ if side==0 and has_adventure_power("spells_cost_less") and int(card.get("card_type",0))==CardData.CardType.SPELL:
+  cost=maxi(1,cost-1)
+ return cost
+
 func apply_adventure_keyword(unit: Dictionary) -> void:
+ if has_adventure_power("first_summon_swift") and not adventure_first_swift_used:
+  adventure_first_swift_used=true
+  if not unit.get("swift",false):
+   unit.swift=true
+   unit["adventure_flag_swift"]=true
+   unit.ready=true
+   log_event(GameLocale.text("Vanguard Rush: %s enters with Charge.") % GameLocale.text(unit.name),0)
  if not has_adventure_power("first_three_keywords") or adventure_creatures_played>=2:return
  adventure_creatures_played+=1
  var keywords: Array=["envenom","antimagic"]

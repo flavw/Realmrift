@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbydjh737prjq"
-path="res://.godot/imported/war_paint.webp-12deb1c9e585166899de7ea351009fee.ctex"
+uid="uid://c7sawc1srnf2d"
+path="res://.godot/imported/tomb_guard.webp-0347d90a5dd30638e8936d39ffaf1d61.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/war_paint.webp"
-dest_files=["res://.godot/imported/war_paint.webp-12deb1c9e585166899de7ea351009fee.ctex"]
+source_file="res://assets/art/tomb_guard.webp"
+dest_files=["res://.godot/imported/tomb_guard.webp-0347d90a5dd30638e8936d39ffaf1d61.ctex"]
 
 [params]
 

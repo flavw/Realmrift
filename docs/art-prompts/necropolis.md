@@ -4,7 +4,7 @@ Artes geradas com a ferramenta integrada imagegen, sem imagens de referência. O
 
 ## Necromante das Cinzas
 
-- Arquivo: `assets/art/ash_necromancer_blonde.webp`
+- Arquivo: `assets/art/ash_necromancer.webp`
 - Card: `cards/ash_necromancer.tres`
 - Nova arte: necromante adulta loira, trajes escuros, cinzas, magia necrótica em tons azul-esverdeados e ruínas de uma tumba; composição vertical com margem superior para o título.
 

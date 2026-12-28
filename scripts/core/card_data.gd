@@ -6,7 +6,7 @@ enum Faction { WARRIOR, MAGE, VILLAGER, LADINO, CLERIC, RUIN, WILD, NECROPOLIS, 
 enum CreatureType { HUMAN, BEAST, ARTIFACT, MONSTER, UNDEAD, ELF, DWARF, ELEMENTAL }
 const CREATURE_TYPE_NAMES := ["Humano","Fera","Artefato","Monstro","Morto-vivo","Elfo","Anão","Elemental"]
 enum CardType { CREATURE, SPELL }
-enum SpellEffect { NONE, FORTIFY, ARCANE, SHADOW_STEP, RESTORE, VIGOR, CONDUCTIVE, RECONSTRUCT, AREA_ARCANE, RUIN_ROAR, MAGIC_MISSILES, ROOTS, NATURE_REGEN, GRANT_PACK, DRAGON_POISON, DRAGON_ACID, CASTLE_TRAP, SEPULCHRAL_TIDE, SANDSTORM, WAR_PAINT, CARAVAN_RAID, VENOM_TRAP, DESTROY_HIGHEST_HP, PROFANE_BLIGHT }
+enum SpellEffect { NONE, FORTIFY, ARCANE, SHADOW_STEP, RESTORE, VIGOR, CONDUCTIVE, RECONSTRUCT, AREA_ARCANE, RUIN_ROAR, MAGIC_MISSILES, ROOTS, NATURE_REGEN, GRANT_PACK, DRAGON_POISON, DRAGON_ACID, CASTLE_TRAP, SEPULCHRAL_TIDE, SANDSTORM, WAR_PAINT, CARAVAN_RAID, VENOM_TRAP, DESTROY_HIGHEST_HP, PROFANE_BLIGHT, WEAKEN_ATTACK }
 
 enum DamageType { PHYSICAL, MAGIC, NECROTIC, RADIANT }
 enum AuraEffect { NONE, ATTACK }
@@ -173,6 +173,7 @@ enum EntryEffect { NONE, BUFF_ALLY, ARMOR_ALLY, SUMMON, POISON_ENEMY, BUFF_OTHER
 @export var entry_health_village_only: bool = false
 
 @export var entry_human_only: bool=false
+@export var entry_undead_permanent: bool = false
 
 @export_range(0,10) var entry_secondary: int = 0:
 	set(value):
@@ -369,6 +370,8 @@ enum EntryEffect { NONE, BUFF_ALLY, ARMOR_ALLY, SUMMON, POISON_ENEMY, BUFF_OTHER
 		spores=value
 		emit_changed()
 
+@export var arrow_shot: bool = false
+@export var call_lightning: bool = false
 @export var frame_override: String = ""
 @export var harmless: bool = false:
 	set(value):
@@ -442,7 +445,7 @@ func is_human() -> bool:
 	return card_type==CardType.CREATURE and creature_type==CreatureType.HUMAN
 
 func combat_data() -> Dictionary:
-	return {"death_summon_key":death_summon_key,"first_counter":first_counter,"first_strike":first_strike,"slow":slow,"harmless":harmless,"mount_attack":mount_attack,"stealth":stealth,"end_random_attack":end_random_attack,"ephemeral":ephemeral,"wounded_entry":wounded_entry,"end_turn_attack":end_turn_attack,"impulsive":impulsive,"necrotic_damage":necrotic_damage,"carrion":carrion,"soul_harvest":soul_harvest,"dragon_breaths":dragon_breaths,"reach":reach,"spell_immune":spell_immune,"poison_immune":poison_immune,"root_power":root_power,"trample":trample,"entry_human_only":entry_human_only,"entry_health_village_only":entry_health_village_only,"turn_blessing":turn_blessing,"turn_castle_damage":turn_castle_damage,"turn_draw":turn_draw,"turn_summon_key":turn_summon_key,"pack":pack,"name": title,"creature_type":creature_type,"legendary":legendary,"collective":collective, "faction":faction, "neutral_deck_only":neutral_deck_only, "cost": cost, "attack": attack, "health": health, "armor": armor, "antimagic":antimagic, "block": block, "fury": fury, "swift": swift, "flying": flying, "magic_damage": magic_damage,"magic_splash":magic_splash, "magic_cost": magic_cost, "growth": growth,"resonance":resonance,"rural_pride":rural_pride,"spores":spores,"regeneration":regeneration,"harvest":harvest,"commerce":commerce,"devotion":devotion, "heal_amount": heal_amount, "heal_cost": heal_cost, "quick_heal_amount":quick_heal_amount,"quick_heal_cost":quick_heal_cost, "card_type":card_type, "spell_effect":spell_effect, "spell_value":spell_value, "spell_secondary":spell_secondary, "magic_power":magic_power,"wall":wall,"vigor":vigor,"envenom":envenom,"loot":loot,"bleed":bleed,"entry_attack":entry_attack,"entry_health":entry_health,"entry_effect":entry_effect,"entry_value":entry_value,"entry_secondary":entry_secondary,"entry_summon_key":entry_summon_key,"aura_effect":aura_effect,"aura_value":aura_value,"aura_targets":aura_targets,"aura_includes_self":aura_includes_self}
+	return {"arrow_shot":arrow_shot,"death_summon_key":death_summon_key,"first_counter":first_counter,"first_strike":first_strike,"slow":slow,"harmless":harmless,"call_lightning":call_lightning,"mount_attack":mount_attack,"stealth":stealth,"end_random_attack":end_random_attack,"ephemeral":ephemeral,"wounded_entry":wounded_entry,"end_turn_attack":end_turn_attack,"impulsive":impulsive,"necrotic_damage":necrotic_damage,"carrion":carrion,"soul_harvest":soul_harvest,"dragon_breaths":dragon_breaths,"reach":reach,"spell_immune":spell_immune,"poison_immune":poison_immune,"root_power":root_power,"trample":trample,"entry_human_only":entry_human_only,"entry_undead_permanent":entry_undead_permanent,"entry_health_village_only":entry_health_village_only,"turn_blessing":turn_blessing,"turn_castle_damage":turn_castle_damage,"turn_draw":turn_draw,"turn_summon_key":turn_summon_key,"pack":pack,"name": title,"creature_type":creature_type,"legendary":legendary,"collective":collective, "faction":faction, "neutral_deck_only":neutral_deck_only, "cost": cost, "attack": attack, "health": health, "armor": armor, "antimagic":antimagic, "block": block, "fury": fury, "swift": swift, "flying": flying, "magic_damage": magic_damage,"magic_splash":magic_splash, "magic_cost": magic_cost, "growth": growth,"resonance":resonance,"rural_pride":rural_pride,"spores":spores,"regeneration":regeneration,"harvest":harvest,"commerce":commerce,"devotion":devotion, "heal_amount": heal_amount, "heal_cost": heal_cost, "quick_heal_amount":quick_heal_amount,"quick_heal_cost":quick_heal_cost, "card_type":card_type, "spell_effect":spell_effect, "spell_value":spell_value, "spell_secondary":spell_secondary, "magic_power":magic_power,"wall":wall,"vigor":vigor,"envenom":envenom,"loot":loot,"bleed":bleed,"entry_attack":entry_attack,"entry_health":entry_health,"entry_effect":entry_effect,"entry_value":entry_value,"entry_secondary":entry_secondary,"entry_summon_key":entry_summon_key,"aura_effect":aura_effect,"aura_value":aura_value,"aura_targets":aura_targets,"aura_includes_self":aura_includes_self}
 static func is_castle_trap(effect: int) -> bool:
 	return effect in [SpellEffect.CASTLE_TRAP,SpellEffect.VENOM_TRAP]
 
@@ -482,6 +485,8 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 				entry.merge({"name":GameLocale.text("Deal %d necrotic damage to enemies.\nRestore %d health to all Undead.") % [spell_value+magic_bonus,spell_value+magic_bonus],"icon":"necrotic-icon","description":GameLocale.text("Deals %d necrotic damage to all enemy creatures and all Undead on both sides. Necrotic damage restores Undead to maximum health, ignores Artifacts, and damages other types while ignoring Armor.") % (spell_value+magic_bonus)},true)
 			SpellEffect.PROFANE_BLIGHT:
 				entry.merge({"name":GameLocale.text("Deal %d necrotic damage.\nDoubled vs Heal or Devotion.") % (spell_value+magic_bonus),"icon":"necrotic-icon","description":GameLocale.text("Choose a creature and deal %d necrotic damage. Deals double damage to creatures with Heal, Quick Heal, or Devotion. Restores Undead up to maximum health, ignores Armor and Artifacts. Amplify increases the base amount. Antimagic protects against damage.") % (spell_value+magic_bonus)},true)
+			SpellEffect.WEAKEN_ATTACK:
+				entry.merge({"name":GameLocale.text("Reduce target attack by −%d\nfor %d turns (min. 0).") % [spell_value, spell_secondary],"icon":"necrotic-icon","description":GameLocale.text("Choose an enemy creature and reduce its attack by −%d (minimum 0) for %d of its controller's turns.") % [spell_value, spell_secondary]},true)
 			SpellEffect.AREA_ARCANE:
 				entry.merge({"name":GameLocale.text("Deal %d magic damage\nto all enemy creatures.") % (spell_value+magic_bonus),"icon":"arcane-icon","description":GameLocale.text("Deal %d magic damage to all enemy creatures. Ignores Armor and prevents counterattacks.") % (spell_value+magic_bonus)},true)
 			SpellEffect.RECONSTRUCT:
@@ -519,6 +524,8 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 		var details: String=GameLocale.text("When you play this creature from hand:")
 		if entry_effect==EntryEffect.BUFF_ALLY and entry_health_village_only:
 			details+=GameLocale.text("\nChoose another ally. Permanently grants +%d attack (+%d/+%d if they’re from the Village).") % [entry_attack,entry_attack,entry_health]
+		elif entry_effect==EntryEffect.BUFF_ALLY and entry_undead_permanent:
+			details+=GameLocale.text("\nChoose another ally. Grants +%d attack this turn, or +%d/+%d permanently if they are Undead.") % [entry_attack,entry_attack,entry_health]
 		elif entry_effect==EntryEffect.GRANT_SMITH_CHOICE:
 			details+=GameLocale.text("\nChoose: another ally permanently gains +%d attack or +%d Armor.") % [entry_value,entry_secondary]
 		elif entry_effect==EntryEffect.BUFF_ALLY:
@@ -536,7 +543,10 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 			var companion: CardData=load(summon_path) if ResourceLoader.exists(summon_path) else null
 			var summon_name: String="%s %d/%d" % [companion.display_title(),companion.attack,companion.health] if companion!=null else GameLocale.text("an ally")
 			if companion!=null and companion.block>0:summon_name+=GameLocale.text(" with Block %d") % companion.block
-			details+=GameLocale.text("\nSummons %s if space permits. It enters exhausted unless it has Charge.") % summon_name
+			if companion!=null and companion.legendary:
+				details+=GameLocale.text("\nSummons %s if space permits.") % summon_name
+			else:
+				details+=GameLocale.text("\nSummons %s if space permits. It enters exhausted unless it has Charge.") % summon_name
 		elif entry_effect==EntryEffect.POISON_ALL_ENEMIES:
 			details+=GameLocale.text("\nApplies Poison %d to every eligible enemy creature.") % entry_value
 		elif entry_effect==EntryEffect.POISON_ENEMY:
@@ -552,7 +562,7 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 		elif entry_effect==EntryEffect.TRANSFORM_INTO_ZOMBIES:
 			details+=GameLocale.text("\nTransform a chosen enemy and another random ally into exhausted 2/2 Zombies. They lose their original abilities and effects. If no eligible ally is present, only the enemy is transformed. Undead and Adventure bosses are immune.")
 		elif entry_effect==EntryEffect.RETURN_CREATURE:
-			details+=GameLocale.text("\nReturn another creature to its owner\'s hand with its original stats and remove all effects it gained in play. Adventure bosses and creatures whose owner\'s hand is full cannot be chosen.")
+			details+=GameLocale.text("\nReturn another allied creature to your hand with its original stats and remove all effects it gained in play.")
 		elif entry_effect==EntryEffect.WHIP_ALLY:
 			details+=GameLocale.text("\nAnother ally permanently gains +%d attack and takes %d physical damage, reduced by Armor. Has no effect with no other allies.") % [entry_attack,entry_value]
 		elif entry_effect in [EntryEffect.HEAL_ALLIES,EntryEffect.HEAL_ALLIES_AND_DAMAGE_ENEMIES]:
@@ -625,7 +635,11 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 		var summon_path: String="res://cards/%s.tres" % turn_summon_key
 		var companion: CardData=load(summon_path) if ResourceLoader.exists(summon_path) else null
 		var summon_name: String="%s %d/%d" % [companion.display_title(),companion.attack,companion.health] if companion!=null else GameLocale.text("an ally")
-		entries.append({"name":GameLocale.text("Reanimate: ")+summon_name,"badge":"TurnSummon","value":1,"icon":"reanimate-icon","description":GameLocale.text("At the start of your turn, summon %s if space permits. It enters exhausted unless it has Charge. Costs no mana or cards from hand.") % summon_name})
+		if title in ["Nadir, the Buried King", "Nadir, the Undying Sovereign"]:
+			var guard_cost: int = 3 if turn_summon_key == "tomb_guard" else 2
+			entries.append({"name":GameLocale.text("Raise Guard: ")+summon_name,"badge":"TurnSummon","value":1,"cost":guard_cost,"icon":"reanimate-icon","description":GameLocale.text("At the start of your turn (from turn 2 on), spend %d mana to summon %s if space and mana permit.") % [guard_cost, summon_name]})
+		else:
+			entries.append({"name":GameLocale.text("Reanimate: ")+summon_name,"badge":"TurnSummon","value":1,"icon":"reanimate-icon","description":GameLocale.text("At the start of your turn, summon %s if space permits. It enters exhausted unless it has Charge. Costs no mana or cards from hand.") % summon_name})
 	if pack>0:entries.append({"name":GameLocale.text("Pack %d") % pack,"badge":"Pack","value":pack,"icon":"pack-icon","description":GameLocale.text("When another allied Beast enters play, gains +%d attack until end of turn. Stacks.") % pack})
 	if reach:entries.append({"name":GameLocale.text("Reach"),"badge":"Reach","icon":"reach-icon","description":GameLocale.text("Flying attackers must attack a defender with Reach. Gains +1 attack against Flying and bypasses its damage reduction while attacking.")})
 	if spell_immune:entries.append({"name":GameLocale.text("Immune to magic"),"badge":"MagicImmunity","icon":"antimagic-icon","description":GameLocale.text("Immune to all spells, including allied ones, and to magic and necrotic damage.")})
@@ -637,6 +651,10 @@ func ability_entries(remaining_block: int = -1, magic_bonus: int = 0, remaining_
 		entries.append({"name": GameLocale.text("Flying"),"icon":"flying-icon","badge":"Flying", "description": GameLocale.text("When defending, takes 1 less physical damage from attacks, except from creatures with Reach or Flying. Counter-attacks and magic damage are not reduced. Its attacks ignore Block; attacking a blocker consumes one charge.")})
 	if magic_damage > 0 and magic_splash>0:
 		entries.append({"name":GameLocale.text("Burning Hands %d") % (magic_damage+magic_bonus),"badge":"Arcane","value":magic_damage+magic_bonus,"cost":magic_cost,"tap":true,"icon":"flame-icon","description":GameLocale.text("Pay %d mana and exhaust: Deal %d magic damage to an enemy creature and %d to each adjacent creature. Cannot hit castles. Ignores Armor, Block and counterattacks. Amplify increases each hit.") % [magic_cost,magic_damage+magic_bonus,magic_splash+magic_bonus]})
+	elif magic_damage > 0 and arrow_shot:
+		entries.append({"name": GameLocale.text("Longshot %d") % magic_damage,"badge":"ArrowShot","value":magic_damage, "cost": magic_cost, "tap": true, "icon": "arrow-shot-icon", "description": GameLocale.text("Pay %d mana and exhaust: Shoot an arrow dealing %d physical damage to an enemy creature or castle. Ignores Block and counterattacks. Armor reduces this damage.") % [magic_cost, magic_damage]})
+	elif magic_damage > 0 and call_lightning:
+		entries.append({"name": GameLocale.text("Call Lightning %d") % (magic_damage+magic_bonus),"badge":"Arcane","value":magic_damage+magic_bonus, "cost": magic_cost, "tap": true, "icon": "lightning-icon", "description": GameLocale.text("Pay %d mana and exhaust: Call down lightning to deal %d magic damage to an enemy creature. Cannot hit castles. Ignores Armor, Block and counterattacks.") % [magic_cost, magic_damage+magic_bonus]})
 	elif magic_damage > 0:
 		entries.append({"name": GameLocale.text("Arcane Shot %d") % (magic_damage+magic_bonus),"badge":"Arcane","value":magic_damage+magic_bonus, "cost": magic_cost, "tap": true, "icon": "arcane-icon", "description": GameLocale.text("Pay %d mana and exhaust: Deal %d magic damage to an enemy creature or castle. Ignores Armor, Block and counterattacks.") % [magic_cost, magic_damage+magic_bonus]})
 	if spores>0:
@@ -696,6 +714,7 @@ func entry_summary() -> String:
 	match entry_effect:
 		EntryEffect.BUFF_ALLY:
 			if entry_health_village_only:return GameLocale.text("+%d attack (+%d/+%d if Village)") % [entry_attack,entry_attack,entry_health]
+			if entry_undead_permanent:return GameLocale.text("+%d attack this turn\n(+%d/+%d if Undead)") % [entry_attack,entry_attack,entry_health]
 			var target: String=GameLocale.text("allied Human") if entry_human_only else GameLocale.text("ally")
 			if entry_attack==0:return GameLocale.text("+%d health to an %s") % [entry_health,target]
 			if entry_health==0:return GameLocale.text("+%d attack to an %s") % [entry_attack,target]
@@ -705,7 +724,7 @@ func entry_summary() -> String:
 		EntryEffect.DISCOVER_SPELL:return GameLocale.text("Discover an Arcane spell")
 		EntryEffect.DESTROY_OUTSIDER_AND_STRONGEST:return GameLocale.text("Destroy a random non-Village ally\nand the enemy with highest attack")
 		EntryEffect.TRANSFORM_INTO_ZOMBIES:return GameLocale.text("Chosen enemy and random ally\nbecome 2/2 Zombies")
-		EntryEffect.RETURN_CREATURE:return GameLocale.text("Return another creature to its owner\'s hand")
+		EntryEffect.RETURN_CREATURE:return GameLocale.text("Return another ally\nto your hand")
 		EntryEffect.WHIP_ALLY:return GameLocale.text("Give another ally +%d attack and deal %d damage to it") % [entry_attack,entry_value]
 		EntryEffect.HEAL_ALLIES:return GameLocale.text("Heal all allies for %d") % entry_value
 		EntryEffect.HEAL_ALLIES_AND_DAMAGE_ENEMIES:return GameLocale.text("%d radiant damage to enemies,\nHeal %d to allies and your castle") % [entry_secondary,entry_value]
@@ -718,7 +737,8 @@ func entry_summary() -> String:
 			var summon_path: String="res://cards/%s.tres" % entry_summon_key
 			var companion: CardData=load(summon_path) if ResourceLoader.exists(summon_path) else null
 			if companion==null:return GameLocale.text("Summon an ally")
-			return GameLocale.text("Summon %s %d/%d%s") % [companion.display_title(),companion.attack,companion.health,GameLocale.text(" with Block %d") % companion.block if companion.block>0 else ""]
+			var display: String=companion.display_title().split(",")[0] if companion.legendary else companion.display_title()
+			return GameLocale.text("Summon %s %d/%d") % [display,companion.attack,companion.health]
 		EntryEffect.SUMMON_AFTER_HUMAN_DEATH:return GameLocale.text("Summon a 3/2 Ghoul if a Human died")
 		EntryEffect.POISON_ENEMY:return GameLocale.text("Poison %d to an enemy") % entry_value
 		EntryEffect.POISON_ALL_ENEMIES:return GameLocale.text("Poison %d to all enemies") % entry_value
@@ -726,7 +746,7 @@ func entry_summary() -> String:
 
 func entry_prompt() -> String:
 	if entry_effect==EntryEffect.RETURN_CREATURE:
-		return GameLocale.text("Choose another creature to return to its owner\'s hand.")
+		return GameLocale.text("Choose another ally to return to your hand.")
 	if entry_effect==EntryEffect.DAMAGE_CREATURE:
 		return GameLocale.text("Choose another creature to deal %d physical damage to.") % entry_value
 	if entry_effect==EntryEffect.TRANSFORM_INTO_ZOMBIES:

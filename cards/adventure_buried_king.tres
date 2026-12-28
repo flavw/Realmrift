@@ -6,9 +6,8 @@
 [resource]
 script = ExtResource("1")
 cost = 9
-attack = 3
-health = 22
-armor = 1
+attack = 1
+health = 8
 artwork = ExtResource("2")
 collectible = false
 creature_type = 0

@@ -1,39 +1,42 @@
-# Instruções do projeto
+# Project Instructions
 
-## Fluxo de trabalho
-- Trabalhe na pasta `Realmrift`.
-- Atualize o GitHub somente quando o usuário pedir explicitamente. Mudanças locais não autorizam push ou publicação automática.
-- Mensagens que começam com "dúvida" pedem somente explicação, sem alterações.
-- Não faça muitos testes de animação. Prefira verificações direcionadas.
-- Não acrescente migrações nem compatibilidade com saves antigos nas próximas mudanças, salvo pedido explícito do usuário.
+## Workflow
+- Work inside the `Realmrift` directory.
+- Only push or update GitHub when the user explicitly requests it. Local changes do not authorize automatic pushes or releases.
+- Messages starting with "dúvida" ask for explanation only, with no edits.
+- Avoid excessive animation test runs. Prefer targeted headless checks.
+- Do not add migrations or backwards compatibility for old saves unless explicitly requested by the user.
+- **Language:** Codebase, filenames, comments, base UI strings, and card `.tres` source text must be in **English**. User-facing Portuguese translations live in `localization/pt_BR.tres` (communicate with the user in Brazilian Portuguese when they write in Portuguese).
 
-## Como criar, expandir e exportar o jogo
-- **Motor e desempenho:** Godot 4.7 (`project.godot`, base `1920×1080`, `canvas_items`, renderizador `gl_compatibility`). Todo efeito visual e interface deve rodar a **60fps estáveis em PCs com placa de vídeo integrada**: prefira desenho 2D procedural leve (`Control._draw()` e subcamadas `CanvasItemMaterial` com `BLEND_MODE_ADD` em `scripts/vfx/spell_vfx.gd`, `scripts/vfx/status_vfx.gd` e `scripts/vfx/combat_projectile_vfx.gd`), evitando *fragment shaders* pesados em tela cheia ou excesso de nós por quadro.
-- **Arquitetura principal:**
-  - Cenas: `scenes/start_menu.tscn` (menu), `scenes/main.tscn` + `scripts/ui/main.gd` (interface, áudio e animações do duelo), `scenes/card_model.tscn` (carta completa), `scenes/field_card.tscn` (carta em campo), `scenes/deck_editor.tscn` (decks), `scenes/adventure.tscn` / `scenes/adventure_select.tscn` (Modo Aventura) e `scenes/multiplayer_lobby.tscn` (multiplayer ENet UDP).
-  - Lógica e dados: `scripts/core/card_data.gd` (`CardData` e textos em `ability_entries()`), `scripts/core/match.gd` (`DuelMatch`, catálogo `CARD_DATA`, regras e IA), `scripts/network/network_duel.gd` (sincronização multiplayer) e autoloads `GameMusic`, `GameDisplay` e `DuelNetwork`.
-- **Criação de novas cartas e magias:**
-  1. Crie o recurso `.tres` em `cards/` mantendo `cost`, `attack` e `health` no início dos atributos exportados (nessa ordem) e os demais em ordem alfabética.
-  2. Registre a chave em `CARD_DATA` (`scripts/core/match.gd`), implemente regras/alvos/IA em `scripts/core/match.gd`, resumos/ajuda em `scripts/core/card_data.gd` e o feedback visual/sonoro correspondente em `scripts/ui/main.gd`.
-- **Importação, testes e build (CLI):**
-  - Importar novos assets gerados fora do editor: `godot --headless --path . --import`
-  - Executar verificação direcionada: `godot --headless --path . -s res://tests/<teste>.gd`
-  - Exportar executável (`export_presets.cfg`, preset `"Windows Desktop"` -> `../Realmrift.exe`): `godot --headless --path . --export-release "Windows Desktop"`
+## Building, Expanding, and Exporting
+- **Engine & performance:** Godot 4.7 (`project.godot`, base resolution `1920×1080`, `canvas_items`, `gl_compatibility` renderer). All visual effects and UI must run at **stable 60fps on integrated GPUs**: prefer lightweight 2D procedural drawing (`Control._draw()`, `Tween`, and `CanvasItemMaterial` with `BLEND_MODE_ADD` in `scripts/vfx/`), avoiding heavy full-screen fragment shaders or excessive per-frame nodes.
+- **Core architecture:**
+  - Scenes: `scenes/start_menu.tscn` (menu), `scenes/main.tscn` + `scripts/ui/main.gd` (duel UI, audio, and animations), `scenes/card_model.tscn` (full card), `scenes/field_card.tscn` (board card), `scenes/deck_editor.tscn` (collection & deck editor), `scenes/adventure.tscn` / `scenes/adventure_select.tscn` (Adventure Mode), and `scenes/multiplayer_lobby.tscn` (ENet UDP multiplayer).
+  - Logic & data: `scripts/core/card_data.gd` (`CardData` and `ability_entries()`), `scripts/core/match.gd` (`DuelMatch`, `CARD_DATA` catalog, rules, default decks, and AI), `scripts/core/game_locale.gd` (localization), `scripts/adventure/` (adventure state, map, items, saves, and UI), `scripts/network/` (multiplayer sync), `scripts/shaders/` (shaders), and autoloads `GameMusic`, `GameDisplay`, and `DuelNetwork`.
+- **Creating new cards and spells:**
+  1. Create the `.tres` resource in `cards/` keeping `cost`, `attack`, and `health` at the top of the exported properties (in that order), followed by the remaining properties alphabetically.
+  2. Register the key in `CARD_DATA` (`scripts/core/match.gd`), implement rules/targets/AI in `scripts/core/match.gd`, summaries/help text in `scripts/core/card_data.gd`, Portuguese translations in `localization/pt_BR.tres`, and visual/audio feedback in `scripts/ui/main.gd`.
+- **CLI import, test, and build:**
+  - Import new assets created outside the editor: `godot --headless --path . --import`
+  - Run a targeted check: `godot --headless --path . --script res://tests/<test>.gd`
+  - Export build (`export_presets.cfg`, preset `"Windows Desktop"` -> `../Realmrift.exe`): `godot --headless --path . --export-release "Windows Desktop"`
 
-## Formatos de mídia e foco em arquivos compactos
-- **Organização de pastas:** artes de criaturas/magias em `assets/art/`, interface e ícones em `assets/ui/`, músicas e sons em `assets/audio/`, e prompts de geração em `docs/art-prompts/`. Não mantenha versões antigas ou duplicadas no repositório.
-- **Imagens (`.webp`, qualidade 80):** todas as ilustrações e artes rasterizadas devem ser salvas em **WebP com qualidade 80** (`-q 80`), priorizando arquivos compactos (ex.: `cwebp -q 80 entrada.png -o saida.webp` ou `ffmpeg` equivalente), removendo PNGs/JPGs intermediários. Ícones vetoriais de interface usam `.svg`.
-- **Música e efeitos sonoros (`.ogg` compactos e de boa fidelidade):** novos efeitos sonoros sintetizados e novas trilhas em `assets/audio/` devem usar **Ogg Vorbis (`.ogg`) em 48 kHz, estéreo, qualidade `-q:a 5` a `6` (~160–192 kbps)** via `tools/audio_encoding.py` e `tools/generate_spell_sounds.py` (`ffmpeg -c:a libvorbis`), garantindo abertura espacial e agudos limpos com arquivos enxutos. Evite adicionar novos `.wav` descomprimidos; **mantenha intactos os áudios antigos já renderizados em taxa/qualidade menor** (não faça *upsample* ou recodificação sem ganho real de qualidade).
+## Media Formats and Compact Assets
+- **Folder layout:** creature/spell art in `assets/art/`, UI and icons in `assets/ui/`, music and SFX in `assets/audio/`, and generation prompts in `docs/art-prompts/`. Do not keep obsolete or duplicate versions in the repository.
+- **Images (`.webp`, quality 80):** save all raster illustrations and artwork as **WebP quality 80** (`-q 80`), keeping files compact (`cwebp -q 80 input.png -o output.webp`, `ffmpeg`, or Pillow equivalent), and remove intermediate PNG/JPG files. **For card artwork, always use at least `1536 px` height** (`1152×1536` for 3:4 portrait cards) whenever the source image allows it. **For wide artwork used outside cards** (menus, boards, adventure events, and merchant banners), target **1440p (`2560×1440` for 16:9, or matching high-resolution aspect ratio without downscaling below 1440 px height when source permits)** so fullscreen previews look sharp on 1440p+ monitors. Vector UI icons use `.svg`.
+- **Music and SFX (`.ogg`, compact and clean):** new synthesized sound effects and music tracks in `assets/audio/` must use **Ogg Vorbis (`.ogg`), 48 kHz, stereo, `-q:a 5` to `6` (~160–192 kbps)** via `ffmpeg -c:a libvorbis` (e.g., `tools/audio_encoding.py` and `tools/generate_spell_sounds.py`). Avoid adding new uncompressed `.wav` files; **keep existing older audio rendered at lower sample rates/quality intact** (do not upsample or re-encode without real quality gain).
 
-## Regras de cartas, texto e direção de arte
-- Textos de habilidades: omita atributos que não mudam. Por exemplo, um bônus de +0 ataque/+1 vida deve ser descrito apenas como +1 de vida, inclusive nas explicações completas.
-- Terminologia: use facções na interface e `Faction`/`faction` no código. A habilidade Antimagia usa `antimagic`. O nome exibido da habilidade `swift` é Disparada.
-- Alvos imunes em efeitos de entrada/magias: permita que o jogador selecione criaturas imunes ao efeito (como escolha de alvo "errado" possível); o efeito não se aplica, a IA deve evitar/penalizar alvos imunes ao escolher, e um texto flutuante **`Imune`** deve subir sobre o card alvo.
-- Curandeiros do Modo Aventura: em todas as aventuras atuais e futuras, quando o jogador estiver com a vida cheia no nó `healer` (fora de `preparation`), a opção de cura é substituída por aumentar a vida máxima do castelo em **10% (mínimo +1)** custando **25% do ouro atual (mínimo 2 ouro)**, com opção de continuar sem pagar.
-- Dano necrótico: cura Mortos-vivos até a vida máxima, ignora Artefatos e causa dano aos demais tipos. Use a resolução compartilhada `apply_necrotic_damage`; essa restauração não é Cura comum, não remove Veneno/Sangramento nem ativa Devoção. Amplificar aumenta a energia necrótica; Antimagia bloqueia o dano aos vivos, e imunidade a magia impede o efeito.
-- Seleção automática de Disparo Arcano / Necrótico: quando o jogador seleciona uma criatura com `magic_damage` ou `necrotic_damage`, se o ataque físico atual (`physical_attack(unit)`) for maior que o dano do disparo (já somando `magic_bonus`) e a criatura puder atacar fisicamente (não for Muralha nem estiver Enraizada), priorize ataque físico em vez de ativar o modo mágico automaticamente.
-- `CardData`: mantenha `cost`, `attack` e `health` no início dos atributos exportados, nessa ordem; os demais ficam em ordem alfabética. Criaturas possuem um único tipo; Pacto Sombrio foi removido.
-- Balanceamento: Aldeia e Ermos são facções complementares. Em geral, seus cards devem ser um pouco menos eficientes que os das facções principais de custo semelhante, oferecendo apoio e cobertura sem substituir as especialidades dessas facções. Considere atributos, custo, habilidades e sinergias em conjunto; não aplique uma redução automática global.
-- As artes podem ser diurnas ou noturnas. Não force cenários noturnos por causa do nome do jogo.
-- Preferência visual para futuras artes de mulheres adultas: adotar um toque mais sensual, especialmente no desenho das armaduras, mantendo o estilo de fantasia e sem nudez explícita. Não aplicar essa orientação a menores de idade ou personagens com aparência infantil.
-- Para novas artes de cards, reserve aproximadamente 7% da altura no topo para o nome e o custo de mana, usando a arte da Camponesa Generosa como referência; evite cobrir o rosto ou detalhes importantes. Essa área deve fazer parte natural e contínua do cenário, com transição suave e coerente; evite faixas lisas, retângulos ou divisões horizontais visíveis.
+## Card Rules, Text, and Art Direction
+- **Ability text:** omit stats that do not change. For example, a +0 attack/+1 health bonus should be described simply as `+1 health`, including in detailed help text. Call (`Chamado`) summaries and texts must always start with a capital letter (e.g., `Invoca Árion 2/1`, `Summon Arion 2/1`).
+- **Terminology:** use "faction" in UI and `Faction`/`faction` in code. Antimagic uses `antimagic`. Displayed name for `swift` is Charge (Portuguese: *Disparada*).
+- **Immune targets for entry effects and spells:** allow the player to select immune creatures as possible "wrong" targets; the effect does not apply, the AI must avoid/penalize immune targets when scoring, and floating **`Immune`** (Portuguese: *Imune*) text should rise over the target card.
+- **Auto-selecting Arcane / Necrotic Shot:** when the player selects a creature with `magic_damage` or `necrotic_damage`, if its current physical attack (`physical_attack(unit)`) is strictly higher than the shot damage (including `magic_bonus`) and the creature can attack physically (not a Wall and not Rooted), default to physical attack instead of automatically activating magic mode.
+- **Slow keyword:** if a creature with `slow` would gain `first_strike` (Initiative) or `first_counter` (Readiness), it does not gain the new keyword and loses `slow` instead. Use `DuelMatch.apply_combat_keyword`.
+- **Adventure healers at full health:** across all current and future adventures, when the player enters a `healer` node (outside `preparation`) at full castle life, the heal option is replaced with increasing max castle life by **10% (minimum +1)** for **25% of current gold (minimum 2 gold)**, plus an option to continue without paying.
+- **Adventure elite vs. normal combat branches:** when an adventure stage offers a normal combat alongside an elite combat, the elite encounter should generally use **1 combat tier above** the normal duel (stronger deck/life ramp) and start with **+1 extra maximum mana**.
+- **Necrotic damage:** restores Undead up to maximum health, ignores Artifacts, and damages all other types. Use the shared `apply_necrotic_damage` helper; this restoration is not ordinary Heal, does not cleanse Poison/Bleeding, and does not trigger Devotion. Amplify increases necrotic energy; Antimagic blocks damage to the living, and spell immunity prevents the effect.
+- **`CardData`:** keep `cost`, `attack`, and `health` first in that order; keep remaining exported properties alphabetical. Creatures have a single creature type; Dark Pact has been removed.
+- **Balance:** Village (`VILLAGER`) and Wastes (`WASTES`) are complementary support factions. Their cards should generally be slightly less efficient than main-faction cards of comparable cost, providing utility and coverage without replacing main-faction identities. Evaluate stats, cost, abilities, and synergies holistically rather than applying flat global nerfs.
+- **Art direction:** painterly high-fantasy card-game illustration (similar to *Hearthstone* / *Magic: The Gathering*) with crisp focal silhouettes, rich surface textures, expressive characters, and atmospheric lighting matched to each faction's identity (warm daylight and golden tones for Village/Luminaries, dramatic shadows and necrotic greens/violets for Necropolis, arid amber dust for Wastes, lush emerald tones for Wilds, etc.). No embedded text, card borders, frames, or watermarks.
+- For future illustrations of adult women, use a slightly more sensual design (especially in armor styling) while keeping a fantasy tone and no explicit nudity. Never apply this guidance to minors or childlike characters.
+- For new card art, leave roughly the top 7% of the frame relatively open for the card title and mana cost (using *Generous Peasant* as reference); avoid covering the face or key focal details. Keep that top area a smooth, continuous part of the scene with no flat bands, rectangles, or hard horizontal splits.

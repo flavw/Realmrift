@@ -4,7 +4,7 @@
 [resource]
 script=ExtResource("1")
 title="Zombie"
-lore="One more turn. One more round."
+lore="He stumbled out of the ivy-covered tomb reaching into the morning light, like someone waking from far too long a nap."
 cost=2
 attack=2
 health=2

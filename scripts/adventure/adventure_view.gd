@@ -220,7 +220,9 @@ func render() -> void:
 			text(GameLocale.text("Choose a power for this expedition."),22,choices)
 			if run.options.is_empty():run.options=run.power_options()
 			for p in run.options:
-				var power_button:=action(GameLocale.text(State.POWERS[p].name)+"\n"+GameLocale.text(State.POWERS[p].description),pick_power.bind(p),"",choices)
+				var cat: String = String(State.POWER_CATEGORIES.get(p, "combat"))
+				var cat_label: String = GameLocale.text(String(State.POWER_CATEGORY_LABELS.get(cat, "Combat")))
+				var power_button:=action("%s  [%s]\n%s" % [GameLocale.text(State.POWERS[p].name), cat_label, GameLocale.text(State.POWERS[p].description)],pick_power.bind(p),"",choices)
 				power_button.custom_minimum_size.y=96
 				power_button.name="AdventurePower_"+p
 				power_button.icon=preload("res://scripts/ui/card_skin.gd").texture(State.POWER_ICONS[p]);power_button.expand_icon=true;power_button.add_theme_constant_override("icon_max_width",38)
@@ -244,7 +246,8 @@ func render() -> void:
 			text(GameLocale.text("A battle is in progress on this route."))
 			action(GameLocale.text("Resume battle"),resume_encounter)
 		"healer":
-			var choices:=illustrated_encounter("res://assets/ui/adventure-wastes-healer.webp",GameLocale.text("Safira of the Oasis"),GameLocale.text("The sphinx grinds herbs beside the water.")) if run.is_wastes() else illustrated_encounter("res://assets/ui/adventure-healer.webp",GameLocale.text("Healer"),GameLocale.text("In the shade of her tent, the healer tends to the wounded."))
+			var healer_info: Dictionary=run.expedition_healer(run.step)
+			var choices:=illustrated_encounter(healer_info.art,healer_info.name,healer_info.description)
 			text(GameLocale.text("Current life: %d/%d") % [run.current_life,run.max_life()],22,choices)
 			if run.preparation_active:
 				action(GameLocale.text("Restore all life · free"),heal_at_node.bind(false),"hud-life",choices)
@@ -688,7 +691,7 @@ func pick_power(p: String) -> void:
 	var previous_max: int=run.max_life()
 	run.powers.append(p);run.options.clear()
 	run.heal(run.max_life()-previous_max)
-	if run.phase=="midpower":run.phase="upgrade"
+	if run.phase=="midpower":run.advance()
 	else:run.phase="map"
 	render()
 func open_midpower() -> void:run.phase="midpower";run.options.clear();render()
@@ -755,9 +758,21 @@ func equip(key: String) -> void:
 		render()
 func open_shop() -> void:
 	run.generate_shop();render()
+func play_market_buy_sound() -> void:
+	var stream: AudioStream = load("res://assets/audio/market_buy.ogg") as AudioStream
+	if stream == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = -3.0
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
 func purchase(key: String) -> void:
 	if run.phase!="shop" or key not in run.options:return
 	if run.buy_card(key,run.market_price(key)):
+		play_market_buy_sound()
 		run.options.erase(key)
 		flight_target_key=run.deck.back()
 		refresh_market()
@@ -1086,6 +1101,7 @@ func play_victory_sound() -> void:
 
 func purchase_premium(key: String) -> void:
 	if run.buy_premium_card(key):
+		play_market_buy_sound()
 		flight_target_key=run.deck.back()
 		refresh_market()
 
@@ -1269,7 +1285,7 @@ func market_display() -> void:
 	portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	introduction.add_child(portrait)
-	enable_art_preview(portrait,"%s · %s" % [GameLocale.text(merchant.name),GameLocale.text(merchant.location)])
+	enable_art_preview(portrait,GameLocale.text(merchant.get("caption","%s · %s" % [GameLocale.text(merchant.name),GameLocale.text(merchant.location)])))
 	var greeting:=Label.new()
 	greeting.text=GameLocale.text(merchant.greeting)
 	greeting.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

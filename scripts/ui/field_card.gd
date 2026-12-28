@@ -220,7 +220,7 @@ func refresh_ability_icons(attack: int, health: int) -> void:
   icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
   badge.add_child(icon)
   var value=entry.get("value","")
-  if entry.badge=="Vigor":value=maxi(attack,health)
+  if entry.badge=="Vigor":value=maxi(0,health)
   var number:=Label.new()
   number.name="Value"
   number.text=str(value)

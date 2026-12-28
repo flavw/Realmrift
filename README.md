@@ -205,7 +205,7 @@ A ponte oferece pagar todo o ouro e curar 10% do máximo (arredondado para cima)
 
 Baús têm 50% de chance de revelar um Mímico Devorador; nos demais casos, dividem igualmente a chance entre item e 1d6 ouro. O resultado é resolvido uma única vez. O mímico tem 1 de ataque, 14 de vida, Fúria 1 e Armadura 1, sem Regeneração ou Bloqueio. Ele aparece maior no centro do campo, sem castelo inimigo, com a condição de vitória escrita na tela. Ataques automáticos do jogador apontam para ele. Sua mana começa em zero no primeiro turno dele e cresce até três, com três espaços na barra. Sua mão fixa contém três Raízes Enredantes e dois Clamores da Ruína. O adversário não compra cartas e não sofre fadiga nesse encontro. A criatura deve ser derrotada: destruir o castelo inimigo não vence a luta; o jogador ainda perde se sua própria vida chegar a zero. Vencer o mímico concede a recompensa normal e +3 ouro e um item extras: 4 ouro no total, uma carta e um aprimoramento garantido (mais o bônus de Tesouro de Guerra, se houver).
 
-O mapa abre até quatro rotas em algumas etapas e volta a duas entre as seções finais. Somente nodos ligados ao caminho anterior podem ser escolhidos. As artes novas e seus prompts ficam em `assets/ui/adventure-chest.webp`, `assets/art/adventure-mimic.webp` e `docs/art-prompts/adventure-chest-mimic.md`.
+O mapa abre até quatro rotas em algumas etapas e volta a duas entre as seções finais. Somente nodos ligados ao caminho anterior podem ser escolhidos. As artes novas e seus prompts ficam em `assets/ui/adventure-chest.webp`, `assets/art/adventure_mimic.webp` e `docs/art-prompts/adventure-chest-mimic.md`.
 
 
 

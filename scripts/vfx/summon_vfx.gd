@@ -35,7 +35,7 @@ static func animate_generous_peasant_apples(host: Node, action: Dictionary, snap
 	var origin: Vector2 = source.get_global_rect().get_center()
 	var atk_b: int = int(action.get("buff_attack", 0))
 	var hp_b: int = int(action.get("buff_health", 0))
-	var text_b: String = ("+%d/+%d" % [atk_b, hp_b]) if atk_b > 0 and hp_b > 0 else (("+%d health" % hp_b) if hp_b > 0 else ("+%d attack" % atk_b))
+	var text_b: String = ("+%d/+%d" % [atk_b, hp_b]) if atk_b > 0 and hp_b > 0 else ((GameLocale.text("+%d health") % hp_b) if hp_b > 0 else (GameLocale.text("+%d attack") % atk_b))
 	var flights: Array[Tween] = []
 	for idx in range(targets.size()):
 		var target: Control = snapshot[side].get(targets[idx])
@@ -64,7 +64,7 @@ static func animate_generous_peasant_apples(host: Node, action: Dictionary, snap
 			host.play_sound("apple_toss")
 			if is_instance_valid(target):
 				host.status_effect("apple_pop", target)
-				host.float_result(target, GameLocale.text(text_b), Color("a8f08c"))
+				host.float_result(target, text_b, Color("a8f08c"))
 		)
 		flights.append(tween)
 	if not flights.is_empty():

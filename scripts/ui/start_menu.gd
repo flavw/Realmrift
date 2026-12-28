@@ -20,6 +20,8 @@ var options_dialog: AcceptDialog
 var play_button: Button
 var menu_ui: Control
 var credits_dialog: AcceptDialog
+var extras_dialog: AcceptDialog
+var lore_dialog: Control
 var deck_selector: AcceptDialog
 var enemy_deck_picker: OptionButton
 
@@ -144,7 +146,7 @@ func build_menu() -> void:
  var utilities:=HBoxContainer.new()
  utilities.add_theme_constant_override("separation",12)
  left.add_child(utilities)
- for entry in [[GameLocale.text("Options"),show_options,"menu-rules"],[GameLocale.text("Credits"),show_credits,"menu-credits"]]:
+ for entry in [[GameLocale.text("Options"),show_options,"menu-rules"],[GameLocale.text("Extras"),show_extras,"menu-credits"]]:
   var button:=menu_button(entry[0],entry[1],entry[2])
   button.custom_minimum_size=Vector2(0,54)
   button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -162,29 +164,27 @@ func build_menu() -> void:
  play_button.grab_focus()
 
 func add_adventure_banner(button: Button) -> void:
+ var adv_state=preload("res://scripts/adventure/adventure_state.gd")
+ var adv_save=preload("res://scripts/adventure/adventure_save.gd")
+ var adv_id: String=adv_state.current.adventure_id if adv_state.current!=null else adv_save.last_adventure_id()
+ if not adv_state.ADVENTURES.has(adv_id):adv_id=adv_state.DEFAULT_ADVENTURE
  var art:=TextureRect.new()
- art.texture=preload("res://assets/ui/adventure-opening.webp")
+ art.name="AdventureBannerArt"
+ art.texture=load(String(adv_state.ADVENTURES[adv_id].art))
  art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
  art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
  art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ var fade:=ShaderMaterial.new()
+ fade.shader=preload("res://scripts/shaders/horizontal_fade.gdshader")
+ fade.set_shader_parameter("fade_start",0.0)
+ fade.set_shader_parameter("fade_end",0.52)
+ art.material=fade
  button.add_child(art)
  art.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
- art.offset_left=-226
+ art.offset_left=-290
  art.offset_right=-2
  art.offset_top=2
  art.offset_bottom=-2
- var shade:=TextureRect.new()
- var gradient:=Gradient.new()
- gradient.offsets=PackedFloat32Array([0.0,0.45,1.0])
- gradient.colors=PackedColorArray([Color("1a2d30"),Color(0.10,0.18,0.19,0.18),Color.TRANSPARENT])
- var texture:=GradientTexture2D.new()
- texture.gradient=gradient
- texture.fill_to=Vector2.RIGHT
- shade.texture=texture
- shade.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
- shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
- art.add_child(shade)
- shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func menu_style(fill: Color,border: Color) -> StyleBoxFlat:
  var style:=StyleBoxFlat.new()
@@ -367,13 +367,52 @@ func show_options() -> void:
  options_dialog.popup_centered(Vector2i(620,510))
 
 func refresh_language() -> void:
- for dialog in [rules_dialog,credits_dialog]:
+ for dialog in [rules_dialog,credits_dialog,extras_dialog,lore_dialog]:
   if is_instance_valid(dialog):
    remove_child(dialog)
    dialog.queue_free()
  rules_dialog=null
  credits_dialog=null
+ extras_dialog=null
+ lore_dialog=null
  build_menu()
+
+func show_extras() -> void:
+ if not is_instance_valid(extras_dialog):
+  extras_dialog=AcceptDialog.new()
+  extras_dialog.name="ExtrasDialog"
+  extras_dialog.title=GameLocale.text("Extras — Realmrift")
+  extras_dialog.ok_button_text=GameLocale.text("Close")
+  var box:=VBoxContainer.new()
+  box.custom_minimum_size=Vector2(420,170)
+  box.add_theme_constant_override("separation",14)
+  extras_dialog.add_child(box)
+  var intro:=Label.new()
+  intro.text=GameLocale.text("Explore the world story, factions, and credits.")
+  intro.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+  intro.modulate=Color("c5d6e6")
+  box.add_child(intro)
+  var lore_btn:=Button.new()
+  lore_btn.name="ExtrasLore"
+  lore_btn.text=GameLocale.text("World Lore")
+  lore_btn.custom_minimum_size.y=52
+  UiTheme.primary(lore_btn)
+  lore_btn.pressed.connect(func():extras_dialog.hide();show_lore())
+  box.add_child(lore_btn)
+  var cred_btn:=Button.new()
+  cred_btn.name="ExtrasCredits"
+  cred_btn.text=GameLocale.text("Credits")
+  cred_btn.custom_minimum_size.y=50
+  cred_btn.pressed.connect(func():extras_dialog.hide();show_credits())
+  box.add_child(cred_btn)
+  add_child(extras_dialog)
+ extras_dialog.popup_centered(Vector2i(480,250))
+
+func show_lore() -> void:
+ if not is_instance_valid(lore_dialog):
+  lore_dialog=load("res://scripts/ui/lore_dialog.gd").new()
+  add_child(lore_dialog)
+ lore_dialog.open()
 
 func show_rules() -> void:
  if not is_instance_valid(rules_dialog):

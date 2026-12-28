@@ -62,6 +62,15 @@ static func restore_fields(object: Object,values: Dictionary) -> void:
   if existing is Array and values[key] is Array:existing.assign(values[key]);object.set(key,existing)
   else:object.set(key,values[key])
 
+static func last_adventure_id() -> String:
+ if not FileAccess.file_exists(path):return "village_to_rift"
+ var file:=FileAccess.open(path,FileAccess.READ)
+ if file==null:return "village_to_rift"
+ var data=preload("res://scripts/core/save_schema.gd").normalize(file.get_var(false));file.close()
+ if data is Dictionary and data.get("version",0)==1:
+  return String(data.get("adventure","village_to_rift"))
+ return "village_to_rift"
+
 static func load_run(profile=null):
  last_error=""
  if not FileAccess.file_exists(path):return null

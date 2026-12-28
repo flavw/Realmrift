@@ -170,7 +170,12 @@ func build_ability_rows() -> void:
   holder.remove_child(child)
   child.queue_free()
  holder.size.x=rules_width
- for entry in view_entries():
+ var entries := view_entries()
+ if entries.is_empty():
+  if is_instance_valid(hint_panel):
+   hint_panel.hide()
+  return
+ for entry in entries:
   if entry.get("runtime",false):continue
   var row := HBoxContainer.new()
   row.alignment = BoxContainer.ALIGNMENT_CENTER if card_data.card_type==CardData.CardType.SPELL else BoxContainer.ALIGNMENT_BEGIN
@@ -338,6 +343,10 @@ func _process(_delta: float) -> void:
   hover_started_at = Time.get_ticks_msec()
  if Time.get_ticks_msec() - hover_started_at < int(HOVER_DELAY*1000):
   return
+ if view_entries().is_empty():
+  if is_instance_valid(hint_panel):
+   hint_panel.hide()
+  return
  ensure_hint()
  hint_panel.show()
  position_hint()
@@ -364,7 +373,12 @@ func update_hint_contents() -> void:
  for child in hint_body.get_children():
   hint_body.remove_child(child)
   child.queue_free()
- for entry in view_entries():
+ var entries := view_entries()
+ if entries.is_empty():
+  if is_instance_valid(hint_panel):
+   hint_panel.hide()
+  return
+ for entry in entries:
   var heading := Label.new()
   heading.text = entry.name
   heading.add_theme_font_size_override("font_size", 18)
@@ -447,9 +461,8 @@ func view_entries() -> Array[Dictionary]:
  for entry in entries:
   if card_data.collective and ability_context.get("on_board",false) and entry.name not in [GameLocale.text("Crowd"),GameLocale.text("Legendary")]:entry["runtime"]=true
   if entry.name=="Vigor":
-   var attack := card_data.attack if current_attack<0 else current_attack
    var health := card_data.health if current_health<0 else current_health
-   entry.description += GameLocale.text("\nCurrent physical power (attack and defense): %d.") % maxi(attack,health)
+   entry.description += GameLocale.text("\nCurrent physical power (attack and defense): %d.") % maxi(0,health)
  if int(ability_context.get("turn_attack",0))>0:
   entries.append({"name":GameLocale.text("Temporary bonus"),"icon":"fury-icon","runtime":true,"description":GameLocale.text("Gains +%d attack until end of turn.") % int(ability_context.turn_attack)})
  if ability_context.get("turn_flying",false) and not card_data.flying:
@@ -460,6 +473,13 @@ func view_entries() -> Array[Dictionary]:
   entries.append({"name":GameLocale.text("Temporary Reckless"),"icon":"impulsive-icon","runtime":true,"description":GameLocale.text("Until end of turn, attacks automatically at the end of your turn if able.")})
  if ability_context.get("turn_swift",false) and not card_data.swift:
   entries.append({"name":GameLocale.text("Temporary Charge"),"icon":"swift-icon","runtime":true,"description":GameLocale.text("Can attack on the turn it was summoned if it has not acted. Does not grant another action.")})
+ if int(ability_context.get("iron_discipline_bonus",0))>0:
+  var id_atk: int=int(ability_context.iron_discipline_bonus)
+  entries.append({"name":GameLocale.text("Iron Discipline +%d") % id_atk,"icon":"vigor-icon","runtime":true,"description":GameLocale.text("Gained +%d permanent attack from the Iron Discipline adventure power.") % id_atk})
+ if int(ability_context.get("weaken_turns",0))>0:
+  var wk_atk: int=int(ability_context.get("weaken_attack",0))
+  var wk_turns: int=int(ability_context.get("weaken_turns",0))
+  entries.append({"name":GameLocale.text("Ray of Enfeeblement −%d (%d turns)") % [wk_atk, wk_turns],"icon":"necrotic-icon","runtime":true,"description":GameLocale.text("Attack reduced by −%d (minimum 0) for %d remaining turn(s) of its controller.") % [wk_atk, wk_turns]})
  if ability_context.get("farm_blessing",false):entries.append({"name":GameLocale.text("Farm blessing"),"description":GameLocale.text("+1 current and maximum health in every remaining battle. Large gift to the Generous Villager.") if ability_context.get("farm_blessing_persistent",false) else GameLocale.text("+1 current and maximum health for this battle. Gift to the Generous Villager."),"runtime":true})
  entries.append_array(preload("res://scripts/adventure/adventure_items.gd").entries(card_data))
  return entries

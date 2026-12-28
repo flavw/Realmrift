@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/crypt_zombie_female.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 2
+attack = 2
+health = 2
+ability_text = ""
+artwork = ExtResource("2")
+artwork_focus = Vector2(0.5, 0.34)
+collectible = false
+creature_type = 4
+faction = 7
+field_artwork_focus = Vector2(0.5, 0.24)
+lore = "She left the grave still brushing sand from her cloak—and looking for the one who woke her."
+title = "Zombie"

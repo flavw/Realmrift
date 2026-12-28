@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://clpdf8fvlps2t"
-path="res://.godot/imported/zombie_helper_dread.webp-14bd15a983307757faf291d48de3444e.ctex"
+uid="uid://bfk2wjoieny24"
+path="res://.godot/imported/arrow-shot-icon.svg-5e27af3f6d755a812ffd7d7d1f1fd31d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/zombie_helper_dread.webp"
-dest_files=["res://.godot/imported/zombie_helper_dread.webp-14bd15a983307757faf291d48de3444e.ctex"]
+source_file="res://assets/ui/arrow-shot-icon.svg"
+dest_files=["res://.godot/imported/arrow-shot-icon.svg-5e27af3f6d755a812ffd7d7d1f1fd31d.ctex"]
 
 [params]
 
@@ -41,3 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

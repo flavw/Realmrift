@@ -23,8 +23,23 @@ const POWERS = {
  "draw_attack": {"name":"Inspiração", "description":"Ao comprar uma carta, suas criaturas recebem +1 de ataque até o fim do turno."},
  "starting_life": {"name":"Fortaleza", "description":"+5 de vida inicial em cada duelo."},
  "combat_gold": {"name":"Tesouro de guerra", "description":"+1 de ouro após cada vitória."},
+ "spells_cost_less": {"name":"Feitiçaria ágil", "description":"Suas magias custam 1 de mana a menos (mínimo 1)."},
+ "mana_flow": {"name":"Fluxo de mana", "description":"Você e o oponente começam cada combate com +1 de mana máxima (máximo 10)."},
+ "first_summon_swift": {"name":"Investida de vanguarda", "description":"A primeira criatura que você jogar da mão em cada combate entra com Disparada."},
+ "turn_buff_weakest": {"name":"Disciplina de ferro", "description":"No início de cada turno seu, sua criatura aliada mais fraca ganha +1 de ataque permanente."},
+ "spell_castle_heal": {"name":"Essência vital", "description":"Sempre que você lançar uma magia, seu castelo recupera 1 de vida (até a vida máxima)."},
 }
-const POWER_ICONS={"all_trample":"trample-icon","first_three_keywords":"aura-icon","bonus_spell":"necrotic-icon","starting_allies":"collective-icon","castle_armor":"armor-icon","battle_hardened":"vigor-icon","extra_draw":"draw-icon","first_mana":"ability-mana-diamond","draw_attack":"fury-icon","starting_life":"devotion-icon","combat_gold":"adventure-gold-icon"}
+const POWER_ICONS={"all_trample":"trample-icon","first_three_keywords":"aura-icon","bonus_spell":"necrotic-icon","starting_allies":"collective-icon","castle_armor":"armor-icon","battle_hardened":"vigor-icon","extra_draw":"draw-icon","first_mana":"ability-mana-diamond","draw_attack":"fury-icon","starting_life":"devotion-icon","combat_gold":"adventure-gold-icon","spells_cost_less":"arcane-icon","mana_flow":"ability-mana-diamond","first_summon_swift":"swift-icon","turn_buff_weakest":"vigor-icon","spell_castle_heal":"heal-icon"}
+const POWER_CATEGORIES={
+ "all_trample":"combat","first_three_keywords":"combat","bonus_spell":"combat",
+ "starting_allies":"combat","draw_attack":"combat","first_summon_swift":"combat",
+ "turn_buff_weakest":"combat",
+ "castle_armor":"survival","battle_hardened":"survival","starting_life":"survival",
+ "spell_castle_heal":"survival",
+ "combat_gold":"economy","extra_draw":"economy","first_mana":"economy",
+ "mana_flow":"economy","spells_cost_less":"economy",
+}
+const POWER_CATEGORY_LABELS={"combat":"Combat","survival":"Survival","economy":"Economy"}
 const Items=preload("res://scripts/adventure/adventure_items.gd")
 const DECK_RULES="Você começa com 15 cartas. Durante a aventura, seu deck pode ultrapassar 22 cartas e ter mais de 2 cópias de cada carta. Você pode recrutar aliados de qualquer facção."
 const INTRO_TEXT="Uma fenda se abriu além das montanhas, e uma sombra alada passou a cobrir as ruínas da velha estrada. Na Vila do Vale, as caravanas deixaram de chegar e os campos já não parecem tão seguros. Você possui um dom raro: consegue reunir aliados de qualquer facção, mesmo entre povos que normalmente jamais lutariam juntos. O povo da vila deposita suas esperanças nessa união. Ao amanhecer, você parte pelos caminhos entre fazendas, pontes e bosques, reunindo companheiros e recursos para uma jornada que os guardas da vila não podem enfrentar sozinhos. Nas ruínas além dos últimos refúgios, o Dragão Negro guarda a fenda. Derrotá-lo é a única maneira de devolver a paz ao vale — mas cada escolha na estrada poderá decidir quem chegará vivo até lá."
@@ -104,8 +119,8 @@ const PRIMARY_FACTIONS=[
 ]
 const STARTING_FACTIONS=PRIMARY_FACTIONS+[CardData.Faction.VILLAGER,CardData.Faction.WASTES]
 const MERCHANTS=[
- {"name":"Elara da Ponte","location":"Entreposto da margem","art":"res://assets/ui/adventure-merchant-elara.webp","greeting":"A estrada é longa. Escolha bons aliados antes de partir."},
- {"name":"Orun, o Peregrino","location":"Entreposto das ruínas","art":"res://assets/ui/adventure-merchant-orun.webp","greeting":"Reuni estas ofertas entre as ruínas. As melhores peças chegam até aqui por pouco."},
+ {"name":"Elara da Ponte","location":"Entreposto da margem","art":"res://assets/ui/adventure-merchant-elara.webp","greeting":"A estrada é longa. Escolha bons aliados antes de partir.","caption":"Beside the stone bridge below the citadel, Elara lays out lavender, warm bread, fine cloth, and road tonics with an easy smile.","crop":Vector2(0.34,0.51),"focus":Vector2(0.50,0.33)},
+ {"name":"Orun, o Peregrino","location":"Entreposto das ruínas","art":"res://assets/ui/adventure-merchant-orun.webp","greeting":"Reuni estas ofertas entre as ruínas. As melhores peças chegam até aqui por pouco.","caption":"Beneath misty arches leading toward the jagged peaks, Orun trades scarred helms, violet crystal, and maps older than the ruins.","crop":Vector2(0.34,0.51),"focus":Vector2(0.50,0.33)},
 ]
 var event_claimed := false
 var sandstorm_turns := 0
@@ -192,8 +207,15 @@ func reroll_draft() -> bool:
 func power_options() -> Array:
  var available := []
  for key in POWERS:
-  if key not in powers and not (preparation_active and key=="combat_gold"):available.append(key)
- return shuffled(available).slice(0,3)
+  if key not in powers and not (key == "combat_gold" and (phase != "power" or preparation_active)):available.append(key)
+ var combat_pool: Array = shuffled(available.filter(func(k): return POWER_CATEGORIES.get(k, "combat") == "combat"))
+ var result: Array = []
+ if not combat_pool.is_empty():
+  result.append(combat_pool[0])
+ for key in shuffled(available):
+  if result.size() >= 3: break
+  if key not in result: result.append(key)
+ return shuffled(result)
 
 func reward_factions(opponent: int) -> Array:
  var initial: int=faction if Match.complement_for(faction)>=0 else opponent if Match.complement_for(opponent)>=0 else CardData.Faction.WARRIOR
@@ -224,7 +246,7 @@ func reward_options(enemy_faction: int,excluded: Array = []) -> Array:
 func rerollable_powers() -> Array:
  var result: Array=[]
  for key in POWERS:
-  if key not in powers and not (preparation_active and key=="combat_gold"):result.append(key)
+  if key not in powers and not (key == "combat_gold" and (phase != "power" or preparation_active)):result.append(key)
  return result
 
 func item_creatures() -> Array:
@@ -304,7 +326,7 @@ var enemy_faction := 0
 var in_combat := false
 const STAGES = ["combat","combat","event","healer","combat","power_event","combat","fortune","healer","combat","combat","preparation","boss"]
 const WOODED_ROUTES := {1:[0],4:[0,1],5:[2],6:[0,1],7:[0],9:[1]}
-const WASTES_STAGES=["combat","treasure","combat","healer","raiders","shop","combat","power_event","chinjorin","combat","shop","combat","combat","preparation","boss"]
+const WASTES_STAGES=["combat","treasure","combat","healer","raiders","shop","combat","power_event","chinjorin","healer","combat","shop","combat","combat","preparation","boss"]
 const WASTES_SALVAGE_RECRUITS=["wastes_caravan_guide","wastes_rescuer","wastes_spineback"]
 const WASTES_SALVAGE_GOLD := 3
 const WASTES_RAIDERS_STEP := 4
@@ -345,13 +367,13 @@ func rules() -> Dictionary:
 
 func enemy_castle_life() -> int:
  if encounter=="fortune_ambush":return 16
- if encounter=="wastes_raiders":return 16
- if encounter=="wastes_elite":return 20
+ if encounter=="wastes_raiders":return 20
+ if encounter=="wastes_elite":return 18
  var duel_index:=0
  var route:=stages()
  for at in range(mini(step,route.size())):
   if route[at]=="combat":duel_index+=1
- return [12,15,17,18,19,20][mini(duel_index,5)]
+ return [10,12,14,16,18,20,22][mini(duel_index,6)]
 
 func finish_combat(won: bool, remaining_life: int = -1, stolen_gold: int = 0) -> void:
  in_combat=false
@@ -473,18 +495,29 @@ func enemy_deck_for(f: int, at: int) -> Array:
  var meta:=Match.default_deck(style)
  var route:=stages()
  var duel_number: int=route.slice(0,mini(at+1,route.size())).count("combat")
- if duel_number>=5:return meta
- # Early opponents have short, low-impact lists; later tiers gain meta synergies.
+ if duel_number>=6:return meta
+ # Smooth ramp: combat 1 (2 meta, cost 2-3) through combat 5 (16 meta, cost 2-5), full meta deck at 6+.
  var pool: Array=[]
+ var fallback_pool: Array=[]
  for key in Match.CARD_DATA:
   var c=Match.CARD_DATA[key]
   if not c.collectible or not Match.faction_allowed(f,c.faction) or c.neutral_deck_only:continue
-  if c.card_type==CardData.CardType.CREATURE and c.cost<=3 and c.attack<=3 and c.health<=4:pool.append(key)
+  if c.card_type!=CardData.CardType.CREATURE:continue
+  if duel_number<=1:
+   if c.cost in [2,3]:pool.append(key)
+   elif c.cost<=4:fallback_pool.append(key)
+  elif duel_number<=4:
+   if c.cost in [2,3,4]:pool.append(key)
+   elif c.cost<=4:fallback_pool.append(key)
+  else:
+   if c.cost in [2,3,4,5]:pool.append(key)
+   elif c.cost<=5:fallback_pool.append(key)
  pool=shuffled(pool)
- pool.sort_custom(func(a,b):return Match.CARD_DATA[a].cost<Match.CARD_DATA[b].cost)
+ if duel_number>2:
+  pool.sort_custom(func(a,b):return Match.CARD_DATA[a].cost<Match.CARD_DATA[b].cost)
  var result: Array=[]
- var target: int=15 if duel_number<=2 else 18 if duel_number<=3 else 20
- var meta_count: int=0 if duel_number<=2 else 6 if duel_number<=3 else 12
+ var target: int=[15,16,17,19,20][mini(maxi(duel_number,1),5)-1]
+ var meta_count: int=[2,5,8,12,16][mini(maxi(duel_number,1),5)-1]
  for key in meta:
   if result.size()>=meta_count:break
   if result.count(key)<Match.copy_limit(key):result.append(key)
@@ -492,6 +525,9 @@ func enemy_deck_for(f: int, at: int) -> Array:
   for key in pool:
    if result.size()>=target:break
    if result.count(key)<Match.copy_limit(key):result.append(key)
+ for key in shuffled(fallback_pool):
+  if result.size()>=target:break
+  if result.count(key)<Match.copy_limit(key):result.append(key)
  for key in meta:
   if result.size()>=target:break
   if result.count(key)<Match.copy_limit(key):result.append(key)
@@ -937,9 +973,30 @@ func build_wastes_routes() -> void:
        portrait=key
        break
     row.append({"kind":"combat","faction":opponent,"deck":cards,"portrait":portrait})
-    if duel_index==2:
+    if duel_index==1:
+     var used_in_wastes: Array=[CardData.Faction.RUIN,CardData.Faction.NECROPOLIS,CardData.Faction.LADINO,CardData.Faction.WASTES]
+     var other_factions: Array=PRIMARY_FACTIONS.filter(func(f):return f not in used_in_wastes)
+     var alt_faction: int=shuffled(other_factions)[0]
+     var alt_cards:=enemy_deck_for(alt_faction,at)
+     var alt_portrait: String=""
+     for key in alt_cards:
+      var card: CardData=Match.CARD_DATA[key]
+      if card.faction==alt_faction and card.card_type==CardData.CardType.CREATURE:
+       alt_portrait=key
+       break
+     if alt_portrait.is_empty():alt_portrait=alt_cards[0]
+     row.append({"kind":"combat","faction":alt_faction,"deck":alt_cards,"portrait":alt_portrait})
+    elif duel_index==2:
      row[0].title="Patrulha das Dunas"
-     var elite:=enemy_deck_for(CardData.Faction.NECROPOLIS,WASTES_STAGES.rfind("combat"))
+     var fourth_combat_at: int=WASTES_STAGES.rfind("combat")
+     var seen_combats:=0
+     for s_idx in range(WASTES_STAGES.size()):
+      if WASTES_STAGES[s_idx]=="combat":
+       seen_combats+=1
+       if seen_combats==4:
+        fourth_combat_at=s_idx
+        break
+     var elite:=enemy_deck_for(CardData.Faction.NECROPOLIS,fourth_combat_at)
      var recruit:=elite.find("wastes_bat")
      if recruit>=0:elite[recruit]="wastes_anubite_stalker"
      row.append({"kind":"combat","faction":CardData.Faction.NECROPOLIS,"deck":elite,"portrait":"rotting_guardian","title":"Guarda das Ruínas · elite","encounter":"wastes_elite"})
@@ -971,7 +1028,7 @@ func linked(at: int, source: int, target: int) -> bool:
  var a: int=route_rows[at].size();var b: int=route_rows[at+1].size()
  if source<0 or source>=a or target<0 or target>=b:return false
  if is_wastes():
-  if at==6 and route_rows[at+1].size()>=2:
+  if at in [1,6] and route_rows[at+1].size()>=2:
    return source==target
   return true
  if route_rows[at][source].kind=="spell_clearing":return false
@@ -1099,8 +1156,20 @@ static func merchant_at(at: int) -> Dictionary:
  return MERCHANTS[0 if at<=FIRST_MERCHANT_STEP else 1]
 
 func expedition_merchant(at: int) -> Dictionary:
- if is_wastes():return {"name":GameLocale.text("Kharim of the Dunes"),"location":GameLocale.text("Wastes Caravan"),"art":"res://assets/ui/adventure-wastes-merchant.webp","greeting":GameLocale.text("Buy now. The next storm waits for no one.")}
+ if is_wastes():
+  if at > FIRST_MERCHANT_STEP:
+   return {"name":GameLocale.text("Lin, Oasis Merchant"),"location":GameLocale.text("Oasis Bazaar"),"art":"res://assets/ui/adventure-wastes-merchant-2.webp","greeting":GameLocale.text("See my sister Mei at the red bowl? Don't fall for her dice bets—stick to honest relics here."),"caption":GameLocale.text("Leaning beneath striped shade above the oasis water, Lin trades maps, saffron, and bright gems—always balanced on honest brass scales."),"crop":Vector2(0.281,0.50),"focus":Vector2(0.49,0.30)}
+  return {"name":GameLocale.text("Kharim of the Dunes"),"location":GameLocale.text("Wastes Caravan"),"art":"res://assets/ui/adventure-wastes-merchant.webp","greeting":GameLocale.text("Buy now. The next storm waits for no one."),"caption":GameLocale.text("Draped in amber beads and crimson silk, Kharim weighs every coin twice on his brass scale while caravans pass through the canyon arches."),"crop":Vector2(0.375,0.50),"focus":Vector2(0.50,0.30)}
  return merchant_at(at)
+
+func expedition_healer(at: int) -> Dictionary:
+ if is_wastes():
+  if at > FIRST_MERCHANT_STEP:
+   return {"name":GameLocale.text("Nadia of the Spring"),"art":"res://assets/ui/adventure-wastes-healer-2.webp","description":GameLocale.text("In the sunlit archway above the oasis, she offers glowing turquoise water from her brass basin. 'I hope you kept your coin safe at the Chinjorin table. Ahead, Nadir's dead guard the sunken gates—let this water steady your heart.'"),"crop":Vector2(0.32,0.48),"focus":Vector2(0.35,0.28)}
+  return {"name":GameLocale.text("Safira of the Oasis"),"art":"res://assets/ui/adventure-wastes-healer.webp","description":GameLocale.text("The sphinx grinds desert herbs beside the cool spring. 'Drink deeply, traveler. Beyond these palms, raiders prowl the pass—and blinding sandstorms swallow careless caravans.'"),"crop":Vector2(0.36,0.46),"focus":Vector2(0.57,0.23)}
+ if at > FIRST_MERCHANT_STEP:
+  return {"name":GameLocale.text("Healer"),"art":"res://assets/ui/adventure-healer.webp","description":GameLocale.text("Warm herbs steep beside her lantern as the mountain winds rise. 'You have come far from Dawnvale. Keep your steel close—the Black Dragon's scorched cliffs lie just beyond the next ridges.'"),"crop":Vector2.ONE,"focus":Vector2(0.5,0.5)}
+ return {"name":GameLocale.text("Healer"),"art":"res://assets/ui/adventure-healer.webp","description":GameLocale.text("In the cool shade of her tent, she binds the wounds from the crossing. 'Rest while you can—shadows grow bolder near the old watchtowers, and that Black Dragon has claimed the pass.'"),"crop":Vector2.ONE,"focus":Vector2(0.5,0.5)}
 
 func premium_pool_for_roll(available: Array,roll: float) -> Array:
  var initial: int=int(shop_groups[0].factions[0]) if not shop_groups.is_empty() else faction
@@ -1110,7 +1179,7 @@ func premium_pool_for_roll(available: Array,roll: float) -> Array:
   var origin: int=Match.CARD_DATA[key].faction
   var group: String="initial" if origin==initial else "extra" if origin in extras else "neutral" if origin in [CardData.Faction.VILLAGER,CardData.Faction.WASTES] else "new"
   pools[group].append(key)
- var choice: String="initial" if roll<0.4 else "extra" if roll<0.8 else "new" if roll<0.9 else "neutral"
+ var choice: String="initial" if roll<0.5 else "extra" if roll<0.8 else "new" if roll<0.9 else "neutral"
  if not pools[choice].is_empty():return pools[choice]
  for fallback in ["initial","extra","new","neutral"]:
   if not pools[fallback].is_empty():return pools[fallback]

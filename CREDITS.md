@@ -6,3 +6,4 @@
 - Música de combate: **Chariots Of War**, de **Aakash Gandhi**.
 - Música do Modo Aventura: **Aldeia ao Amanhecer**, trilha original do Realmrift.
 - Efeitos sonoros originais sintetizados para o projeto.
+- Sons de entrada por facção obtidos dos pacotes **RPG Audio** e **Impact Sounds**, de **Kenney** (`kenney.nl`). Licença: **CC0 1.0 Universal (Domínio Público)** — uso comercial liberado sem restrições.

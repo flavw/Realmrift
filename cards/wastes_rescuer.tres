@@ -13,5 +13,5 @@ creature_type = 0
 entry_effect = 16
 faction = 8
 field_artwork_focus = Vector2(0.5, 0.27)
-lore = "Leave the cargo. Take my arm."
+lore = "Hold on tight—the dunes swallow cargo, not companions."
 title = "Dune Rescuer"
