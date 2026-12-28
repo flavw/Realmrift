@@ -35,7 +35,7 @@ func _ready() -> void:
   if milestone not in milestones:milestones.append(milestone)
  milestones.sort()
  for milestone in milestones:
-  var status: String=GameLocale.text("Level %d%s") % [milestone," ✓" if level>=milestone else ""]
+  var status: String=GameLocale.text("Level %d%s") % [milestone," [OK]" if level>=milestone else ""]
   if milestone in Profile.TRAINING_LEVELS:
    add_text(column,status+GameLocale.text(" · Choose Endurance Training or Strength Training."),"Training%d" % milestone,18)
    continue

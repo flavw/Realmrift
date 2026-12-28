@@ -346,7 +346,7 @@ func render() -> void:
 				var warn_style:=preload("res://scripts/ui/ui_theme.gd").pill(Color(0.24,0.06,0.06,0.92) if run.current_life<=3 else Color(0.22,0.14,0.04,0.92),warn_color,14,8)
 				warning.add_theme_stylebox_override("panel",warn_style)
 				var warn_label:=Label.new()
-				warn_label.text=GameLocale.text("⚠ MORTAL DANGER: your life is critically low (%d/%d)! Searching further may end the expedition.") % [run.current_life,run.max_life()] if run.current_life<=3 else GameLocale.text("⚠ Warning: low life remaining (%d/%d). Each search deals 1–3 damage and can cause defeat.") % [run.current_life,run.max_life()]
+				warn_label.text=GameLocale.text("MORTAL DANGER: your life is critically low (%d/%d)! Searching further may end the expedition.") % [run.current_life,run.max_life()] if run.current_life<=3 else GameLocale.text("Warning: low life remaining (%d/%d). Each search deals 1–3 damage and can cause defeat.") % [run.current_life,run.max_life()]
 				warn_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 				warn_label.add_theme_font_size_override("font_size",18)
 				warn_label.add_theme_color_override("font_color",warn_color.lightened(0.25))

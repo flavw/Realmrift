@@ -114,19 +114,18 @@ func update_selection_visual(view: Control, is_selected: bool, animate: bool) ->
 	var existing: Control=view.get_node_or_null("MulliganSelected") as Control
 	if is_selected:
 		if existing==null:
-			var arrow:=Label.new()
+			var arrow:=TextureRect.new()
 			arrow.name="MulliganSelected"
-			arrow.text="↻"
+			arrow.texture=preload("res://assets/ui/mulligan-swap-icon.svg")
+			arrow.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+			arrow.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			arrow.mouse_filter=Control.MOUSE_FILTER_IGNORE
-			arrow.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-			arrow.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-			arrow.pivot_offset=Vector2(144,192)
-			arrow.add_theme_font_size_override("font_size",112)
-			arrow.add_theme_color_override("font_color",Color("ffe098"))
-			arrow.add_theme_color_override("font_outline_color",Color("16263c"))
-			arrow.add_theme_constant_override("outline_size",8)
+			arrow.custom_minimum_size=Vector2(118,118)
+			arrow.pivot_offset=Vector2(59,59)
+			arrow.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+			arrow.offset_left=-59;arrow.offset_right=59
+			arrow.offset_top=-59;arrow.offset_bottom=59
 			view.add_child(arrow)
-			arrow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			existing=arrow
 			if animate:
 				arrow.scale=Vector2(0.4,0.4)

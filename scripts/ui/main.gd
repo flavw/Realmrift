@@ -495,7 +495,7 @@ func redraw() -> void:
 	header.add_child(last_enemy_action)
 	last_enemy_action.position=Vector2(12,62)
 	last_enemy_action.size=Vector2(516,28)
-	var enemy_mana:=label_text("✦ %d / %d%s" % [int(duel.players[1].mana)-int(duel.players[1].get("temporary_mana",0)),duel.players[1].max_mana," +%d" % duel.players[1].temporary_mana if int(duel.players[1].get("temporary_mana",0))>0 else ""],19)
+	var enemy_mana:=label_text("%d / %d%s" % [int(duel.players[1].mana)-int(duel.players[1].get("temporary_mana",0)),duel.players[1].max_mana," +%d" % duel.players[1].temporary_mana if int(duel.players[1].get("temporary_mana",0))>0 else ""],19)
 	enemy_mana.name="EnemyMana"
 	enemy_mana.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	enemy_mana.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -518,7 +518,7 @@ func redraw() -> void:
 		reserve.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		reserve.offset_left=-250;reserve.offset_right=-50;reserve.offset_top=35;reserve.offset_bottom=103
 		add_mana(1,reserve,200 if duel.boss_mana_cap()==5 else 190 if duel.boss_mana_cap()==4 else 150)
-		enemy_mana.text="✦ %d / %d" % [duel.players[1].mana,duel.boss_mana_cap()]
+		enemy_mana.text="%d / %d" % [duel.players[1].mana,duel.boss_mana_cap()]
 	else:add_hero(1,enemy_identity)
 	var settings:=button("",open_combat_menu)
 	settings.name="CombatSettings"
@@ -866,7 +866,7 @@ func animate_destroyed_draw(event: Dictionary) -> void:
 	else:
 		var back:=PanelContainer.new()
 		back.add_theme_stylebox_override("panel",UiTheme.panel(Color("20293e"),Color("bc9364"),18))
-		var symbol:=label_text("✦",64)
+		var symbol:=label_text("+",64)
 		symbol.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		back.add_child(symbol)
 		ghost=back
@@ -2740,7 +2740,7 @@ func animate_conductive_bolt(source: Control, destination: Control, amount: int,
 			animate_antimagic_ward(destination)
 		else:
 			pulse_hit_card(destination, Color(1.3, 1.8, 2.3), 7.0 if boosted else 4.5)
-			float_result(destination, ("⚡ −%d" if boosted else "−%d") % amount, Color("96f2ff") if boosted else Color("ff8d86")))
+			float_result(destination, "−%d" % amount, Color("96f2ff") if boosted else Color("ff8d86")))
 	await tween.finished
 	if is_instance_valid(bolt):bolt.queue_free()
 

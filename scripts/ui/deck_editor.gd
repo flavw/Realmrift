@@ -1114,7 +1114,7 @@ func render_personalize(page: VBoxContainer) -> void:
  fields.add_theme_constant_override("separation",12)
  columns.add_child(fields)
  fields.add_child(text_label(GameLocale.text("COVER · CHOOSE A CARD FROM THE DECK"),15))
- var automatic:=action_button(GameLocale.text("✓ Automatic cover") if personal_cover=="" else GameLocale.text("Use automatic cover"),choose_cover.bind(""))
+ var automatic:=action_button(GameLocale.text("Automatic cover (selected)") if personal_cover=="" else GameLocale.text("Use automatic cover"),choose_cover.bind(""))
  fields.add_child(automatic)
  var scroll:=ScrollContainer.new()
  scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -1139,7 +1139,7 @@ func render_personalize(page: VBoxContainer) -> void:
   title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   option.add_child(title)
-  var button:=action_button(GameLocale.text("✓ Selected") if key==personal_cover else GameLocale.text("Choose"),choose_cover.bind(key))
+  var button:=action_button(GameLocale.text("[Selected]") if key==personal_cover else GameLocale.text("Choose"),choose_cover.bind(key))
   button.name="CoverChoice_"+String(key)
   if key==personal_cover:UiTheme.primary(button)
   option.add_child(button)
