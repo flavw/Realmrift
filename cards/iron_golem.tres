@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/iron_golem.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 5
+attack = 5
+health = 3
+armor = 2
+artwork = ExtResource("2")
+artwork_focus = Vector2(0.5, 0.3)
+creature_type = 2
+entry_effect = 20
+faction = 1
+field_artwork_focus = Vector2(0.5, 0.25)
+legendary = true
+lore = "One of the earliest breakthroughs in rift research, still plagued by unstable conduits and a voracious appetite for mana."
+spell_immune = true
+title = "Experiment IV-A"

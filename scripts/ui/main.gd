@@ -327,7 +327,7 @@ func _ready() -> void:
 	input_shield.mouse_filter = Control.MOUSE_FILTER_STOP
 	input_shield.hide()
 	lock_layer.add_child(input_shield)
-	for kind in ["summon","summon_vanguard","summon_vanguard_2","summon_arcane","summon_arcane_2","summon_village","summon_village_2","summon_underworld","summon_underworld_2","summon_luminaries","summon_luminaries_2","summon_ruin","summon_ruin_2","summon_wilds","summon_wilds_2","summon_necropolis","summon_necropolis_2","summon_wastes","summon_wastes_2","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow","holy_nova","radiant_cure","necrotic_shot","scythe","apple_toss","whip_crack","bounce_whoosh","zombie_rise","zombie_transform","card_draw","mulligan_swap","illusion_shatter","astral","lightning","fireball","sandstorm","necrotic","roots","holy_beam","shadow","fortify","roar","antimagic","acid"]:
+	for kind in ["summon","summon_vanguard","summon_vanguard_2","summon_arcane","summon_arcane_2","summon_village","summon_village_2","summon_underworld","summon_underworld_2","summon_luminaries","summon_luminaries_2","summon_ruin","summon_ruin_2","summon_wilds","summon_wilds_2","summon_necropolis","summon_necropolis_2","summon_wastes","summon_wastes_2","attack","death","magic","victory","castle","block","heal","poison_apply","poison_tick","fury","draw","devotion","regeneration","poison_throw","buff","resonance","fire","trap_arrow","holy_nova","radiant_cure","necrotic_shot","scythe","apple_toss","herald_horn","trample_slam","bleed_slash","cultivate","pride_boost","quick_strike","pack_howl","whip_crack","bounce_whoosh","zombie_rise","zombie_transform","card_draw","mulligan_swap","illusion_shatter","astral","lightning","fireball","sandstorm","necrotic","roots","holy_beam","shadow","fortify","roar","antimagic","acid"]:
 		var player := AudioStreamPlayer.new()
 		player.stream = load("res://assets/audio/%s.ogg" % kind)
 		player.volume_db = Music.volume_db(music.effects_volume,-10.0)
@@ -1495,6 +1495,15 @@ func play(index: int) -> void:
 		magic = false
 		redraw()
 		return
+	var hand_key: String = duel.players[0].hand[index]
+	var hand_card: Dictionary = Match.CARDS[hand_key]
+	if int(hand_card.get("entry_effect",0))==CardData.EntryEffect.PAY_MANA_OR_DISCARD_SPELL:
+		var can_pay_extra: bool = duel.players[0].mana >= duel.effective_spell_cost(0, hand_card) + 1
+		var has_spell: bool = not duel.spell_hand_indices(0).is_empty()
+		if can_pay_extra and has_spell:
+			summoning = index
+			show_golem_choice(index)
+			return
 	if network_mode:network_send({"kind":"play","hand":index});return
 	var snapshot := field_nodes.duplicate()
 	if not duel.play(0, index):
@@ -1815,6 +1824,23 @@ func animate_turn_opening(action: Dictionary) -> void:
 			pulse_hit_card(target_node,Color("ffd86b"),4.5)
 			float_result(target_node,GameLocale.text("+%d Attack") % int(id_buff.get("amount",1)),Color("ffe08c"))
 			await status_effect("spell_buff",target_node,int(id_buff.get("amount",1))).finished
+	var pride_evs: Array=action.get("pride_events",[])
+	if not pride_evs.is_empty():
+		play_sound("pride_boost")
+		for ev in pride_evs:
+			var pn: Control=field_nodes[int(ev.get("side",0))].get(int(ev.get("id",-1)))
+			if is_instance_valid(pn):
+				pulse_hit_card(pn,Color("ffe08c"),4.0)
+				float_result(pn,GameLocale.text("+%d Attack") % int(ev.get("amount",1)),Color("ffe69e"))
+	var cult_evs: Array=action.get("cultivate_events",[])
+	if not cult_evs.is_empty():
+		play_sound("cultivate")
+		for ev in cult_evs:
+			var cn: Control=field_nodes[int(ev.get("side",0))].get(int(ev.get("id",-1)))
+			if is_instance_valid(cn):
+				status_effect("apple_pop",cn)
+				pulse_hit_card(cn,Color("8ce68c"),4.0)
+				float_result(cn,GameLocale.text("+%d health") % int(ev.get("amount",1)),Color("a8f08c"))
 	animate_turn_summons(action)
 
 func animate_turn_summons(action: Dictionary) -> void:
@@ -2059,7 +2085,7 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 		play_sound("fury")
 		var fury_source: Control=snapshot[int(action.side)].get(action.attacker)
 		if is_instance_valid(fury_source):await status_effect("fury",fury_source).finished
-		await animate_records(action.get("bleeding_damage",[]),snapshot,"bleed","poison_tick")
+		await animate_records(action.get("bleeding_damage",[]),snapshot,"bleed","bleed_slash")
 		await animate_deaths(action,snapshot)
 		return
 	if kind=="summon":
@@ -2337,11 +2363,18 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 		await lunge.finished
 		play_sound("castle" if action.castle else "attack")
 		var defender_first: bool=action.get("defender_first",false)
+		var attacker_first: bool=action.get("attacker_first",false)
 		var attack_stopped: bool=action.get("attack_stopped",false)
 		if defender_first:
+			play_sound("quick_strike")
+			pulse_hit_card(destination,Color("a6ddff"),4.5)
 			float_result(destination,GameLocale.text("Readiness"),Color("a6ddff"),38)
 			float_result(attacker,"−%d" % int(action.get("received",0)),Color("ff8d86"))
 			if not attack_stopped:await get_tree().create_timer(0.12).timeout
+		elif attacker_first:
+			play_sound("quick_strike")
+			pulse_hit_card(attacker,Color("ffe7a3"),4.5)
+			float_result(attacker,GameLocale.text("Initiative"),Color("ffe7a3"),38)
 		if not attack_stopped:
 			float_result(destination,"−%d" % int(action.get("amount",0)),Color("ff8d86"))
 			if int(action.get("absorbed",0))>0:
@@ -2355,7 +2388,12 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 			if not defender_first:float_result(attacker,"−%d" % int(action.get("received",0)),Color("ff8d86"))
 			if int(action.get("castle_damage",0))>0:
 				var enemy_castle: Control=find_child("PlayerCastle" if side==1 else "EnemyCastle",true,false)
-				if is_instance_valid(enemy_castle):float_result(enemy_castle,"−%d" % int(action.castle_damage),Color("ff8d86"))
+				if is_instance_valid(enemy_castle):
+					play_sound("trample_slam")
+					jolt_arena(8.5)
+					status_effect("spell_damage",enemy_castle)
+					pulse_hit_card(enemy_castle,Color("ffb066"),5.0)
+					float_result(enemy_castle,"−%d" % int(action.castle_damage),Color("ff8d86"))
 			if int(action.get("counter_absorbed",0))>0:
 				status_effect("block",attacker)
 				float_result(attacker,GameLocale.text("Armor %d") % int(action.counter_absorbed),Color("e8d18a"),38)
@@ -2370,8 +2408,8 @@ func animate_action(action: Dictionary, snapshot: Array,arrow_target: Vector2=Ve
 	else:
 		play_sound("magic" if kind == "magic" else ("castle" if action.castle else "attack"))
 	await animate_records(action.get("poisoned",[]),snapshot,"poison_apply","poison_apply")
-	await animate_records(action.get("bleeding_applied",[]),snapshot,"bleed","poison_apply")
-	await animate_records(action.get("bleeding_damage",[]),snapshot,"bleed","poison_tick")
+	await animate_records(action.get("bleeding_applied",[]),snapshot,"bleed","bleed_slash")
+	await animate_records(action.get("bleeding_damage",[]),snapshot,"bleed","bleed_slash")
 	await animate_devotion(action,snapshot)
 	await animate_resonance(action,snapshot)
 	await animate_deaths(action,snapshot)
@@ -3035,18 +3073,29 @@ func show_match_log() -> void:
 
 func show_rules() -> void:
 	if is_instance_valid(rules_dialog):
-		rules_dialog.popup_centered(Vector2i(840, 600))
+		rules_dialog.popup_centered(Vector2i(960, 680))
 		return
 	var dialog := AcceptDialog.new()
 	rules_dialog = dialog
 	dialog.title = GameLocale.text("Duel guide")
+	dialog.ok_button_text = GameLocale.text("Close")
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	dialog.add_child(margin)
 	var manual := RichTextLabel.new()
-	manual.custom_minimum_size = Vector2(780, 500)
+	manual.bbcode_enabled = true
+	manual.custom_minimum_size = Vector2(900, 580)
+	manual.add_theme_font_size_override("normal_font_size", 16)
+	manual.add_theme_font_size_override("bold_font_size", 16)
+	manual.add_theme_constant_override("line_separation", 4)
 	manual.text = GameLocale.manual()
 	manual.scroll_active = true
-	dialog.add_child(manual)
+	margin.add_child(manual)
 	add_child(dialog)
-	dialog.popup_centered(Vector2i(840, 600))
+	dialog.popup_centered(Vector2i(960, 680))
 	dialog.confirmed.connect(dialog.queue_free)
 
 
@@ -3199,6 +3248,56 @@ func summon_target(side: int,index: int,choice: String="") -> void:
 		show_summon_feedback.call_deferred(action)
 		animate_summon_poison(action)
 
+func show_golem_choice(hand_index: int) -> void:
+	if is_instance_valid(rogue_choice_dialog):rogue_choice_dialog.queue_free()
+	var data: CardData=Match.CARD_DATA[duel.players[0].hand[hand_index]]
+	rogue_choice_dialog=AcceptDialog.new()
+	rogue_choice_dialog.name="GolemChoiceMenu"
+	rogue_choice_dialog.borderless=true
+	rogue_choice_dialog.title=GameLocale.text("Call — %s") % data.display_title()
+	rogue_choice_dialog.add_theme_stylebox_override("panel",UiTheme.panel(Color("101b24"),Color("b79b64"),24))
+	add_child(rogue_choice_dialog)
+	rogue_choice_dialog.get_ok_button().hide()
+	var content:=VBoxContainer.new()
+	content.custom_minimum_size=Vector2(720,310)
+	content.add_theme_constant_override("separation",18)
+	rogue_choice_dialog.add_child(content)
+	var title:=label_text(GameLocale.text("MANA OR SPELL?"),27)
+	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	title.modulate=Color("ead6a6")
+	content.add_child(title)
+	var desc:=label_text(GameLocale.text("Pay 1 additional mana or discard a random spell from your hand."),16)
+	desc.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(desc)
+	var buttons:=HBoxContainer.new()
+	buttons.alignment=BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation",24)
+	content.add_child(buttons)
+	var pick_choice:=func(choice: String):
+		if is_instance_valid(rogue_choice_dialog):rogue_choice_dialog.queue_free()
+		if network_mode:network_send({"kind":"play","hand":hand_index,"target":-1,"target_side":-1,"choice":choice});return
+		var snapshot := field_nodes.duplicate()
+		if not duel.play(0,hand_index,-1,choice,-1):return
+		var action: Dictionary=duel.last_action.duplicate(true)
+		play_faction_summon_sound(action)
+		summoning=-1;casting=-1;selected=-1;healing=false;magic=false
+		var summoned_id: int=int(action.get("attacker",-1))
+		if summoned_id>=0:last_entered_ids=[summoned_id]
+		redraw()
+		last_entered_ids.clear()
+		show_summon_feedback.call_deferred(action)
+	var mana_btn:=button(GameLocale.text("Pay 1 mana"),pick_choice.bind("pay_mana"))
+	mana_btn.custom_minimum_size=Vector2(280,58)
+	var spell_btn:=button(GameLocale.text("Discard a spell"),pick_choice.bind("discard_spell"))
+	spell_btn.custom_minimum_size=Vector2(280,58)
+	buttons.add_child(mana_btn)
+	buttons.add_child(spell_btn)
+	rogue_choice_dialog.canceled.connect(func():
+		if is_instance_valid(rogue_choice_dialog):rogue_choice_dialog.queue_free()
+		summoning=-1;redraw())
+	rogue_choice_dialog.popup_centered()
+
 func show_smith_choice(side: int,index: int) -> void:
 	if is_instance_valid(rogue_choice_dialog):rogue_choice_dialog.queue_free()
 	var data: CardData=Match.CARD_DATA[duel.players[0].hand[summoning]]
@@ -3309,9 +3408,19 @@ func show_summon_feedback(action: Dictionary,arrow_target: Vector2=Vector2.INF) 
 	await get_tree().process_frame
 	show_armor_from_summon(action,field_nodes)
 	await SummonVfx.animate_generous_peasant_apples(self,action,field_nodes)
+	await SummonVfx.animate_moon_herald_horn(self,action,field_nodes)
 	await SummonVfx.animate_extra_chamados(self,action,field_nodes)
 	await animate_summon_impact(action,field_nodes,arrow_target)
 	await animate_devotion(action,field_nodes)
+	var pack_evs: Array=action.get("pack_events",[])
+	if not pack_evs.is_empty():
+		play_sound("pack_howl")
+		for ev in pack_evs:
+			var pkn: Control=field_nodes[int(ev.get("side",0))].get(int(ev.get("id",-1)))
+			if is_instance_valid(pkn):
+				status_effect("spell_buff",pkn)
+				pulse_hit_card(pkn,Color("ffbe6b"),4.0)
+				float_result(pkn,GameLocale.text("+%d Attack") % int(ev.get("amount",1)),Color("ffd27d"))
 	if action.has("granted_ability"):
 		play_sound("buff")
 		status_effect("spell_buff",field_nodes[int(action.side)].get(action.get("buff_target",-1)))

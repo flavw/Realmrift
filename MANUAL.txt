@@ -1,413 +1,80 @@
-REALMRIFT — REGRAS DO DUELO
-
-Facções: Vanguarda (Vanguard), Arcano (Arcane), Aldeia (Village), Luminares (Luminaries), Submundo (Underworld), Ruína, Selvagem e Necrópole (Necropolis).
-
-Objetivo: reduza a vida do castelo inimigo de 20 a 0. O castelo representa o jogador. Clique no castelo da IA para atacar diretamente com uma criatura pronta. Ataques diretos não têm contra-ataque.
-
-Turnos e mana
-Quem começa é sorteado. O primeiro jogador recebe 3 cartas e o segundo recebe 4. Antes da primeira compra, ambos fazem um único mulligan gratuito, trocando qualquer quantidade da mão inicial, inclusive nenhuma. Clique nas cartas para marcá-las com uma seta. As substituições são compradas antes de devolver e embaralhar as cartas escolhidas, mas outra cópia da mesma carta pode aparecer. Não há ações nem mana durante o mulligan. Após as trocas, o primeiro jogador compra uma carta e recebe sua primeira mana normalmente. Quem joga em segundo compra no início de seu primeiro turno e recebe 1 mana temporária adicional, que é gasta primeiro e desaparece ao fim do turno. A mana máxima cresce 1 por turno, até 10, e a mana disponível é renovada no início do turno. Compre 1 carta por turno. Deck: 22 cartas, no máximo 2 cópias de cada. Há 15 espaços salvos no editor. Cada deck usa uma facção com complementos compatíveis. Mão: até 7 cartas; compras excedentes são destruídas. Campo: até 6 criaturas.
-
-Invocação e combate
-Pague o custo no topo da carta para invocar. Criaturas entram esgotadas, exceto quem tem Disparada; ficam prontas no início do seu próximo turno. Uma criatura pronta pode atacar OU usar uma habilidade que a esgote. Ataques físicos em criaturas causam dano e contra-ataque simultaneamente, mesmo que alguma morra. A defesa não esgota a criatura. Vida 0 ou menos remove a criatura. Ataque 0 não permite ataque físico.
-
-Armadura
-Reduz cada dano físico recebido, com mínimo de 0. Não é consumida. Também reduz dano de contra-ataque. Dano mágico ignora armadura e não gera contra-ataque.
-
-Bloqueio 1 — Escudeiro
-Enquanto o Escudeiro tiver sua carga de Bloqueio, ataques físicos do adversário devem atingir uma criatura com Bloqueio ativo. Não é possível atacar outras criaturas nem o castelo. Ao receber o primeiro ataque físico válido, perde 1 carga, mesmo se a armadura absorver todo o dano. Bloqueio N entra com N cargas e exige ser alvo dos primeiros N ataques físicos recebidos, consumindo uma carga por ataque. No início de cada turno, de qualquer jogador, recupera todas as cargas, até o máximo N. Exemplo: Bloqueio 2 que gastou as duas cargas volta a 2 no início do próximo turno. Se houver vários Escudeiros, escolha qualquer um com carga; os demais continuam protegendo. Magia ignora Bloqueio e não consome a carga. Contra-ataques não consomem Bloqueio. A carga também desaparece quando a criatura sai do campo.
-
-Disparada — Ladina Relâmpago
-Entra pronta e pode atacar no mesmo turno da invocação. O ataque ainda esgota e deve respeitar Bloqueio. Não concede ataques extras.
-
-Voo — Corvo das Brumas
-Ataques físicos de criaturas com Voo ignoram Bloqueio: podem atingir outra criatura ou diretamente o castelo, mesmo com Escudeiro ativo. Ao defender um ataque físico, recebe 1 de dano a menos, além da redução por Armadura (mínimo 0); atacantes com Alcance ignoram essa redução. Se a criatura com Voo iniciar o ataque, recebe o contra-ataque normalmente. Dano mágico não é reduzido. Voo não permite atacar no turno da invocação. Se escolher atacar uma criatura com Bloqueio, consome normalmente uma carga.
-
-Fúria 1 — Lobo
-Uma vez por turno, pague 1 mana para aumentar permanentemente o ataque do Lobo em 1, sem esgotá-lo. Pode usar mesmo se o Lobo já estiver esgotado; isso não o deixa pronto. O bônus dura enquanto o Lobo estiver no campo. Pode usar Fúria e depois atacar se o Lobo estiver pronto. Não causa dano, não gera contra-ataque e não consome Bloqueio inimigo.
-
-Cartas (custo; ataque/vida)
-Guerreira Audaciosa: 3; 3/1; Armadura 2; facção Vanguarda, borda vermelha.
-Maga Arcana: custo 2; 1/2; Disparo Arcano 1 custa 0 mana e esgota. Atinge uma criatura ou o castelo inimigo, ignora Armadura e Bloqueio e não gera contra-ataque. Facção Arcano.
-Escudeiro da Lua: 1; 1/2; Bloqueio 1. Facção aldeão, borda cinza.
-Lobo da Noite: 2 para invocar; 2/2; Fúria 1 custa 1 mana para ativar. Facção aldeão, borda cinza.
-
-Ladina Relâmpago: 4; 3/2; Disparada e Envenenar 1. Facção Submundo, borda verde.
-Corvo das Brumas: 2; 1/3; Voo e Resistência à Magia 1. Facção Submundo, borda verde.
-Sentinela de Ferro: 2; 1/3; Armadura 1. Facção Vanguarda, borda vermelha.
-Feiticeira das Brasas: custo 4; 2/4; Mãos Flamejantes: pague 2 mana e esgote para causar 2 de dano mágico ao alvo inimigo e 1 a cada criatura adjacente a ele, sem contra-ataque. Não atinge castelos; Amplificar aumenta cada parcela. Pode optar por ataque físico quando pronta. Facção Arcano.
-Aprendiz de Feiticeiro: custo 1; 0/2; Disparo Arcano 1 custa 1 mana e esgota. Atinge uma criatura ou o castelo inimigo, ignora Armadura e Bloqueio e não gera contra-ataque. Facção Arcano.
-
-Editor de decks
-Abra o menu pela engrenagem no canto superior direito ou Esc e escolha Meus decks. Há 15 espaços independentes para decks. Novos jogos incluem Baluarte das Cicatrizes, Caçada das Brumas, Círculo Arcano, Aurora Vital, Ruína dos Ermos, União da Colheita e Aliança da Floresta. Os espaços 8 a 15 começam vazios. Cada deck deve conter 22 cartas, até 2 iguais. Escolha Editar cartas para abrir a tela de montagem; clique na coleção para adicionar; na lista, clique para localizar e use − para remover. Durante a montagem, a curva mostra quantas cartas existem em cada custo; altere o nome e escolha Alterar capa para selecionar uma carta do rascunho. Todas as cartas colecionáveis estão disponíveis e os decks usam uma facção com complementos compatíveis. Salvar deck grava neste computador; Jogar com este deck salva, ativa o espaço e inicia uma nova partida. Nova partida usa o espaço ativo. A IA usa um deck sugerido sujeito aos mesmos limites. Rascunhos não salvos são guardados durante a navegação entre as telas desse editor. Salve antes de fechar Meus decks ou voltar ao jogo. Limpar altera somente o rascunho até salvar. A seleção e os decks são preservados ao fechar o jogo.
-
-Controles
-Para invocar ou conjurar, clique diretamente na carta da mão. Selecione uma criatura pronta em campo e clique em um alvo permitido. A Maga já seleciona sua magia automaticamente. Para o Lobo, selecione-o e use o botão Fúria. Para atacar diretamente, selecione um atacante e clique no castelo da IA. Alvos inválidos ficam desabilitados. Passe o mouse sobre uma carta para ver sua versão completa e os atributos atuais. Encerre o turno para a IA jogar.
-
-Fadiga e fim
-Sem cartas no baralho, cada compra causa dano crescente ao próprio castelo: 1, 2, 3... Vida 0 encerra a partida; se ambos chegarem a 0 simultaneamente, empate. Nova partida fica disponível quando a IA termina de agir. Esta versão é vs IA; PvP será uma etapa futura.
-
-
-
-
-
-Resultado e som
-Ao terminar o duelo, aparece o painel de vitória, derrota ou empate. Vitória toca uma fanfarra e mostra partículas. Jogar novamente reinicia com o deck ativo; Editar decks abre os espaços salvos; Ver tabuleiro fecha o painel de resultado. O botão Som no topo liga/desliga os efeitos. Magia, ataque ao castelo e vitória têm sons próprios, além de invocação, ataque em criatura e morte.
-
-
-Atalhos: Enter (incluindo Enter numérico) ou 0 do teclado numérico encerra o seu turno. Segurar a tecla não repete a ação. O atalho fica bloqueado durante animações, turno da IA, editor de decks e manual aberto.
-
-
-Cultivo e cura
-Fazendeiro: aldeão, custo 2, ataque/vida 1/3. No início de cada turno do dono, ganha +1 de vida atual e máxima, permanentemente enquanto estiver em campo. Não cresce imediatamente ao ser invocado nem no turno adversário. O ganho preserva o dano já sofrido.
-Clériga da Aurora: facção Luminares (borda branca/dourada), custo 3, ataque/vida 1/4. Habilidade: pague 1 mana e esgote para curar até 2 de vida de uma criatura aliada (inclusive ela mesma) ou do seu castelo. Não pode curar inimigos nem criaturas mortas. Cura não passa da vida máxima atual da criatura, incluindo o crescimento do Fazendeiro; castelos têm máximo 20. Alvos já cheios são desabilitados e não gastam mana. Cura não causa contra-ataque nem consome Bloqueio.
-Para curar: selecione a Clériga pronta, clique em Cura e escolha um aliado ferido ou seu castelo. A habilidade e o ataque físico são alternativas, pois ambos esgotam.
-
-Indicadores em campo
-Somente a versão reduzida em campo mostra peitoral + valor de Armadura e rótulo Bloq. + cargas atuais de Bloqueio, diretamente sobre a arte e sem painel de fundo. Bloqueio 0 indica carga consumida. A carta completa ampliada não mostra esses ícones extras.
-
-
-
-Tela inicial
-Jogar contra IA inicia um novo duelo com o deck ativo. Meus decks abre o editor, Como jogar mostra este manual e Sair fecha o jogo. PvP ainda não está disponível. O botão Início na partida retorna à tela inicial.
-
-Ícones de habilidades
-Escudo com valor em campo: cargas atuais de Bloqueio. Garras douradas: Fúria. Os ícones são visuais e não alteram as regras de custo, esgotamento ou recarga.
-
-Disparo Arcano e leitura das cartas
-Mísseis Mágicos: magia de Arcano, custo 3. Escolha dois alvos inimigos diferentes, entre criaturas e castelo; causa 2 de dano mágico em cada. Requer ao menos uma criatura inimiga. O primeiro alvo fica marcado; clicar nele novamente desfaz a seleção. A mana e a carta só são gastas após o segundo alvo válido. Amplificar aumenta o dano de cada míssil; Resistência à Magia é resolvido separadamente. Ao selecionar alvos de magias de Arcano ou Disparo Arcano, o mouse usa um cursor arcano.
-Disparo Arcano N: pague o custo de mana indicado e esgote a criatura para causar N de dano mágico a uma criatura ou ao castelo inimigo. Nos cards atuais, Disparo Arcano 1 custa 0 mana e Disparo Arcano 2 custa 1 mana. Ignora Armadura e não provoca contra-ataque. Amplificar aumenta o dano e o valor aumentado aparece em verde. O cristal azul numerado indica o custo de mana. Fúria mostra somente custo de mana, pois não esgota.
-
-As cartas mostram habilidades resumidas. Passe o mouse para ver a explicação numa caixa lateral junto da carta ou de sua prévia ampliada. Os valores de Bloqueio exibidos em campo e na prévia acompanham as cargas atuais.
-
-Leitura visual e arte
-Números verdes indicam bônus; vermelhos indicam reduções ou dano. Vida ferida aparece vermelha mesmo quando a criatura ganhou vida máxima. Um ponto verde junto à habilidade indica que ela pode ser ativada; quando apagada, consulte o motivo na ajuda lateral. Fúria não exige que a criatura esteja pronta.
-
-Prévia e ajuda surgem após 250 ms. Clique com o botão direito para ver a ilustração original sem interface. Clique ou Esc retorna. Enquanto a arte está aberta, comandos da partida ficam bloqueados.
-
-MAGIAS E ARQUÉTIPOS
-A coleção agora tem 38 cartas: 30 criaturas e 8 magias. Magias são de uso único: clique na carta da magia e escolha o alvo permitido quando solicitado. Dano em área é automático; Reconstrução pede alvo quando houver Muralhas aliadas. Cancelar ou clicar num alvo inválido não gasta mana nem a carta. Magias não ocupam campo e funcionam mesmo com seis criaturas. Não têm ataque/vida.
-
-Postura de Ferro (Vanguarda, 2 mana): uma criatura aliada ganha +1 ataque e +1 Armadura permanentes, sem mudar sua prontidão.
-Chama Astral (Arcano, 3 mana): causa 3 de dano mágico a uma criatura inimiga, ignorando Armadura e Bloqueio e sem contra-ataque. Não atinge castelos.
-Passo das Sombras (Submundo, 1 mana): uma criatura aliada ganha +1 de ataque, Voo e Disparada até o fim do turno. Disparada permite que uma criatura recém-invocada ataque se ainda não tiver atacado ou usado uma habilidade que esgota. Fúria não impede a Disparada. Não deixa pronta uma criatura que já esgotou ao agir. Voo permite ignorar Bloqueio.
-Luz Restauradora (Luminares, 2 mana): cura até 4 de vida de uma criatura aliada ou seu castelo, respeitando a vida máxima. Não esgota criaturas. Alvos cheios ou inimigos não são permitidos.
-
-Amplificar N: enquanto a criatura estiver viva em campo, habilidades e magias aliadas de dano mágico causam +N de dano. Fontes diferentes somam; o bônus termina quando a fonte sai do campo. Não afeta cura nem dano físico.
-
-Novas criaturas: Guardião da Muralha (Vanguarda, 4 mana, 2/4, Armadura 1 e Bloqueio 2); Canalista do Eclipse (Arcano, 3 mana, 1/3, Disparo Arcano 2 por 1 mana + esgotar); Batedora do Crepúsculo (Submundo, 2 mana, 2/2, Disparada); Guardião da Aurora (Luminares, 4 mana, 2/5, Vigor e Bloqueio 3).
-
-Aldeia de apoio: Vigia do Portão (2 mana, 2/2, Bloqueio 1); Falcão Mensageiro (1 mana, 1/1, Voo); Peregrina da Vida (3 mana, 1/4, Cultivo 1). Afinidade indica sinergia, mas todos os aldeões continuam permitidos em qualquer deck.
-
-Decks: agora têm 22 cartas, até duas cópias e nove espaços. Cada deck usa uma facção com complementos compatíveis; os espaços vazios só permitem jogar depois de completar as 22 cartas.
-
-A gema numerada indica o custo de mana.
-
-
-Vigor — Clériga da Aurora e Guardião da Aurora
-Ao ATACAR ou DEFENDER um ataque físico, use o maior valor entre ataque base e vida ATUAL como força física. Calcule antes dos danos simultâneos. Exemplo: Clériga com ataque base 1 e vida 4 ataca e contra-ataca com 4; ferida com 2 de vida, usa 2. Não usa a vida máxima. Cura e Cultivo podem aumentar essa força. Vale também em ataques ao castelo e em qualquer criatura que recebeu Vigor de uma magia. A carta mostra o ataque efetivo em verde quando maior que o base, sem sobrescrever o atributo base. Atacar exige estar pronto e esgota. Defensores esgotados contra-atacam normalmente. Armadura reduz o dano físico. Vigor não aumenta dano mágico nem Veneno e não faz esses danos provocarem contra-ataque.
-Voto de Vigor: magia de Luminares, custo 2. Concede Vigor permanentemente a uma criatura aliada de qualquer facção enquanto ela estiver em campo. Não cumulativa: quem já tem Vigor não é alvo válido, sem gastar mana ou carta. Não atinge castelos.
-
-Descarga Condutora — magia de Arcano, custo 3
-Cause 2 de dano mágico a uma criatura inimiga; dobre o dano se ela tiver Armadura maior que 0 no momento da resolução. Ignora a Armadura normalmente, sem descontá-la nem removê-la, e não provoca contra-ataque. Amplificar entra antes da duplicação: com Amplificar 1, causa 3 contra quem não tem Armadura ou 6 contra quem tem. Armadura concedida por outra magia também conta. Não atinge castelos.
-
-Envenenar 1 — Ladina Relâmpago
-Ataques e contra-ataques físicos aplicam o valor de Envenenar à criatura adversária, mesmo se a Armadura absorver todo o dano; castelos e Muralhas são imunes. Um contra-ataque precisa ter força de ataque maior que zero. A fonte pode morrer no combate e ainda aplicar Veneno. Magias não aplicam Envenenar.
-Veneno acumula no alvo. No fim do turno do dono do alvo, causa dano igual ao total acumulado, ignorando Armadura, e termina completamente. Exemplo: Veneno 2 causa 2 uma vez; não causa dano no turno seguinte sem uma nova aplicação. Cura remove todo o Veneno do alvo. Pode curar uma criatura envenenada com vida cheia para limpar o efeito. Não esgota, não consome Bloqueio nem provoca contra-ataque. Mortes e fim da partida são resolvidos antes do próximo turno.
-Indicadores: a carta reduzida mostra Vig. seguido da força física atual e Ven. seguido das cargas recebidas. Passe o mouse na criatura para ler os detalhes ao lado da carta completa.
-
-Guardião da Aurora: custo 4, 2/5, Vigor e Bloqueio 3. Recupera todas as cargas de Bloqueio no início de cada turno, até o máximo de 3.
-
-
-Chamado — gatilho genérico de entrada
-Quando uma criatura entra em campo pela mão, ativa uma vez o efeito de Chamado descrito naquela carta. A palavra-chave indica QUANDO o efeito acontece; o efeito pode variar entre cartas, como conceder atributos, invocar criaturas ou conceder vida. Não representa um valor de ataque e não repete a cada turno. Cada novo efeito terá suas próprias regras e alvos.
-Arauto da Lua: Aldeia, custo 2, ataque/vida 1/2. Chamado — escolha outro aliado. Ele ganha +1 de ataque permanentemente. Se for da Aldeia, também ganha +1 de vida enquanto estiver em campo.
-Não pode escolher a si mesmo, inimigos nem castelos. Alvos esgotados são permitidos. Se não houver outro aliado, entra normalmente sem aplicar o bônus. Se houver, escolha o aliado antes de confirmar a invocação; mana e carta só são gastas com alvo válido. Cancelar não gasta recursos. O limite de seis criaturas continua valendo. O Arauto entra esgotado normalmente.
-
-Regra de decks: uma facção com complementos compatíveis
-Ao criar um deck, escolha uma facção base ou Aldeia. A coleção mostra apenas cartas dessa facção e aldeões; na base Aldeia, mostra só aldeões. A base permanece mesmo após retirar todas as cartas de facção. Para trocar, esvazie o rascunho e use Trocar facção base. O deck exige 22 cartas, até duas cópias, em um dos nove espaços.
-A lista do deck mostra a gema azul com o número de mana. O editor não oferece sugestões prontas: escolha a facção base e monte a composição clicando nas cartas. Um rascunho misturando facções não pode ser salvo ou usado para jogar até corrigir.
-
-
-Chamado por facção e novos decks
-Ferreiro da Muralha (Vanguarda): custo 3, 2/3. Chamado: concede +1 de Armadura permanente a outro aliado escolhido. Sem outro aliado, entra sem bônus. Não esgota nem prepara o alvo.
-Conjuradora do Éter (Arcano): custo 4, 1/3. Chamado: invoca um Familiar Rúnico 0/3 com Amplificar 1 se houver espaço após a entrada da Conjuradora. O Familiar entra esgotado, não gasta carta nem mana extra e seu Amplificar já funciona. Se a Conjuradora ocupar o quinto espaço, o Familiar não entra. O limite continua sendo seis criaturas.
-Alquimista das Brumas (Submundo): custo 3, 2/2, Furtivo. Chamado: aplica Veneno 2 a uma criatura inimiga escolhida, somando ao Veneno existente. Não causa dano imediato nem contra-ataque e não atinge castelos. Sem alvos válidos, entra normalmente sem aplicar o efeito. O Veneno causa dano no fim do turno do dono do alvo e depois termina.
-Oráculo da Aurora (Luminares): custo 3, 1/3, Vigor. Chamado: concede +2 de vida atual e máxima a outro aliado escolhido, sem alterar seu ataque base. Preserva o dano anterior e o Veneno. Esse ganho de vida aumenta a força física de um alvo com Vigor. Sem outro aliado, entra sem bônus.
-Ao clicar na criatura na mão, o jogo destaca os alvos do lado correto. Cancelar ou escolher alvo inválido não gasta mana nem carta.
-
-Os decks anteriores foram substituídos nesta atualização por Muralha Lunar (Vanguarda), Caçada das Brumas (Submundo) e Círculo Arcano (Arcano). Permanecem nove espaços salvos, cada um com 22 cartas, até duas cópias e uma facção com complementos compatíveis. A troca de listas antigas ocorre uma vez; novas edições salvas serão preservadas.
-As cinco listas iniciais também podem ser usadas pela IA. No editor, novos decks começam vazios após escolher a facção base; não há botão de sugestões.
-
-
-Nove espaços de deck
-1. Muralha Lunar — Vanguarda.
-2. Caçada das Brumas — Submundo.
-3. Círculo Arcano — Arcano.
-4. Aurora Vital — Luminares.
-5. Espaço vazio para criar seu deck.
-6. Espaço vazio para criar seu deck.
-A ampliação preserva as cartas, nomes e deck ativo dos três primeiros espaços já salvos. Aurora Vital entra no quarto. Os espaços 5 e 6 começam sem cartas e continuam vazios ao reabrir o jogo. Selecione um deles para escolher uma facção base e começar do zero. Salvar um espaço vazio é permitido; um rascunho com 1 a 21 cartas não é um deck completo e não pode ser salvo nem usado para jogar. Para jogar, complete 22 cartas, até 2 cópias, de uma facção com complementos compatíveis. Limpar e salvar um deck ativo vazio seleciona outro deck completo quando disponível.
-
-
-Meus decks, capas e nomes
-A seleção dos nove decks fica na tela Meus decks, separada da tela de edição de cartas. As capas são verticais, próximas da proporção da arte, e ficam à esquerda. Cada espaço mostra nome, quantidade de cartas e um pequeno símbolo de facção. Clique em uma capa para selecionar; Editar cartas e Jogar ficam no painel único à direita. Espaços vazios mostram Criar deck nesse painel. Jogar usa a versão salva e só fica disponível para decks completos e válidos.
-Na montagem, o campo de nome e o botão Alterar capa permitem personalizar o rascunho. Escolha a arte de uma carta presente no rascunho, inclusive magia; cada carta aparece uma vez. Confirme a capa e depois salve o deck para gravar todas as alterações.
-Capa automática escolhe uma arte apropriada do deck. Se a carta escolhida como capa for retirada do deck e a edição for salva, a capa volta à automática. Espaços vazios podem ser renomeados; para ter uma capa, primeiro adicione e salve cartas.
-Meus decks guarda o rascunho de cartas enquanto o editor continua aberto; voltar à biblioteca não perde esse trabalho. Um aviso indica Rascunho pendente. Jogar pela biblioteca usa a versão salva. Salvar deck confirma o rascunho; fechar o gerenciador sem salvar não preserva o rascunho para outra sessão.
-
-
-Símbolos dos decks
-O tipo do deck é indicado por um pequeno símbolo, sem o rótulo "facção + aldeões": espadas vermelhas para Vanguarda, varinha roxa para Arcano, adaga verde para Submundo, sol dourado para Luminares e emblema cinza circular para Aldeão. Passe o mouse no símbolo para ler o nome. Um deck com apenas cartas aldeãs recebe o símbolo Aldeão; se incluir cartas de uma facção, passa a mostrar o símbolo dessa facção. Espaços vazios não recebem símbolo. As regras de composição continuam uma facção com complementos compatíveis, ou apenas aldeões.
-Selecionar uma capa não muda o deck ativo nem abre a montagem automaticamente. As ações do painel direito se aplicam ao deck selecionado. Jogar ativa e usa a versão salva; Criar/Editar abre a montagem, onde ficam o nome e a escolha de capa. Não há botões de ação dentro das capas.
-
-
-Mais três espaços
-A biblioteca agora tem nove espaços. Os espaços 7, 8 e 9 começam vazios para criação do jogador. Os seis anteriores mantêm nomes, cartas, capas e deck ativo. Role a lista de capas para acessar a terceira linha; o painel de ações permanece à direita e o deck selecionado é mantido visível. Salvar/reabrir preserva espaços vazios e decks criados neles. Jogar exige 22 cartas, até duas cópias e uma facção com complementos compatíveis.
-
-
-União da Aldeia — aldeões e Aura
-Líder da Aldeia: aldeão, custo 4, 3/4. Aura: os OUTROS aliados aldeões recebem +1 de ataque enquanto ele estiver em campo. Não beneficia a própria fonte nem aliados de outras facções. Duas fontes beneficiam uma à outra e seus bônus somam nos demais aliados aldeões. O bônus termina com a saída da fonte; ganhos permanentes não são removidos.
-Aura é uma palavra-chave geral para efeitos contínuos; cada carta especifica seu efeito. Neste card ela concede ataque, sem aumentar dano mágico.
-Camponesa Generosa: aldeã, custo 2, 0/3. Chamado: todos os OUTROS aliados, de qualquer facção, ganham +1 de vida atual e máxima permanentemente. Não beneficia a própria Camponesa. Preserva dano anterior, Veneno e prontidão. Acumula, continua após a fonte sair e não beneficia invocações posteriores.
-Ambos os efeitos afetam somente seus aldeões em campo, sem atingir inimigos, criaturas de facção, castelos ou cartas na mão.
-Receita histórica de 20 cartas do deck União da Aldeia: duas cópias de Falcão Mensageiro, Escudeiro da Lua, Lobo da Noite, Fazendeiro, Líder da Aldeia, Camponesa Generosa, Vigia do Portão, Arauto da Lua e Reconstrução da Aldeia; uma Peregrina da Vida e uma Muralha da Aldeia. Total: 20 cartas, somente aldeões. Veja docs/simulacoes/SIMULACAO_DECKS_50_PARTIDAS.md para as listas e a avaliação atuais.
-
-
-Reconstrução da Aldeia e decks de 20 cartas
-Na atualização anterior, os decks passaram a 20 cartas; agora exigem 22, até duas cópias de cada. Os cinco decks iniciais e listas da IA foram ampliadas. Decks salvos de 12 cartas são completados automaticamente, preservando suas cartas originais, nome, capa e seleção ativa; espaços vazios continuam vazios.
-Reconstrução da Aldeia: magia aldeã de custo 2. Restaure 2 de vida do seu castelo ou de uma Muralha aliada. Se todas as suas criaturas em campo forem aldeãs, compre 1 carta. Campo vazio também ativa a compra. Com Muralhas aliadas em campo, clique na carta e escolha o castelo ou uma delas; sem Muralhas aliadas, resolve automaticamente no castelo. Pode ser usada mesmo com vida cheia. O reparo de Muralhas é exceção à proibição de cura comum. Amplificar não aumenta seus efeitos.
-Reconstrução pode ser incluída em qualquer facção. A cura sempre ocorre; a compra depende somente das suas criaturas atuais em campo. Campo vazio ativa a compra. Uma criatura de facção em seu campo impede somente a compra; cartas na mão, no deck ou no campo inimigo não interferem.
-A cura acontece antes da compra condicional. A magia usada sai da mão antes da compra. Se a compra ocorrer sem cartas no baralho, sofre fadiga normalmente. A coleção agora tem 38 cartas, 30 criaturas e 8 magias. Nas magias, o custo aparece apenas na gema do topo; habilidades de criaturas mantêm seu custo de ativação.
-
-No editor, filtre entre a facção escolhida e aldeões, criaturas ou magias. A busca encontra nomes e habilidades sem exigir acentos. Clique em uma carta da coleção para adicionar uma cópia; uma miniatura voa até a lista. Clique na carta da lista para localizá-la; use o botão − à direita para remover uma cópia. Botão direito na lista localiza a carta na coleção; na coleção, abre a arte. Cores discretas identificam a facção na lista; aldeões mantêm a cor atual.
-
-
-Muralha da Aldeia
-Criatura aldeã de custo 5, 0/5, Armadura 1 e Bloqueio 4 (Defensor 4). Deve ser alvo dos quatro primeiros ataques físicos; recupera todas as cargas no início de cada turno, até quatro. Muralha: imune a Veneno, não recebe cura e não declara ataques, mesmo com bônus de ataque ou Vigor. Cura por habilidade ou magia não pode escolhê-la. Aumento de atributos, como +1 de vida atual e máxima de Chamado, continua permitido. Contra-ataques usam a força normal de defesa caso ela receba bônus. Armadura não reduz dano mágico.
-Vigor continua funcionando nos ataques e na defesa, mas não aumenta o número de ataque exibido. As cartas mostram seu ataque com bônus reais; a conversão da vida é calculada só ao resolver o combate.
-No editor, os cards são maiores. A carta localizada recebe borda dourada e brilho. Afinidade foi removida dos aldeões.
-
-
-Feedback e sons
-Tentar atacar uma criatura protegida ou o castelo enquanto há Bloqueio faz as criaturas com cargas brilharem e toca um impacto de escudo, sem gastar a ação. Voo e magia mantêm suas exceções. Cura tem brilho verde e som próprio. Veneno tem partículas e sons distintos ao ser aplicado e ao causar dano. Todos os efeitos sonoros usam Ogg Vorbis; o botão Som também silencia os novos efeitos.
-
-Bola de Fogo: magia de Arcano, custo 6. Causa 3 de dano mágico a todas as criaturas inimigas, com bônus de Amplificar. Ignora Armadura e Bloqueio; não atinge aliados ou castelos. Conjura sem escolher alvo individual e exige inimigos em campo.
-As artes podem retratar cenas diurnas ou noturnas; o nome do jogo não limita sua ambientação.
-
-
-Resistência à Magia e Bola de Fogo
-Guardião Arcano: Vanguarda, custo 3, 2/3, Resistência à Magia 1. Cada carga anula uma magia ofensiva ou uma ocorrência de dano mágico recebido. Recupera 1 carga no início do próprio turno, até o valor da habilidade. Dano em área consome uma carga de cada criatura protegida e resolve normalmente nas demais. Não protege de dano físico nem Veneno; curas e bônus aliados não gastam cargas. A magia é consumida e a habilidade de dano mágico paga mana e esgota normalmente, mesmo quando anulada. Não há contra-ataque.
-O campo mostra o ícone de Resistência à Magia seguido das cargas atuais, incluindo zero. O card completo e sua ajuda mostram Resistência à Magia e explicam a recarga.
-Tempestade Solar foi renomeada para Bola de Fogo: custo 6, 3 de dano mágico a todas as criaturas inimigas, aumentado por Amplificar. O identificador é fireball, inclusive no recurso e na arte. Decks antigos são migrados automaticamente preservando nome, capa, seleção e composição.
-
-
-Ícones de habilidades no campo
-Habilidades e efeitos persistentes têm símbolos no canto inferior esquerdo da carta em campo, com valor quando aplicável, sem fundo preto. Chamado e Disparada ficam apenas na carta completa. Aura aparece somente na criatura geradora; os atributos dos beneficiados já refletem o bônus. Bloqueio e Resistência à Magia sem cargas mostram zero e ficam mais apagados. Habilidades ativáveis indisponíveis também ficam apagadas. Envenenar usa presas; o Veneno recebido usa uma gota. Passe o mouse na carta para abrir sua versão completa e consultar as regras das habilidades.
-
-
-Disposição do duelo
-As cartas em campo ocupam a área principal ampliada. A faixa central reúne a orientação da ação, habilidades ativáveis, Cancelar e Encerrar turno. O rodapé concentra a vida do seu castelo à esquerda, sua mão no centro e a mana dos dois lados à direita. O castelo inimigo fica centralizado atrás da fileira adversária, com sua vida e a identificação IA — facção no canto superior esquerdo. Os castelos continuam sendo os alvos clicáveis de ataque direto e cura. Os contadores de mão/baralho inimigos ficam sob a identificação no canto superior esquerdo; seu baralho aparece junto ao título da mão. A linha inferior mostra o último evento da partida.
-
-
-Controles do combate
-Clique diretamente nas cartas da mão para invocar ou conjurar. Magias e Chamados que pedem alvo aguardam a escolha; cartas automáticas resolvem ao clicar. Cartas sem mana, sem alvo ou sem espaço ficam apagadas. Botão direito continua abrindo a arte.
-Encerrar turno fica amarelo quando ainda há ações legais: jogar uma carta, atacar ou usar uma habilidade com recursos e alvo válidos. A dica do botão indica as categorias disponíveis. O aviso não impede encerrar e não pede confirmação. Enter e 0 numérico continuam funcionando.
-O castelo inimigo fica centralizado acima da fileira adversária; sua identificação jogador — facção aparece no canto superior esquerdo. O nome do jogo e os botões de navegação saíram do combate. Abra o menu com Esc ou pela engrenagem para continuar, ir ao início, começar nova partida, abrir Meus decks, consultar regras ou alternar som. Esc também fecha o menu.
-
-
-Lendárias e Levante da Aldeia
-Cartas lendárias permitem somente 1 cópia de cada por deck; as demais continuam com até 2. O deck tem 22 cartas. A coleção e o editor indicam a raridade e o limite individual.
-Levante da Aldeia: aldeã lendária, custo 5, ataque/vida base iguais ao número de criaturas aldeãs aliadas vivas em campo, contando a própria turba. Multidão: herda habilidades dos OUTROS ALIADOS DA ALDEIA enquanto elas estiverem em campo. Não copia Chamados nem criaturas inimigas. Os atributos e habilidades se atualizam com a entrada e saída das fontes. Duas fontes de Cultivo 1 dão Cultivo 2; valores compatíveis somam, Voo/Vigor/Muralha/Disparada não duplicam. As restrições de Muralha também valem. Outras Multidões e raridade não são copiadas.
-Atributos incluem os bônus normais de Aura e ganhos permanentes; dano sofrido é preservado. Cultivo já ganho não é perdido ao sair a fonte. Perder um aliado reduz a vida base e pode matar a turba ferida. Bloqueio e Resistência à Magia somam capacidade. Bloqueio recupera todas as cargas no início de cada turno; Resistência à Magia recupera uma carga no início do turno do dono. Atualizar o campo não restaura cargas. Disparada copiada ao entrar deixa a turba pronta; adquiri-la depois não prepara uma criatura esgotada. No card fora do campo, os atributos aparecem como */*. No campo, aparecem os números e habilidades atuais.
-Ladina Relâmpago passou a 3/2, mantendo custo 4, Disparada e Envenenar 1.
-No combate, a identificação do oponente fica no canto superior esquerdo, no formato IA — facção; decks só de aldeões mostram IA — Aldeia.
-
-
-Castelos ampliados
-Os dois castelos usam símbolos e números de vida maiores. A vida mostra apenas o valor atual, por exemplo 20 ou 7, sem /20 e sem barra de HP. A vida baixa continua destacada em vermelho. Os contadores de cartas foram separados dos castelos: os do adversário ficam no canto superior esquerdo e o seu baralho aparece no título da mão. Veneno em criaturas continua indicado; castelos são imunes.
-
-
-Boi da Colheita
-Aldeão, custo 3, 2/3. Colheita 1: sempre que Cultivo de um aliado for ativado, ganha +1/+1 permanentemente. Duas ativações aliadas concedem +2/+2; Cultivo 2 de uma criatura conta como uma só ativação. Cultivo inimigo, cura, Chamado e atualizações visuais não ativam Colheita. Se receber Cultivo, sua própria ativação também conta. Levante da Aldeia pode herdar e acumular Colheita; os bônus de ataque/vida já ganhos permanecem se a fonte sair.
-
-
-Atacar com todos
-O botão Atacar com todos executa ataques físicos com as criaturas prontas, da esquerda para a direita. Cada uma prioriza o castelo inimigo. Se Bloqueio impedir o ataque direto, ataca o primeiro alvo permitido; Voo pode ignorar o Bloqueio. Os alvos são recalculados após cada ataque. Criaturas esgotadas, Muralhas e criaturas sem força física não atacam. Não ativa Fúria, magia ou cura, não gasta mana extra e não encerra o turno. A sequência para ao vencer. O botão fica desabilitado se não houver ataques legais.
-
-Castelos e música
-Os castelos possuem artes próprias: azul para você e vinho para a IA. Os alvos clicáveis e a vida atual continuam iguais. O menu usa Moonlit Tavern, de flavioj, criada com o Suno, e os combates usam Chariots Of War, de Aakash Gandhi, ambas em loop e em volume de fundo. A opção Som no menu do combate controla efeitos e música; a configuração permanece ao voltar ao início durante a sessão. Os créditos do menu registram a autoria da música de combate.
-
-Seleção de deck
-Ao clicar em Jogar contra IA no início, escolha um dos decks completos salvos. O deck escolhido torna-se o deck ativo e é usado no próximo duelo; espaços vazios e listas incompletas não aparecem no seletor.
-
-
-Resolução e tela cheia
-A resolução base é 1920×1080, em 16:9. O jogo abre em tela cheia. F11 ou a opção no menu do combate alternam para janela; a janela usa até 1600×900, mantendo proporção e cabendo no monitor. A mão foi ampliada e a biblioteca/coleção usam cinco colunas no layout Full HD.
-
-Seis criaturas, castelos e cliques do editor
-Cada jogador pode ter até 6 criaturas no campo. Invocação normal e criaturas geradas por Chamado respeitam o mesmo limite. Guardião da Aurora tem 2/5, Vigor e Bloqueio 3, sem Cura. A arte dos castelos ocupa uma área horizontal maior, recortada sem distorção; a vida permanece em um único número.
-Na lista direita do editor, clicar numa carta a localiza e destaca na coleção. O botão − à direita remove uma cópia. Clicar em outra linha troca a seleção. Na biblioteca, o primeiro clique seleciona um deck e o segundo ou duplo clique abre sua edição. Um espaço vazio abre a escolha de facção. Os botões laterais continuam disponíveis.
-
-Devota do Alvorecer
-Clérigo, custo 3, 1/4, Cura 1 por 0 mana e esgotamento. Devoção 1: quando sua Cura recuperar vida de uma criatura aliada ou do seu castelo, ou causar dano a um Morto-vivo, ganha +1/+1 permanentemente. Conta uma vez por alvo curado, não por ponto recuperado. Cura de alvo cheio, Cultivo, Colheita, Aura e bônus de vida de Chamado não ativam. Reconstrução que recuperar vida de uma Muralha conta como cura. Levante da Aldeia não herda Devoção desta Clériga: Multidão copia SOMENTE habilidades dos outros aldeões aliados, sem Chamados.
-
-
-Cura e limpeza de Veneno
-Habilidades de Cura, Luz Restauradora e outros efeitos de recuperação removem todo o Veneno da criatura alvo. É permitido curar uma criatura envenenada mesmo com vida cheia; mana e esgotamento continuam sendo gastos. Limpar apenas Veneno, sem recuperar vida, não ativa Devoção. Bônus de vida de Chamado, Cultivo e Colheita não são curas e não limpam Veneno. Muralhas continuam sem receber cura comum; Reconstrução mantém a exceção de reparo.
-Devota do Alvorecer permanece custo 3 e Devoção 1, agora com atributos 1/4 e Cura Célere 1 por 1 mana. Uma cura efetiva feita por ela também ativa sua Devoção uma vez.
-
-
-Custos das habilidades de Cura
-Nos cards atuais, Cura 1 custa 0 mana e esgota; Cura 2 custa 1 mana e esgota. Devota do Alvorecer usa Cura Célere 1 por 1 mana; Clériga da Aurora mantém Cura 2 por 1 mana; Guardião da Aurora não tem Cura. O custo é definido por carta em Heal Cost, permitindo exceções futuras. O custo de invocação da Devota continua 3.
-
-Tipos de criaturas e facção Ruína
-Tipo é independente da facção: Humano, Fera, Artefato, Monstro e Morto-vivo. Aparece na carta completa e nos filtros da coleção. Magias não têm tipo de criatura.
-Ruína pode usar cartas da própria facção e dos Ermos. Aldeia não complementa a Ruína, independentemente de tipo ou habilidade. A Aldeia complementa Vanguarda, Arcano, Submundo, Luminares e Selvagem. Necrópole também não aceita Aldeia. A aventura permite recrutar cartas de qualquer facção após o draft inicial.
-Goblin Saqueador: Monstro, 1 mana, 1/1, Disparada.
-Minotauro da Ruína: Monstro da Ruína, 5 mana, 5/5, Bloqueio 1 e Atropelar.
-Lobisomem das Brumas: Monstro, 4 mana, 3/4, Fúria 1 por 1 mana, sem esgotar.
-Zumbi Serviçal: Ermos, Morto-vivo, 2 mana, 2/1. Chamado: conceda +1/+1 permanente a outro Monstro ou Morto-vivo aliado escolhido. Sem alvo válido, entra sem efeito.
-
-
-Necromancia e Mortos-vivos
-Zumbi Serviçal e Carniçal são Mortos-vivos. Cura causa neles dano mágico igual ao valor da Cura: ignora Armadura, sem contra-ataque, respeitando Resistência à Magia. Não remove Veneno; se causar dano, ativa a Devoção do lado que usou a Cura. Amplificar não altera o valor convertido. Bônus de atributos e Cultivo não são Cura. Pode selecionar Mortos-vivos dos dois lados, mesmo com vida cheia. Alvos vivos e castelos continuam aliados.
-Necromante do Véu: 4 mana, 2/4, Humana da Necrópole. Não conta como Monstro. Chamado: se um Humano aliado ou inimigo já morreu nesta partida, invoque um Carniçal 3/2 Morto-vivo, se houver espaço. A condição persiste até o fim da partida. O Carniçal entra esgotado e é apenas invocado, não pode entrar no deck.
-
-Ruína (novo nome da facção antes chamada Monstros)
-Clamor da Ruína: magia da Ruína, 3 mana. Monstros aliados em campo ganham +2 de ataque até o fim do turno atual. Não afeta outros tipos, não deixa criaturas prontas e não beneficia criaturas invocadas depois. Duas conjurações acumulam +4 e expiram juntas. Bônus permanentes permanecem. Clique na carta para conjurar sem escolher alvo; requer ao menos um Monstro aliado.
-
-Esporos e Regeneração
-Fungo da Ninhada: aldeão Monstro, 3 mana, 1/3, Esporos 1. No início do seu turno, todos os outros Monstros e Feras aliados ganham +1 de vida atual e máxima. Uma criatura com ambos os tipos recebe o bônus uma vez por fonte. Acumula; não é Cura nem Cultivo.
-Troll do Brejo: Ruína Monstro, 4 mana, 3/5 e Regeneração 2. No fim do seu turno, depois do Veneno, recupera até 2 de vida sem exceder a vida máxima. Não revive mortos, não aumenta a vida máxima e funciona esgotado. Não é Cura: não ativa Devoção, não remove Veneno ou Sangramento e recupera vida normalmente em Mortos-vivos e Muralhas.
-Kobold do Ferrão: Ruína Monstro, 2 mana, 2/1, Bloqueio 1 e Envenenar 1. Seus ataques e contra-ataques aplicam Veneno mesmo quando a Armadura absorve todo o dano.
-Monstros da Aldeia, caso existam, são exclusivos de decks só da Aldeia. O Fungo da Ninhada agora pertence à Ruína. Nenhuma carta da Aldeia entra em decks da Ruína.
-
-Comércio e mana temporária
-Comércio dispara uma vez para cada ativação de Cultivo de um aliado. A mana recebida é temporária: aparece em dourado, é gasta antes da mana normal e desaparece ao fim do turno. Ela pode exceder a reserva máxima, mas não aumenta essa reserva. Comerciante Astuta é uma Humana aldeã 1/3 de custo 2 com Comércio 1; por pertencer à Aldeia, não entra em decks da Ruína.
-
-Sangrar
-Novo defensor da Vanguarda: Bastião da Vanguarda, Humano, custo 5, 3/5, Armadura 2 e Bloqueio 2. Bloqueio recupera todas as cargas no início de cada turno, até duas.
-Espadachim das Cicatrizes: Vanguarda, Humano, custo 3, 2/3, Sangrar 1. Ao atacar ou contra-atacar, aplica Sangramento à criatura adversária, mesmo se Armadura absorver o dano. O status acumula e, após cada ação voluntária da criatura afetada (ataque, Disparo Arcano, Cura ou Fúria), ela perde vida igual ao total de Sangramento, ignorando Armadura. O efeito dura até o fim do turno do dono da criatura; se ela não agir, desaparece sem causar dano. Cura remove o Sangramento dos vivos, inclusive com vida cheia; Cura causa dano em Mortos-vivos e não os limpa. Criaturas imunes a Veneno, como Muralhas, também são imunes a Sangramento. Castelos não recebem Sangramento. Contra-ataques não contam como ação voluntária.
-
-Punga: ao atacar o castelo inimigo, compre o número de cartas indicado. A compra segue as regras de mão cheia e fadiga.
-Trombadinha: Submundo, Humano, custo 1, 1/1, Punga 1.
-
-Interface: na montagem, clique em um custo na curva de mana para filtrar a coleção; clique novamente ou use Limpar filtros para ver todos. A coluna 7+ inclui custos de 7 ou mais. No combate, o contorno dourado indica a criatura selecionada e o verde-água indica alvos válidos. Valores de dano, cura e armadura aparecem brevemente sobre os alvos.
-
-Acólita da Aurora: Luminares, Humano, custo 1, 0/2, Cura 1 por 0 mana e esgotamento.
-
-Brio 1: no início do seu turno, se todas as suas criaturas em campo forem aldeãs, esta criatura ganha +1 de ataque permanente. Camponesa Generosa possui Brio 1; Multidão pode herdar e somar Brio de outros aldeões aliados.
-Opções: ajuste separadamente o volume da música e dos efeitos, alterne entre tela cheia e janela e consulte as regras. Os volumes são guardados neste computador. Um cursor de cura aparece ao escolher alvos para Cura e magias de restauração.
-
-Jogar contra IA: escolha o deck adversário no seletor acima das capas e clique no seu deck. Aleatório escolhe entre seus decks completos e válidos a cada partida. Um deck escolhido permanece como adversário ao iniciar nova partida.
-
-O Sombra: Submundo, Humano lendário, custo 5, 3/3, Voo. Chamado: aplica Veneno 1 a todas as criaturas inimigas que não sejam imunes; não afeta castelos. Apenas uma cópia por deck.
-
-Paladino da Alvorada: Luminares, Humano, custo 5, 2/5, Cura Célere 1 e Devoção 2. Cura Célere custa 1 mana, pode ser usada uma vez por turno sem esgotar, inclusive se a criatura estiver esgotada. Só funciona em criaturas e não atinge castelos. Cura uma criatura aliada, removendo Veneno e Sangramento; em Mortos-vivos de qualquer lado causa 1 de dano mágico. Devoção ativa quando sua Cura recupera vida de uma criatura aliada ou causa dano a um Morto-vivo.
-
-IA: prioriza ataques que encerrem a partida; avalia dano após Armadura, risco de contra-ataque e Resistência à Magia ao escolher alvos. Usa Cura, Disparo Arcano e Fúria, inclusive Fúria em criaturas esgotadas, e escolhe alvos distintos para Mísseis Mágicos. Suas decisões usam heurísticas e não garantem a jogada ótima.
-
-Quando a IA conjura uma magia, o card aparece por um instante no canto superior direito. No histórico da partida, clique no nome sublinhado de uma carta para ver sua versão base.
-
-Ressonância 1: sempre que você conjurar uma magia ou usar uma habilidade de dano mágico, a criatura ganha +1/+1 até o início do próximo turno do seu dono. Os bônus acumulam e expiram juntos antes dos efeitos de início de turno. Ao expirar, removem o ataque, a vida atual e a vida máxima concedidos, preservando no mínimo 1 de vida atual. Outros bônus e danos anteriores são preservados. Ativa uma vez por ação, inclusive se a Resistência à Magia anular o dano. Familiar Rúnico e Conjuradora do Éter possuem Ressonância 1. Aprendiz de Feiticeiro não tem Ressonância.
-
-O combate alterna aleatoriamente entre mesas de pedra, floresta e a mesa original ao iniciar uma partida. A barra de mana apresenta gemas azuis e mana temporária dourada; espaços aliados e inimigos têm bordas de cores diferentes. O cursor arcano aparece quando o Disparo Arcano selecionado pode ser usado.
-
-Cartas lendárias usam gema dourada no custo de mana e continuam limitadas a uma cópia por deck. No combate, as criaturas entram da esquerda para a direita sem quadros vazios; a barra de mana fica no canto inferior direito, atrás da mão se houver sobreposição.
-
-Recruta de Ferro: Guerreira Humana, custo 1, 1/2 e Armadura 1.
-
-Saltador dos Telhados: Submundo, Humano, custo 3, 3/2 e Voo. Seus ataques ignoram Bloqueio.
-
-Negociante de Segredos: Submundo, Humana, custo 2, 2/1. Chamado: escolha conceder Punga 1 ou Envenenar 2 permanentemente a outro aliado. Acumula. Sem outro aliado, entra sem efeito. O Sombra não possui mais Punga naturalmente.
-
-O Zzz animado aparece nas criaturas recém-invocadas que ainda aguardam para agir. Para criaturas que já agiram, a espada riscada ou a ampulheta só aparece quando selecionadas; fora da seleção, ficam apenas escurecidas. A mana normal aparece em duas fileiras de cinco gemas; mana temporária aparece em dourado à parte.
-
-Interface de combate: cartas da mão ampliam suavemente ao passar o mouse, com detalhes das habilidades ao lado. Atacar com todos e Encerrar turno têm posições fixas. Ao selecionar um atacante e passar o mouse por um alvo válido, a prévia informa dano causado, dano recebido, absorção por Armadura e destruição prevista. O cálculo não realiza a ação. Orientações de alvo são curtas e o histórico completo fica no botão de olho. Bloqueio concedido por efeitos também aparece no campo e na inspeção da criatura.
-
-Ao selecionar uma criatura pronta com Disparo Arcano, esse ataque é escolhido por padrão se houver mana para usá-lo, inclusive quando o custo for zero. O botão Ataque físico permite alternar. Sem mana suficiente, a seleção começa pelo ataque físico.
-
-Ressonância tem um efeito de ondas arcanas e som próprio. Mãos Flamejantes e Bola de Fogo usam chamas animadas e som de fogo. Esporos não beneficia a própria fonte; fontes diferentes continuam beneficiando umas às outras. Mãos Flamejantes considera os vizinhos imediatos do alvo antes de resolver as mortes, aplica dano mágico separadamente e ativa Ressonância uma vez por uso.
-
-
-Facção Selvagem
-Druidas e patrulheiros podem compor decks com cartas Selvagem e aldeãs. Alcance obriga criaturas com Voo a atacar um defensor com Alcance e concede +1 de força física ao atacar ou contra-atacar uma criatura com Voo e ignora a redução de Voo ao atacar. O Texugo-do-mel Gigante é imune a Veneno, dano mágico e magias, inclusive benéficas. Raízes Enredantes custa 2; o Druida das Raízes usa sua habilidade por 1 mana e esgotamento. A criatura atingida não pode declarar ataques durante seu próximo turno. Seiva Renovadora concede Regeneração 2 por cinco fins de turno do alvo. Elfo é um tipo de criatura.
-
-Deck Aliança da Floresta: reúne todas as cartas Selvagem e aliados aldeões em 22 cartas. Ao atualizar um arquivo antigo, o deck ocupa um espaço vazio sem substituir os decks existentes.
-
-Druida dos Companheiros: Selvagem, Humana, custo 3, 1/3. Aura: +1 de ataque para Feras aliadas enquanto ela estiver em campo; fontes acumulam e o bônus termina quando elas saem. Javali da Investida: Selvagem, Fera, custo 3, 3/2, Disparada; entra pronto para atacar.
-
-Cervo da Clareira: Selvagem, Fera, custo 3, 1/2. No início do seu turno, compra 1 carta adicional. União da Matilha: magia Selvagem, custo 2; concede Matilha 1 a todas as criaturas em campo, inclusive inimigas, exceto as imunes a magias. Matilha 1: quando outra Fera aliada entra em campo, ganha +1 de ataque até o fim do turno. Cada concessão acumula.
-
-Lobo do Ermo: Selvagem, Fera, custo 1, 2/1, Matilha 1. Quando outra Fera aliada entra em campo, ganha +1 de ataque até o fim do turno.
-
-Atropelar: ao atacar uma criatura, o dano físico que sobrar depois de superar Armadura, redução de Voo e a vida atual do alvo atinge o castelo inimigo. O alvo ainda contra-ataca normalmente, mesmo se o atacante ou o castelo forem destruídos. Não ativa em contra-ataques nem dano mágico. Bloqueio determina os alvos válidos normalmente.
-
-
-Aldeia e Necrópole
-Os antigos Neutros agora são Aldeia. Complementam Vanguarda, Arcano, Submundo, Luminares e Selvagem; não complementam Ruína nem Necrópole. Decks só da Aldeia continuam permitidos.
-Necrópole estreia com Necromante das Cinzas (4 mana, Humano 2/4, Colher Almas 1 e Disparo Necrótico 1) e Sentinela da Cripta (2 mana, Morto-vivo 1/3, Bloqueio 1). As duas cartas estão na coleção e nas ofertas da aventura, mas ainda não formam um deck legal de 22 cartas.
-Colher Almas N: a morte de outro aliado concede +N/+N permanentemente naquele combate. Cada morte conta uma vez. Não ativa para mortes inimigas nem quando a própria fonte morre simultaneamente.
-A Ruína mantém seu deck padrão de 22 cartas com Fungo da Ninhada, Capataz das Minas e Pintura de Guerra, sem depender da Aldeia. Decks antigos da Ruína recebem as substituições compatíveis ao carregar.
-
-
-Ermos — complemento de Ruína e Necrópole
-Ermos reúne Lobo da Noite (antes Aldeia) e Zumbi Serviçal (antes Ruína). A Necromante do Véu agora pertence à Necrópole. Os atributos, artes e habilidades desses cards foram mantidos.
-Ruína e Necrópole podem usar Ermos, mas não Aldeia. As cinco facções anteriores continuam usando Aldeia e não podem usar Ermos. Humanos dos Ermos também podem complementar a Ruína.
-O construtor oferece nove facções. Decks salvos recebem substituições compatíveis para os cards transferidos quando necessário; nomes, espaços, tamanhos e seleção ativa são preservados. Na aventura, o recrutamento continua livre após o draft inicial.
-
-
-Novos aliados dos Ermos
-Carniçal Faminto: Morto-vivo dos Ermos, custo 3, 3/3, Carniceiro 1. Quando outra criatura morre, aliada ou inimiga, recupera 1 de vida até a vida máxima. Não é Cura, não remove Veneno/Sangramento, não ativa Devoção e não revive uma fonte que morreu junto com a vítima.
-Ogro Errante: Monstro dos Ermos, custo 4, 4/4, Atropelar. Pode receber os bônus de Clamor da Ruína e ser alvo de Pintura de Guerra.
-Ambos complementam Ruína e Necrópole e podem ser recrutados na aventura.
-
-Hiena dos Ermos: Fera dos Ermos, custo 3, 3/2, Envenenar 1. Ataques e contra-ataques físicos aplicam 1 de Veneno a criaturas. Pode complementar Ruína e Necrópole e ser recrutada na aventura.
-
-Diretriz de balanceamento: Aldeia e Ermos são complementares. Seus cards devem ser, em geral, um pouco menos eficientes que os das facções principais de custo semelhante, considerando atributos, habilidades e sinergias em conjunto.
-
-Familiar Rúnico pertence à facção Arcano: Fera de custo 2, 0/3, Amplificar 1 e Ressonância 1. O Familiar invocado pela Conjuradora do Éter usa o mesmo card.
-
-
-Novos cards da Necrópole
-Cripta Profanada: custo 4, Artefato 0/5 com Muralha. Reanimar: no início do seu turno, invoca um Zumbi 2/2 se houver espaço. Não gasta mana nem carta; o Zumbi entra esgotado. Campo cheio perde a ativação. A Cripta não tem Bloqueio adicional.
-Esqueleto Inquieto: custo 1, Morto-vivo 1/1 com Disparada; pode atacar no turno em que entra.
-Zumbi: Morto-vivo 2/2 sem habilidades, apenas invocado; não aparece nas recompensas nem na coleção de montagem.
-Disparada é o nome usado para a habilidade swift em todo o jogo.
-
-
-Dano necrótico
-Cura Mortos-vivos até o máximo, ignora Artefatos e causa dano aos demais tipos, ignorando Armadura. Amplificar aumenta o valor. Antimagia protege contra o dano aos vivos; imunidade a magia impede o efeito. A restauração necrótica não é Cura comum, não remove Veneno/Sangramento nem ativa Devoção.
-Maré Sepulcral: magia da Necrópole, custo 4. Aplica 2 de dano necrótico às criaturas inimigas e a todos os Mortos-vivos dos dois lados. Não atinge castelos.
-Necromante das Cinzas: Disparo Necrótico 1 substitui Disparo Arcano. Custa 1 mana e esgota. Pode ferir inimigos ou curar Mortos-vivos de qualquer lado; Artefatos são ignorados. A prévia mostra a vida restaurada e o cursor indica cura em verde.
-
-Impulsivo — Esqueleto Inquieto
-Ao encerrar seu turno, se estiver pronto, apto e ainda não tiver atacado, realiza um ataque físico automático como Atacar com todos. Respeita Bloqueio, chefes, armadilhas e impedimentos de ataque. Não concede ataques extras nem deixa a criatura pronta. Resolve antes dos efeitos de fim de turno. O Esqueleto Inquieto mantém custo 1, 1/1 e Disparada.
-
-
-Efêmero e Tempestade de Areia
-Efêmero: após realizar ou defender um ataque físico, a criatura é destruída, depois de resolver o combate. Magias e habilidades não contam como ataque ou defesa.
-Tempestade de Areia: causa 2 de dano mágico aos dois castelos e a todas as criaturas que não sejam da facção Ermos, nos dois lados. Ignora Armadura; Antimagia e imunidade a magia protegem as criaturas, e Amplificar aumenta o dano.
-
-Escavação: no início do turno do controlador, cada criatura com Escavação causa o valor indicado de dano físico a cada castelo. Armadura reduz cada ocorrência separadamente. A partida termina imediatamente se o dano for letal.
-
-Pintura de Guerra: magia da Ruína de custo 2. Uma criatura aliada alvo ganha +2 de ataque e Impulsivo permanentemente. Não a deixa pronta nem concede ataque extra.
-
-Arauta das Dunas: Ermos, Monstro, custo 3, 2/3. Sua Aura concede +1 de ataque aos outros aliados dos Ermos enquanto ela estiver em campo; várias Auras se acumulam.
-Khar, Devorador das Dunas: Fera lendária dos Ermos, custo 7, 8/8, Atropelar. Não pode ser comandado a atacar. Ao fim do turno de seu controlador, mesmo recém-convocado ou esgotado, ataca uma criatura aleatória, aliada ou inimiga, que não seja dos Ermos. Ignora Bloqueio, mas respeita impedimentos como Raízes; sem alvo válido, não ataca. O dano excedente de Atropelar pode atingir o castelo inimigo.
-
-Guia das Caravanas: Humano dos Ermos, custo 4, 3/2. Chamado: invoca um Camelo 1/3 com Bloqueio 1, se houver espaço. O camelo é uma Fera dos Ermos e não pode ser incluído diretamente no deck.
-
-Furtivo: a criatura não pode ser atacada nem escolhida como alvo de magias ou habilidades, inclusive aliadas. Efeitos sem alvo, como dano em área, ainda a afetam. Ao atacar, perde Furtivo pelo resto da partida. Enquanto estiver furtiva, não obriga ataques com Bloqueio ou Alcance.
-
-Caçador Anubita: Monstro dos Ermos, custo 5, 5/3 e Furtivo. Como os demais, perde Furtivo ao atacar e continua vulnerável a efeitos sem alvo.
-
-Meus decks: selecione um deck e escolha Excluir deck para removê-lo após confirmação; o espaço fica livre e o rascunho correspondente também é removido. Se o deck ativo for excluído, outro deck completo é selecionado.
-
-Aventura: cada expedição começa com 2 dados; os níveis 4, 8, 12, 16 e 20 concedem cada um +1 dado inicial em novas expedições, no lugar da melhoria de escolha. No recrutamento inicial, gaste 1 dado para trocar as três ofertas por cartas de qualquer custo da facção escolhida e seu complemento. Dados e ofertas são salvos com a expedição. O ícone no canto superior permite salvar e sair. A opção Abandonar expedição fica na tela de continuar a aventura.
-
-Worg da Ruína: Fera da Ruína, custo 3, 2/3. Montaria 1 concede +1 de ataque enquanto houver pelo menos um aliado vivo imediatamente ao lado; aliados dos dois lados não duplicam o bônus. Ao perder o último vizinho, o bônus termina.
-
-Aventura: gaste 1 dado para trocar os poderes oferecidos, as cartas recebidas após vitória ou o item encontrado. O item é trocado antes de escolher a carta que o receberá. Dados e ofertas atuais são salvos com a expedição.
-
-Fazendeiro Galante: Humano da Aldeia, custo 4, 3/4 e Brio 1. No início do próprio turno, se todas as suas criaturas forem da Aldeia, ganha +1 de ataque permanentemente.
+[color=#f2d388][font_size=22][b]REALMRIFT — REGRAS DO DUELO[/b][/font_size][/color]
+
+[color=#e6c677][b]OBJETIVO[/b][/color]
+Reduza a vida do castelo inimigo de [b]20[/b] para [b]0[/b]. Em combates de chefe no Modo Aventura, o castelo inimigo é substituído por uma criatura chefe — derrote-a para vencer. Se ambos os castelos chegarem a 0 ao mesmo tempo, o duelo termina em empate.
+
+[color=#e6c677][b]TURNOS, MULLIGAN E MANA[/b][/color]
+• Quem começa é sorteado: o 1º jogador recebe [b]3[/b] cartas; o 2º recebe [b]4[/b].
+• Antes da primeira compra, ambos fazem um [b]mulligan gratuito[/b], podendo trocar qualquer quantidade de cartas da mão inicial.
+• O 2º jogador recebe [b]+1 de mana temporária[/b] no seu primeiro turno (gasta primeiro e some ao fim do turno).
+• A mana máxima cresce [b]+1[/b] por turno até [b]10[/b] e é recarregada no início de cada turno.
+• Compre [b]1 carta[/b] por turno. Limites: [b]7 cartas[/b] na mão (excedentes são destruídas) e [b]6 criaturas[/b] em campo.
+• [b]Fadiga:[/b] sem cartas no baralho, cada compra causa dano crescente ao próprio castelo (1, 2, 3...).
+
+[color=#e6c677][b]INVOCAÇÃO E COMBATE[/b][/color]
+• Clique em uma carta da mão e pague seu custo de mana. Magias resolvem uma vez e não ocupam espaço.
+• Criaturas entram esgotadas (salvo com [b]Disparada[/b]) e ficam prontas no início do próximo turno.
+• Uma criatura pronta pode [b]atacar[/b] OU usar uma [b]habilidade que esgota[/b]. Defender não esgota.
+• No combate físico entre criaturas, atacante e defensor causam dano simultaneamente. Ataques diretos ao castelo não geram contra-ataque.
+
+[color=#e6c677][b]TIPOS DE CRIATURA E REGRAS ESPECIAIS[/b][/color]
+• [b]Artefato:[/b] imune a Veneno, Sangramento, dano necrótico e magias que visam criaturas vivas. Não pode receber Cura comum, mas pode ser reparado por [b]Reconstrução[/b].
+• [b]Morto-vivo:[/b] imune a Veneno e não é afetado por magias que visam criaturas vivas. [b]Cura[/b] causa dano mágico, [b]dano Radiante[/b] é dobrado e [b]dano necrótico[/b] restaura vida até o máximo.
+• [b]Muralha:[/b] não pode declarar ataques (mesmo com bônus de ataque ou Vigor).
+
+[color=#e6c677][b]DEFESA, PROTEÇÃO E TIPOS DE DANO[/b][/color]
+• [b]Armadura N:[/b] reduz cada instância de dano físico recebido em N (mín. 0), inclusive contra-ataques. Não é gasta e não reduz dano mágico.
+• [b]Bloqueio N:[/b] enquanto tiver cargas, ataques físicos inimigos devem mirar uma criatura com Bloqueio ativo. Cada ataque recebido consome 1 carga (mesmo se a Armadura absorver todo o dano). Recarrega todas as cargas até o máximo N no início de cada turno (de qualquer jogador). [b]Voo[/b] e [b]magia[/b] ignoram Bloqueio e não gastam carga; contra-ataques também não consomem Bloqueio.
+• [b]Resistência à Magia N:[/b] cada carga anula uma magia ofensiva ou ocorrência de dano mágico/necrótico. Recarrega 1 carga no início do seu turno, até N. Não protege contra dano físico nem Veneno.
+• [b]Imunidade a Magia:[/b] imune a todas as magias (inclusive aliadas) e a dano mágico e necrótico.
+• [b]Dano Mágico:[/b] ignora Armadura e Bloqueio e não gera contra-ataque.
+• [b]Dano Necrótico:[/b] restaura Mortos-vivos, ignora Artefatos e fere demais alvos ignorando Armadura e contra-ataque.
+• [b]Dano Radiante:[/b] ignora Armadura e é dobrado contra Mortos-vivos.
+• [b]Veneno N / Envenenar N:[/b] ataques e contra-ataques físicos aplicam Veneno (mesmo se a Armadura absorver o dano). Causa dano ao fim do turno do dono ignorando Armadura e expira (salvo veneno persistente). Artefatos e Mortos-vivos são imunes. Cura remove Veneno.
+• [b]Sangramento N:[/b] ataques e contra-ataques aplicam Sangramento. Causa dano ignorando Armadura após a criatura agir e dura até o fim do turno do dono. Artefatos são imunes. Cura remove Sangramento.
+
+[color=#e6c677][b]PALAVRAS-CHAVE DE COMBATE[/b][/color]
+• [b]Disparada:[/b] entra pronta e pode atacar no mesmo turno.
+• [b]Voo:[/b] ignora Bloqueio ao atacar; ao defender um ataque físico, sofre 1 de dano a menos (exceto contra Alcance ou Voo).
+• [b]Alcance:[/b] intercepta atacantes com Voo; ganha +1 de ataque contra Voo e ignora sua redução defensiva.
+• [b]Iniciativa:[/b] ao atacar uma criatura, causa dano antes do contra-ataque. Se matar o alvo, não sofre retorno. Contra Prontidão, o combate é simultâneo.
+• [b]Prontidão:[/b] ao defender, causa dano antes do atacante. Contra Iniciativa, o combate é simultâneo.
+• [b]Lento:[/b] em combate físico, golpeia por último. Se receber Iniciativa ou Prontidão, perde Lento em vez de ganhar a habilidade.
+• [b]Atropelar:[/b] dano físico excedente ao matar uma criatura defensora atinge o castelo inimigo (não vale em contra-ataques).
+• [b]Furtivo:[/b] não pode ser alvo de ataques, magias ou habilidades (inclusive aliadas). Atacar quebra Furtivo permanentemente.
+• [b]Inofensivo:[/b] não pode ser bloqueado por criaturas com ataque maior que o seu.
+• [b]Vigor:[/b] usa o maior valor entre ataque base e vida atual em ataques e defesas (inclusive contra castelos).
+• [b]Fúria N:[/b] 1×/turno, pague 1 mana para ganhar +N de ataque permanente sem esgotar.
+• [b]Tiro à Distância N:[/b] pague o custo e esgote para causar N de dano físico à distância (ignora Bloqueio e contra-ataque; Armadura reduz).
+• [b]Quebra-Cripta +3:[/b] ganha +3 de ataque ao atacar ou contra-atacar Mortos-vivos ou Artefatos.
+• [b]Impulsivo:[/b] no fim do turno, ataca automaticamente se estiver pronto e ainda não tiver atacado.
+• [b]Efêmero:[/b] destruído após atacar ou defender um ataque físico.
+• [b]Ferido:[/b] sempre entra em campo com 1 de vida atual e sua vida máxima normal.
+
+[color=#e6c677][b]HABILIDADES E GATILHOS[/b][/color]
+• [b]Chamado:[/b] efeito ativado uma vez ao jogar a criatura da mão.
+• [b]Último Rito:[/b] efeito ativado quando a criatura morre.
+• [b]Aura:[/b] bônus contínuo enquanto a fonte estiver viva em campo.
+• [b]Amplificar N:[/b] suas magias e habilidades de dano mágico/necrótico causam +N de dano.
+• [b]Ressonância N:[/b] ao causar dano mágico/necrótico com magia ou habilidade, ganha +N/+N até o início do próximo turno.
+• [b]Cura N / Cura Rápida N:[/b] restaura vida de vivos/castelo e remove Veneno e Sangramento; em Mortos-vivos causa dano mágico. Não afeta Artefatos.
+• [b]Bênção da Aurora N:[/b] no início do turno, cura um aliado ferido aleatório (exceto Muralhas e Artefatos) ou causa dano radiante a um inimigo aleatório.
+• [b]Carniceiro N:[/b] quando outra criatura morre (aliada ou inimiga), recupera N de vida até sua vida máxima. Não é Cura: funciona em Mortos-vivos, não remove Veneno nem Sangramento e não revive criaturas mortas.
+• [b]Cultivo N:[/b] no início do turno, ganha +N de vida atual e máxima.
+• [b]Colheita N:[/b] sempre que um aliado ativa Cultivo, ganha +N/+N permanente.
+• [b]Comércio N:[/b] sempre que um aliado ativa Cultivo, ganha +N de mana temporária neste turno.
+• [b]Devoção N:[/b] quando sua Cura restaura vida aliada ou fere Morto-vivo, ganha +N/+N permanente.
+• [b]Colheita de Almas N:[/b] quando outro aliado morre, ganha +N/+N permanente.
+• [b]Regeneração N:[/b] ao fim do turno (após Veneno), recupera N de vida até o máximo.
+• [b]Esporos N:[/b] no início do turno, outros Monstros e Feras aliados ganham +N de vida atual e máxima.
+• [b]Montaria N:[/b] ganha +N de ataque enquanto estiver adjacente a pelo menos um aliado vivo.
+• [b]Matilha N:[/b] quando outra Fera aliada entra em campo, ganha +N de ataque até o fim do turno.
+• [b]Escavação N:[/b] no início do turno, causa N de dano físico a ambos os castelos (Armadura reduz).
+• [b]Furto N:[/b] compra N carta(s) ao atacar o castelo inimigo.
+• [b]Lendária:[/b] permite no máximo 1 cópia por deck (cartas comuns permitem até 2).
+
+[color=#e6c677][b]DECKS, MODOS E CONTROLES[/b][/color]
+• [b]Decks padrão:[/b] 22 cartas (até 2 cópias de cartas comuns; 1 de lendárias), em 15 espaços salvos. Cada facção aceita seu suporte compatível (Aldeia ou Ermos).
+• [b]Modo Aventura:[/b] duas expedições com escolhas de rota, draft de 15 cartas, mercadores, curandeiras, poderes, Chinjorin e chefes multifase.
+• [b]Multijogador:[/b] duelo direto por IP na porta [b]24567/UDP[/b] (ENet).
+• [b]Controles:[/b] clique esquerdo seleciona/joga; [b]botão direito[/b] abre a arte em tela cheia com texto; [b]Enter / 0 numérico[/b] encerra o turno; [b]Esc[/b] abre menu/fecha modais; [b]F11[/b] alterna tela cheia.

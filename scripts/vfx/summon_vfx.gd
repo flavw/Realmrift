@@ -229,4 +229,61 @@ static func show_turn_banner(host: Node, is_player_turn: bool, custom_label: Str
 	tween.chain().tween_interval(0.46)
 	tween.chain().tween_property(banner, "modulate:a", 0.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(banner.queue_free)
-	tween.chain().tween_callback(banner.queue_free)
+
+static func animate_moon_herald_horn(host: Control, action: Dictionary, field_nodes: Array) -> void:
+	if String(action.get("card", "")) != "moon_herald":
+		return
+	var side: int = int(action.get("side", 0))
+	var src_node: Control = field_nodes[side].get(int(action.get("attacker", -1)))
+	var target_node: Control = field_nodes[side].get(int(action.get("buff_target", -1)))
+	if not is_instance_valid(src_node):
+		return
+	host.play_sound("herald_horn")
+	var layer := CanvasLayer.new()
+	layer.layer = 120
+	host.add_child(layer)
+	var origin: Vector2 = src_node.get_global_rect().get_center()
+	var rings: Array[Panel] = []
+	for i in range(3):
+		var ring := Panel.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0, 0, 0, 0)
+		st.border_color = Color("ffe69e") if i != 1 else Color("b7dcff")
+		st.set_border_width_all(5 - i)
+		st.set_corner_radius_all(200)
+		ring.add_theme_stylebox_override("panel", st)
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.size = Vector2(44, 44)
+		ring.position = origin - ring.size * 0.5
+		ring.pivot_offset = ring.size * 0.5
+		ring.modulate = Color(1, 1, 1, 0.0)
+		layer.add_child(ring)
+		rings.append(ring)
+		var tw := layer.create_tween()
+		tw.tween_interval(i * 0.14)
+		tw.tween_callback(func():
+			if is_instance_valid(ring):
+				ring.modulate.a = 0.95)
+		tw.set_parallel(true)
+		tw.tween_property(ring, "scale", Vector2(4.2, 4.2), 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ring, "modulate:a", 0.0, 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if is_instance_valid(target_node):
+		host.status_effect("spell_buff", target_node)
+		var t_pos: Vector2 = target_node.get_global_rect().get_center()
+		var beam := ColorRect.new()
+		beam.color = Color("ffe49a")
+		beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var diff := t_pos - origin
+		beam.size = Vector2(maxf(8.0, diff.length()), 5.0)
+		beam.position = origin - Vector2(0, 2.5)
+		beam.pivot_offset = Vector2(0, 2.5)
+		beam.rotation = diff.angle()
+		beam.modulate.a = 0.0
+		layer.add_child(beam)
+		var btw := layer.create_tween()
+		btw.tween_interval(0.18)
+		btw.tween_property(beam, "modulate:a", 0.85, 0.12)
+		btw.tween_property(beam, "modulate:a", 0.0, 0.35)
+	await host.get_tree().create_timer(0.75).timeout
+	if is_instance_valid(layer):
+		layer.queue_free()

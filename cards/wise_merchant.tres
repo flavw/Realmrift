@@ -6,7 +6,8 @@
 [resource]
 script = ExtResource("1")
 cost = 2
-health = 3
+attack = 0
+health = 4
 artwork = ExtResource("2")
 commerce = 1
 lore = "She knew what the harvest would fetch before the seed hit the ground."

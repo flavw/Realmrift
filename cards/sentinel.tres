@@ -14,4 +14,5 @@ artwork_focus = Vector2(0.5, 0.48)
 artwork_zoom = 1.04
 faction = 0
 lore = "His watch never ends. The clock has stopped bothering to tell him."
+monster_slayer = true
 title = "Iron Sentinel"

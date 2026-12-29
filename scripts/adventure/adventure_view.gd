@@ -220,12 +220,34 @@ func render() -> void:
 			text(GameLocale.text("Choose a power for this expedition."),22,choices)
 			if run.options.is_empty():run.options=run.power_options()
 			for p in run.options:
-				var cat: String = String(State.POWER_CATEGORIES.get(p, "combat"))
-				var cat_label: String = GameLocale.text(String(State.POWER_CATEGORY_LABELS.get(cat, "Combat")))
-				var power_button:=action("%s  [%s]\n%s" % [GameLocale.text(State.POWERS[p].name), cat_label, GameLocale.text(State.POWERS[p].description)],pick_power.bind(p),"",choices)
+				var power_button:=action("",pick_power.bind(p),"",choices)
 				power_button.custom_minimum_size.y=96
 				power_button.name="AdventurePower_"+p
 				power_button.icon=preload("res://scripts/ui/card_skin.gd").texture(State.POWER_ICONS[p]);power_button.expand_icon=true;power_button.add_theme_constant_override("icon_max_width",38)
+				var p_box:=VBoxContainer.new()
+				p_box.mouse_filter=Control.MOUSE_FILTER_IGNORE
+				p_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				p_box.offset_left=64;p_box.offset_right=-16;p_box.offset_top=12;p_box.offset_bottom=-12
+				p_box.alignment=BoxContainer.ALIGNMENT_CENTER
+				p_box.add_theme_constant_override("separation",4)
+				power_button.add_child(p_box)
+				var p_title:=Label.new()
+				p_title.mouse_filter=Control.MOUSE_FILTER_IGNORE
+				p_title.text=GameLocale.text(State.POWERS[p].name)
+				p_title.add_theme_font_size_override("font_size",19)
+				p_title.add_theme_color_override("font_color",Color("f3dfaa"))
+				var bold_font:=FontVariation.new()
+				bold_font.base_font=p_title.get_theme_default_font()
+				bold_font.variation_embolden=0.65
+				p_title.add_theme_font_override("font",bold_font)
+				p_box.add_child(p_title)
+				var p_desc:=Label.new()
+				p_desc.mouse_filter=Control.MOUSE_FILTER_IGNORE
+				p_desc.text=GameLocale.text(State.POWERS[p].description)
+				p_desc.add_theme_font_size_override("font_size",15)
+				p_desc.add_theme_color_override("font_color",Color("d8e3ed"))
+				p_desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				p_box.add_child(p_desc)
 			add_reroll_button("PowerReroll",GameLocale.text("Reroll powers · costs 1 die"),choices)
 		"map":
 			var navigation:=HBoxContainer.new();navigation.add_theme_constant_override("separation",20);body.add_child(navigation)

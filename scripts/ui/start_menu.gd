@@ -364,7 +364,7 @@ func show_options() -> void:
   add_child(options_dialog)
   options_dialog.configure(Music.ensure(get_tree()),show_rules)
   options_dialog.connect("language_changed",refresh_language,CONNECT_DEFERRED)
- options_dialog.popup_centered(Vector2i(620,510))
+ options_dialog.popup_centered(Vector2i(620,450))
 
 func refresh_language() -> void:
  for dialog in [rules_dialog,credits_dialog,extras_dialog,lore_dialog]:
@@ -384,11 +384,11 @@ func show_extras() -> void:
   extras_dialog.title=GameLocale.text("Extras — Realmrift")
   extras_dialog.ok_button_text=GameLocale.text("Close")
   var box:=VBoxContainer.new()
-  box.custom_minimum_size=Vector2(420,170)
+  box.custom_minimum_size=Vector2(420,236)
   box.add_theme_constant_override("separation",14)
   extras_dialog.add_child(box)
   var intro:=Label.new()
-  intro.text=GameLocale.text("Explore the world story, factions, and credits.")
+  intro.text=GameLocale.text("Explore the world story, rules, and credits.")
   intro.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
   intro.modulate=Color("c5d6e6")
   box.add_child(intro)
@@ -399,6 +399,12 @@ func show_extras() -> void:
   UiTheme.primary(lore_btn)
   lore_btn.pressed.connect(func():extras_dialog.hide();show_lore())
   box.add_child(lore_btn)
+  var rules_btn:=Button.new()
+  rules_btn.name="ExtrasRules"
+  rules_btn.text=GameLocale.text("Rules")
+  rules_btn.custom_minimum_size.y=50
+  rules_btn.pressed.connect(func():extras_dialog.hide();show_rules())
+  box.add_child(rules_btn)
   var cred_btn:=Button.new()
   cred_btn.name="ExtrasCredits"
   cred_btn.text=GameLocale.text("Credits")
@@ -406,7 +412,7 @@ func show_extras() -> void:
   cred_btn.pressed.connect(func():extras_dialog.hide();show_credits())
   box.add_child(cred_btn)
   add_child(extras_dialog)
- extras_dialog.popup_centered(Vector2i(480,250))
+ extras_dialog.popup_centered(Vector2i(480,320))
 
 func show_lore() -> void:
  if not is_instance_valid(lore_dialog):
@@ -418,12 +424,25 @@ func show_rules() -> void:
  if not is_instance_valid(rules_dialog):
   rules_dialog = AcceptDialog.new()
   rules_dialog.title = GameLocale.text("How to Play — Realmrift")
+  rules_dialog.ok_button_text = GameLocale.text("Close")
+  var margin := MarginContainer.new()
+  margin.add_theme_constant_override("margin_left", 16)
+  margin.add_theme_constant_override("margin_right", 16)
+  margin.add_theme_constant_override("margin_top", 12)
+  margin.add_theme_constant_override("margin_bottom", 8)
+  rules_dialog.add_child(margin)
   var manual := RichTextLabel.new()
-  manual.custom_minimum_size = Vector2(780,500)
+  manual.bbcode_enabled = true
+  manual.scroll_active = true
+  manual.fit_content = false
+  manual.custom_minimum_size = Vector2(900, 580)
+  manual.add_theme_font_size_override("normal_font_size", 16)
+  manual.add_theme_font_size_override("bold_font_size", 16)
+  manual.add_theme_constant_override("line_separation", 4)
   manual.text = GameLocale.manual()
-  rules_dialog.add_child(manual)
+  margin.add_child(manual)
   add_child(rules_dialog)
- rules_dialog.popup_centered(Vector2i(840,600))
+ rules_dialog.popup_centered(Vector2i(960, 680))
 
 func show_credits() -> void:
  if not is_instance_valid(credits_dialog):

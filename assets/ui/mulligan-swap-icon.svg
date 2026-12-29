@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="52" fill="#0d1828" fill-opacity="0.72"/><g fill="none" stroke="#16263c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M96 52a36 36 0 1 0-1.5 29"/><path d="M78 30 98 52 74 56"/></g><g fill="none" stroke="#ffe098" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M96 52a36 36 0 1 0-1.5 29"/><path d="M78 30 98 52 74 56"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Outer outline matching original #16263c outline_size -->
+  <g fill="none" stroke="#16263c" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M98.5 76 A36.5 36.5 0 1 1 91.5 38.5" stroke-width="20"/>
+  </g>
+  <polygon points="103,24 106,54 76,47" fill="#16263c" stroke="#16263c" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Inner gold-cream arrow matching original #ffe098 -->
+  <g fill="none" stroke="#ffe098" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M98.5 76 A36.5 36.5 0 1 1 91.5 38.5" stroke-width="10"/>
+  </g>
+  <polygon points="103,24 106,54 76,47" fill="#ffe098" stroke="#ffe098" stroke-width="2" stroke-linejoin="round"/>
+</svg>

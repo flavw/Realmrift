@@ -1,30 +1,80 @@
-REALMRIFT — HOW TO PLAY
+[color=#f2d388][font_size=22][b]REALMRIFT — HOW TO PLAY[/b][/font_size][/color]
 
-WINNING A DUEL
-Reduce the opposing castle to zero health. Regular castles start at 20. Adventure bosses can replace the castle with a creature. In those fights, defeat the boss to win. If both castles reach zero at once, the duel ends in a draw.
+[color=#e6c677][b]OBJECTIVE[/b][/color]
+Reduce the opposing castle from [b]20[/b] to [b]0[/b] health. In Adventure boss fights, the enemy castle is replaced by a boss creature — defeat it to win. If both castles hit 0 at once, the duel ends in a draw.
 
-OPENING HAND AND MANA
-The first player draws three opening cards, the second draws four. Both players get one free mulligan. Click any cards you want to replace, then confirm. The second player receives one extra temporary mana on their first turn. You draw one card per turn and refill your mana, gaining one maximum mana per turn up to ten. Temporary mana is spent first and expires at the end of the turn. The hand holds seven cards. Draws beyond the limit are discarded. If your deck is empty, drawing deals increasing fatigue damage to your castle.
+[color=#e6c677][b]TURNS, MULLIGAN AND MANA[/b][/color]
+• Starting player is chosen randomly: 1st player draws [b]3[/b] cards; 2nd draws [b]4[/b].
+• Both players get one free [b]mulligan[/b] to replace any number of opening cards.
+• The 2nd player gains [b]+1 temporary mana[/b] on their first turn (spent first, expires at end of turn).
+• Maximum mana grows by [b]+1[/b] per turn up to [b]10[/b] and refills each turn.
+• Draw [b]1 card[/b] per turn. Limits: [b]7 cards[/b] in hand (excess discarded) and [b]6 creatures[/b] per board.
+• [b]Fatigue:[/b] when your deck is empty, each draw deals increasing damage to your castle (1, 2, 3...).
 
-PLAYING CARDS
-Click a card in your hand to play it. The number at the top is its mana cost. Creatures take a space on the board and normally need to wait until your next turn to act. Spells resolve once and do not take up board space. For a targeted spell or entry ability, click a highlighted target. Canceling the selection leaves your card and mana available. Hover over a card to read its full rules and right-click to see its illustration. Click or press Esc to close the art view.
+[color=#e6c677][b]SUMMONING AND COMBAT[/b][/color]
+• Click a card in your hand and pay its mana cost. Spells resolve once and do not occupy board space.
+• Creatures enter exhausted (unless they have [b]Charge[/b]) and ready at the start of your next turn.
+• A ready creature can [b]attack[/b] OR use an [b]exhausting ability[/b]. Defending does not exhaust.
+• In ordinary creature combat, attacker and defender strike simultaneously. Castle attacks have no counterattack.
 
-ATTACKS AND ABILITIES
-Select a ready creature, then click an enemy creature or the opposing castle. In ordinary creature combat, the attacker and defender deal damage simultaneously. Defending does not exhaust the defender. A direct attack against a castle has no counterattack. An attack or an ability that says it exhausts uses the creature's action. Other abilities may have their own cost or once-per-turn limit. Attack All sends eligible creatures into combat. End Turn passes to the opponent. Enter or Numpad 0 can end your turn when the board accepts input.
+[color=#e6c677][b]CREATURE TYPES AND SPECIAL RULES[/b][/color]
+• [b]Artifact:[/b] immune to Poison, Bleeding, necrotic damage, and spells targeting living creatures. Cannot receive ordinary Heal, but can be repaired by [b]Reconstruction[/b].
+• [b]Undead:[/b] immune to Poison and unaffected by spells targeting living creatures. [b]Heal[/b] deals magic damage, [b]Radiant damage[/b] doubles, and [b]necrotic damage[/b] restores health up to maximum.
+• [b]Wall:[/b] cannot declare attacks (even with attack bonuses or Vigor).
 
-READING THE BOARD
-A highlighted target can be selected. Hover over a creature for current stats, its abilities and any temporary effects. Some targets display a damage preview before you commit. Green numbers indicate bonuses, red numbers indicate reduced stats or damage. You can open the battle history to review actions and inspect linked cards.
+[color=#e6c677][b]DEFENSE, PROTECTION AND DAMAGE TYPES[/b][/color]
+• [b]Armor N:[/b] reduces each incoming physical damage hit by N (min. 0), including counterattacks. Not spent and does not reduce magic damage.
+• [b]Block N:[/b] while charged, enemy physical attacks must target a creature with active Block. Each incoming attack spends 1 charge (even if Armor absorbs all damage). Refills up to N at the start of each turn (either player). [b]Flying[/b] and [b]magic[/b] bypass Block without spending a charge; counterattacks do not spend Block.
+• [b]Antimagic N:[/b] each charge negates one offensive spell or magic/necrotic hit. Recovers 1 charge at the start of your turn, up to N. Physical attacks and Poison bypass it.
+• [b]Immune to magic:[/b] immune to all spells (including allied ones) and to magic and necrotic damage.
+• [b]Magic damage:[/b] ignores Armor and Block with no counterattack.
+• [b]Necrotic damage:[/b] restores Undead, ignores Artifacts, and harms other types ignoring Armor and counterattacks.
+• [b]Radiant damage:[/b] ignores Armor and doubles against Undead.
+• [b]Poison N / Envenom N:[/b] physical attacks and counterattacks apply Poison (even if Armor absorbs the hit). Deals damage at the end of its owner's turn ignoring Armor, then expires (unless persistent). Artifacts and Undead are immune. Heal removes Poison.
+• [b]Bleeding N:[/b] attacks and counterattacks apply Bleeding. Deals damage ignoring Armor after the creature acts, lasting until end of its owner's turn. Artifacts are immune. Heal removes Bleeding.
 
-COMMON ABILITIES
-Armor reduces physical damage. Block forces eligible physical attackers to target a creature with active Block charges. Each such attack consumes a charge; charges refresh at the start of each turn. Flying can bypass Block and reduces physical damage taken when defending. Reach can intercept flying attackers. Charge lets a newly summoned creature act immediately. First Strike deals damage before retaliation when attacking, while defensive priority applies when defending. Trample sends excess physical damage to the enemy castle. An entry ability triggers when the creature is played from hand.
+[color=#e6c677][b]COMBAT KEYWORDS[/b][/color]
+• [b]Charge:[/b] enters ready and can attack immediately.
+• [b]Flying:[/b] bypasses Block when attacking; takes 1 less physical damage when defending (except vs Reach or Flying).
+• [b]Reach:[/b] forces Flying attackers to target it; gains +1 attack vs Flying and ignores its defensive reduction.
+• [b]Initiative:[/b] when attacking a creature, strikes before its counterattack. Against Readiness, combat is simultaneous.
+• [b]Readiness:[/b] when defending, strikes before the attacker. Against Initiative, combat is simultaneous.
+• [b]Slow:[/b] in physical combat, strikes last. Gaining Initiative or Readiness removes Slow instead.
+• [b]Trample:[/b] excess physical damage beyond the defender's remaining health hits the enemy castle (attacking only).
+• [b]Stealth:[/b] cannot be targeted by attacks, spells, or abilities (even allied ones). Attacking breaks Stealth permanently.
+• [b]Harmless:[/b] cannot be blocked by creatures with higher attack than it.
+• [b]Vigor:[/b] uses the higher of base attack or current health when attacking and defending (including castles).
+• [b]Fury N:[/b] once per turn, pay 1 mana to permanently gain +N attack without exhausting.
+• [b]Longshot N:[/b] pay the cost and exhaust to deal N ranged physical damage (ignores Block and counterattacks; reduced by Armor).
+• [b]Cryptbreaker +3:[/b] gains +3 attack when attacking or counter-attacking Undead or Artifacts.
+• [b]Reckless:[/b] automatically attacks at end of turn if ready and has not attacked.
+• [b]Ephemeral:[/b] destroyed after attacking or defending against a physical attack.
+• [b]Wounded:[/b] always enters play with 1 current health and its normal maximum health.
 
-Magic damage ignores Armor and does not provoke retaliation. Antimagic and spell immunity can protect a creature. Poison and bleed have their own timing and immunity rules. Healing can remove them from living creatures and damages Undead instead. Necrotic damage restores Undead, ignores Artifacts and harms other targets without applying Armor. Radiant damage is doubled against Undead. Hover over the card or ability for its exact rules.
+[color=#e6c677][b]ABILITIES AND TRIGGERS[/b][/color]
+• [b]Call:[/b] triggers once when played from hand.
+• [b]Last Rite:[/b] triggers when the creature dies.
+• [b]Aura:[/b] continuous bonus while the source remains alive in play.
+• [b]Amplify N:[/b] allied spells and abilities deal +N magic or necrotic damage.
+• [b]Resonance N:[/b] when dealing magic/necrotic damage via spell or ability, gains +N/+N until start of your next turn.
+• [b]Heal N / Quick Heal N:[/b] restores living allies/castle and removes Poison and Bleeding; deals magic damage to Undead. Cannot heal Artifacts.
+• [b]Dawn Blessing N:[/b] at turn start, heals a random wounded ally (excluding Walls and Artifacts) or deals radiant damage to a random enemy.
+• [b]Carrion N:[/b] when another allied or enemy creature dies, recovers N health up to maximum. Not a Heal: works on Undead, does not remove Poison or Bleeding, and cannot revive dead creatures.
+• [b]Cultivate N:[/b] at turn start, gains +N current and maximum health.
+• [b]Harvest N:[/b] whenever an ally triggers Cultivate, permanently gains +N/+N.
+• [b]Trade N:[/b] whenever an ally triggers Cultivate, gains +N temporary mana this turn.
+• [b]Devotion N:[/b] whenever your Heal restores an ally or harms an Undead, permanently gains +N/+N.
+• [b]Soul Harvest N:[/b] when another ally dies, permanently gains +N/+N.
+• [b]Regeneration N:[/b] at end of turn (after Poison), recovers N health up to maximum.
+• [b]Spores N:[/b] at turn start, other allied Monsters and Beasts gain +N current and maximum health.
+• [b]Mount N:[/b] gains +N attack while adjacent to at least one living ally.
+• [b]Pack N:[/b] when another allied Beast enters play, gains +N attack until end of turn.
+• [b]Excavation N:[/b] at turn start, deals N physical damage to both castles (reduced by Armor).
+• [b]Pickpocket N:[/b] draws N card(s) when attacking the enemy castle.
+• [b]Legendary:[/b] limited to 1 copy per deck (ordinary cards allow up to 2).
 
-DECKS AND GAME MODES
-My Decks opens the editor. A regular deck contains 22 cards, with at most two copies of each ordinary card and one of each legendary card. Choose a main faction and check its permitted supporting faction in the editor. Village and Wastes are supporting factions for different groups. Click collection cards to add them, click a deck entry to locate it, and use the minus button to remove a copy. The mana curve can filter the collection by cost. Save your deck before leaving. Play Solo offers an AI duel, and Multiplayer allows a direct connection to another player.
-
-ADVENTURE MODE
-Choose an expedition and faction, then draft 15 cards. Pick routes through battles, merchants, items and events. After a victory, choose a card reward. Expeditions can recruit from other factions and go beyond regular deck size and copy limits. Your castle carries its health between battles. Rest, use healing encounters and spend gold where it helps most. Route choices affect which encounters you can reach. Reroll dice can replace eligible draft, reward or power offers. The map has a Save and Exit button, and you can resume or abandon an expedition from the Adventure selection screen. Adventure experience is awarded when the expedition ends or is abandoned.
-
-OPTIONS
-Adjust music and sound volume independently. Use F11 to switch between fullscreen and windowed mode. Select your portrait on the main menu. The chosen battlefield setting applies to regular solo duels; some adventure battles use a dedicated board.
+[color=#e6c677][b]DECKS, MODES AND CONTROLS[/b][/color]
+• [b]Regular decks:[/b] 22 cards (max 2 ordinary / 1 legendary), 15 saved slots. Each faction supports its compatible faction (Village or Wastes).
+• [b]Adventure Mode:[/b] two branching expeditions with a 15-card draft, merchants, healers, powers, Chinjorin dice, and multi-phase bosses.
+• [b]Multiplayer:[/b] direct-IP 2-player duels over port [b]24567/UDP[/b] (ENet).
+• [b]Controls:[/b] left-click selects/plays; [b]right-click[/b] opens full-screen art with flavor text; [b]Enter / Numpad 0[/b] ends turn; [b]Esc[/b] opens menu/closes dialogs; [b]F11[/b] toggles fullscreen.

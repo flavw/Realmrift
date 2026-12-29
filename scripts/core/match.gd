@@ -13,6 +13,7 @@ static var CARD_DATA = {
  "ray_of_enfeeblement": preload("res://cards/ray_of_enfeeblement.tres"),
  "crypt_raider": preload("res://cards/crypt_raider.tres"),
  "first_cut": preload("res://cards/first_cut.tres"),
+ "iron_golem": preload("res://cards/iron_golem.tres"),
  "dawn_goddess_statue": preload("res://cards/dawn_goddess_statue.tres"),
  "silas_undead_apostle": preload("res://cards/silas_undead_apostle.tres"),
  "silas_ally_zombie": preload("res://cards/silas_ally_zombie.tres"),
@@ -229,14 +230,14 @@ static func default_deck(style: int = 0) -> Array[String]:
  var recipes := [
   ["squire", "squire", "sentinel", "sentinel", "wall_smith", "vanguard_spearman", "warrior", "warrior", "wall_guard", "moon_herald", "iron_stance", "dwarf_smith", "wall_guard", "moon_herald", "bloodblade", "antimagic_guardian", "vanguard_bastion", "generous_peasant", "valeria_implacavel", "bloodblade"],
   ["street_urchin", "shadow_step", "shadow_step", "messenger_hawk", "moon_herald", "gate_watcher", "dusk_scout", "dusk_scout", "raven", "secrets_dealer", "first_cut", "first_cut", "mist_alchemist", "mist_alchemist", "rooftop_leaper", "alley_ambush", "crypt_raider", "crypt_raider", "venom_stalker", "lightning_rogue", "venom_rooftop", "venom_rooftop"],
-  ["mage", "mage", "aether_summoner", "aether_summoner", "runic_familiar", "eclipse_channeler", "eclipse_channeler", "conductive_bolt", "conductive_bolt", "astral_flame", "squire", "grimoire_student", "runic_familiar", "astral_flame", "fire_mage", "fire_mage", "fireball", "magic_missiles", "magic_missiles", "wizard_apprentice"],
+  ["mage", "mage", "aether_summoner", "aether_summoner", "runic_familiar", "runic_familiar", "eclipse_channeler", "eclipse_channeler", "grimoire_student", "wizard_apprentice", "wizard_apprentice", "fire_mage", "fire_mage", "iron_golem", "conductive_bolt", "conductive_bolt", "astral_flame", "astral_flame", "magic_missiles", "magic_missiles", "fireball", "fireball"],
   ["cleric", "cleric", "dawn_goddess_statue", "dawn_goddess_statue", "dawn_oracle", "dawn_oracle", "luminary_healer", "moon_herald", "restoring_light", "moon_herald", "dawn_warden", "restoring_light", "lia_dawn_voice", "dawn_devotee", "dawn_devotee", "generous_peasant", "dawn_acolyte", "dawn_acolyte", "vigor_vow", "dawn_paladin", "generous_peasant", "dawn_paladin"],
   ["moon_herald", "bento_farmer", "generous_peasant", "generous_peasant", "farmer", "farmer", "wise_merchant", "wise_merchant", "harvest_ox", "harvest_ox", "peasant_uprising", "village_leader", "village_leader", "gate_watcher", "gallant_farmer", "squire", "messenger_hawk", "life_pilgrim", "life_pilgrim", "village_reconstruction"],
   ["horde_roar", "horde_roar", "zombie_helper", "ruin_worg", "moon_werewolf", "moon_werewolf", "marsh_troll", "minotaur_brute", "minotaur_brute", "marsh_troll", "wolf", "orc_mine_caller", "goblin_raider", "goblin_raider", "orc_mine_overseer", "orc_mine_overseer", "brood_fungus", "scarred_troll", "scorpion_kobold", "scorpion_kobold"]
  ]
  var result: Array[String] = []
  result.assign(recipes[clampi(style,0,recipes.size()-1)])
- var additions := [["iron_recruit","iron_recruit"],[],["wizard_apprentice","fireball"],[],["village_reconstruction","village_wall"],["battle_howl","battle_howl"]]
+ var additions := [["iron_recruit","iron_recruit"],[],[],[],["village_reconstruction","village_wall"],["battle_howl","battle_howl"]]
  # Some recipes already contain the maximum; select only legal additions.
  for key in additions[clampi(style,0,additions.size()-1)]:
   if result.count(key)<copy_limit(key):result.append(key)
@@ -507,12 +508,16 @@ func begin_turn() -> void:
   if int(unit.get("rural_pride",0))>0 and neutral_field(turn):
    var pride: int=int(unit.rural_pride)
    unit.attack+=pride
+   if not last_action.has("pride_events"):last_action["pride_events"]=[]
+   last_action.pride_events.append({"side":turn,"id":unit.id,"amount":pride})
    log_event(GameLocale.text("Pride: %s gains +%d attack.") % [GameLocale.text(unit.name),pride])
   if unit.get("growth", 0) > 0:
    var gain: int = unit.growth
    unit.max_health = int(unit.get("max_health", CARD_DATA[unit.key].health)) + gain
    unit.health += gain
    cultivation_events.append(unit.id)
+   if not last_action.has("cultivate_events"):last_action["cultivate_events"]=[]
+   last_action.cultivate_events.append({"side":turn,"id":unit.id,"amount":gain})
    log_event(GameLocale.text("%s gains +%d health: %d/%d.") % [GameLocale.text(unit.name), gain, unit.health, unit.max_health])
  for source in p.board.duplicate():
   var mining: int=int(source.get("turn_castle_damage",0))
@@ -712,12 +717,23 @@ func resolve_end_turn_attack(side: int) -> void:
   log_event(GameLocale.text("Forge: %s grants +%d attack to %s.") % [GameLocale.text(source.name),amount,GameLocale.text(ally.name)],side)
  if not buffs.is_empty():last_action["end_turn_buffs"]=buffs
 
+func spell_hand_indices(side: int) -> Array[int]:
+ var out: Array[int] = []
+ var hand: Array = players[side].hand
+ for i in range(hand.size()):
+  var c: Dictionary = CARDS.get(hand[i], {})
+  if int(c.get("card_type", 0)) == CardData.CardType.SPELL:
+   out.append(i)
+ return out
+
 func can_play(side: int,hand_index: int,target: int=-1,target_side: int=-1) -> bool:
  if discovery_side>=0 or opening or winner!=-1 or side!=turn or side<0 or side>1:return false
  var p: Dictionary=players[side]
  if hand_index<0 or hand_index>=p.hand.size() or p.board.size()>=MAX_BOARD:return false
  var card: Dictionary=CARDS[p.hand[hand_index]]
  if card.get("card_type",0)==CardData.CardType.SPELL or p.mana<card.cost:return false
+ if int(card.get("entry_effect",0))==CardData.EntryEffect.PAY_MANA_OR_DISCARD_SPELL:
+  if p.mana<effective_spell_cost(side,card)+1 and spell_hand_indices(side).is_empty():return false
  var targets:=entry_target_options(side,card)
  if targets.is_empty():return target==-1 and target_side==-1
  var owner:=entry_target_side(side,card) if target_side==-1 else target_side
@@ -730,6 +746,13 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
  var card: Dictionary=CARDS[key]
  if int(card.get("entry_effect",0))==CardData.EntryEffect.GRANT_ROGUE_CHOICE and target>=0 and entry_choice not in ["loot","envenom"]:return false
  if int(card.get("entry_effect",0))==CardData.EntryEffect.GRANT_SMITH_CHOICE and target>=0 and entry_choice not in ["attack","armor"]:return false
+ if int(card.get("entry_effect",0))==CardData.EntryEffect.PAY_MANA_OR_DISCARD_SPELL:
+  var can_pay_extra: bool=p.mana>=effective_spell_cost(side,card)+1
+  var has_spell: bool=not spell_hand_indices(side).is_empty()
+  if entry_choice.is_empty():entry_choice="pay_mana" if can_pay_extra else "discard_spell"
+  if entry_choice not in ["pay_mana","discard_spell"]:return false
+  if entry_choice=="pay_mana" and not can_pay_extra:return false
+  if entry_choice=="discard_spell" and not has_spell:return false
  spend_mana(p,effective_spell_cost(side,card))
  p.hand.remove_at(hand_index)
  if side==0 and has_adventure_power("spell_castle_heal") and players[0].hp<int(players[0].get("max_hp",players[0].hp)):
@@ -905,9 +928,20 @@ func play(side: int, hand_index: int,target: int=-1,entry_choice: String="",targ
     log_event(GameLocale.text("Call: %s summons %s.") % [GameLocale.text(card.name),GameLocale.text(companion.name)])
    else:
     log_event(GameLocale.text("%s\'s Call: no room to summon.") % GameLocale.text(card.name))
+  CardData.EntryEffect.PAY_MANA_OR_DISCARD_SPELL:
+   if entry_choice=="pay_mana":
+    spend_mana(p,1)
+    log_event(GameLocale.text("Call: %s consumes 1 extra mana.") % GameLocale.text(card.name),side)
+   else:
+    var spell_idxs: Array[int]=spell_hand_indices(side)
+    if not spell_idxs.is_empty():
+     var drop_i: int=spell_idxs.pick_random()
+     var dropped_key: String=p.hand[drop_i]
+     p.hand.remove_at(drop_i)
+     log_event(GameLocale.text("Call: %s discards %s.") % [GameLocale.text(card.name),GameLocale.text(CARDS[dropped_key].name)],side)
   CardData.EntryEffect.HEAL_ALLIES,CardData.EntryEffect.HEAL_ALLIES_AND_DAMAGE_ENEMIES:
    for ally in p.board:
-    if ally.health<=0 or ally.get("wall",false):continue
+    if ally.health<=0 or ally.get("wall",false) or has_type(ally,CardData.CreatureType.ARTIFACT):continue
     var undead: bool=is_undead(ally)
     var before: int=int(ally.health)
     apply_healing(side,ally,int(card.entry_value),side)
@@ -1128,7 +1162,7 @@ func necrotic_shot(side: int,index: int,owner: int,target: int) -> bool:
  actor.ready=false;actor.exhausting_action_taken=true;actor.actions_taken=int(actor.get("actions_taken",0))+1
  spend_mana(players[side],int(actor.get("magic_cost",1)))
  if target<0:
-  resolve_castle_traps(owner,actor)
+  resolve_castle_traps(owner,actor,true)
   if actor.health<=0:
    last_action["trap_stopped"]=true;last_action["amount"]=0
    remove_dead();refresh_auras();check_winner();return true
@@ -1272,7 +1306,7 @@ func preferred_attack_target(side: int,index: int) -> int:
  return -2
 
 func apply_bleeding(unit: Dictionary,amount: int,side: int) -> void:
- if amount<=0 or unit.get("wall",false) or unit.get("poison_immune",false):return
+ if amount<=0 or unit.get("wall",false) or unit.get("poison_immune",false) or has_type(unit,CardData.CreatureType.ARTIFACT):return
  unit.bleeding=int(unit.get("bleeding",0))+amount
  if not last_action.has("bleeding_applied"):last_action["bleeding_applied"]=[]
  last_action.bleeding_applied.append({"side":side,"id":unit.id,"castle":false,"amount":amount})
@@ -1319,7 +1353,7 @@ func can_heal(side: int, index: int, target: int, target_side: int=-1, quick: bo
  if unit.health<=0 or unit.get("stealth",false):return false
  if unit.get("crypt_sentence",false):return false
  if is_undead(unit):return true
- return owner==side and not unit.get("wall",false) and (unit.health<int(unit.get("max_health",CARD_DATA[unit.key].health)) or int(unit.get("poison",0))>0 or int(unit.get("bleeding",0))>0)
+ return owner==side and not unit.get("wall",false) and not has_type(unit,CardData.CreatureType.ARTIFACT) and (unit.health<int(unit.get("max_health",CARD_DATA[unit.key].health)) or int(unit.get("poison",0))>0 or int(unit.get("bleeding",0))>0)
 
 func heal(side: int, index: int, target: int, target_side: int=-1, quick: bool=false) -> bool:
  if not can_heal(side,index,target,target_side,quick):return false
@@ -1379,7 +1413,7 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
  unit.exhausting_action_taken=true
  if not magical:unit.attacked_this_turn=true
  if target==-1:
-  resolve_castle_traps(1-side,unit)
+  resolve_castle_traps(1-side,unit,magical)
   if unit.health<=0:
    if magical:spend_mana(p,int(unit.get("magic_cost",1)))
    last_action["amount"]=0
@@ -1472,14 +1506,17 @@ func act(side: int, index: int, target: int, magical: bool = false, target_side:
  check_winner()
  return true
 
-func resolve_castle_traps(owner: int,attacker: Dictionary) -> void:
+func resolve_castle_traps(owner: int,attacker: Dictionary,is_shot: bool=false) -> void:
  var pending: Array=[]
  for trap in castle_traps[owner]:
+  var venom: int=int(trap.get("venom",0))
+  if is_shot and venom>0:
+   pending.append(trap)
+   continue
   trap.remaining-=1
   if trap.remaining>0:
    pending.append(trap)
    continue
-  var venom: int=int(trap.get("venom",0))
   var dealt: int
   if venom>0:
    dealt=venom if apply_poison(attacker,venom,true) else 0
@@ -1811,7 +1848,7 @@ func can_cast(side: int, hand_index: int, target_side: int, target: int) -> bool
   CardData.SpellEffect.AREA_ARCANE:
    return target_side==1-side and target==-1 and not target_player.board.is_empty()
   CardData.SpellEffect.RECONSTRUCT:
-   return target_side==side and (target==-1 or target_player.board[target].get("wall",false))
+   return target_side==side and (target==-1 or has_type(target_player.board[target],CardData.CreatureType.ARTIFACT))
   CardData.SpellEffect.ARCANE:
    if side==0 and target_side==1 and target==-1 and creature_boss_id>=0:return false
    return target_side==1-side
@@ -1825,7 +1862,7 @@ func can_cast(side: int, hand_index: int, target_side: int, target: int) -> bool
    if target==-1:return target_side==side and p.hp>0 and p.hp<int(p.get("max_hp",20))
    var unit: Dictionary=target_player.board[target]
    if is_undead(unit):return true
-   return target_side==side and not unit.get("wall",false) and (unit.health<int(unit.get("max_health",CARD_DATA[unit.key].health)) or int(unit.get("poison",0))>0 or int(unit.get("bleeding",0))>0)
+   return target_side==side and not unit.get("wall",false) and not has_type(unit,CardData.CreatureType.ARTIFACT) and (unit.health<int(unit.get("max_health",CARD_DATA[unit.key].health)) or int(unit.get("poison",0))>0 or int(unit.get("bleeding",0))>0)
  return false
 
 func has_spell_target(side: int, hand_index: int) -> bool:
@@ -2003,6 +2040,8 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
   CardData.SpellEffect.FORTIFY:
    unit.attack += card.spell_value
    unit.armor += card.spell_secondary
+   unit["block_capacity"] = block_capacity(unit) + 1
+   unit["block"] = int(unit.get("block", 0)) + 1
    last_action["armor_gain"]=int(card.spell_secondary)
   CardData.SpellEffect.ARCANE, CardData.SpellEffect.CONDUCTIVE:
    var total: int=spell_damage(side,card,unit)
@@ -2166,7 +2205,6 @@ static func physical_attack(unit: Dictionary, health_lost: int=0) -> int:
  return maxi(0,int(unit.health)-health_lost) if unit.get("vigor",false) else attack
 
 static func defense_attack(unit: Dictionary) -> int:
- if unit.get("crypt_sentence",false):return 0
  return physical_attack(unit)
 
 static func apply_combat_keyword(unit: Dictionary,keyword: String) -> bool:
@@ -2189,13 +2227,15 @@ static func physical_exchange(attacker: Dictionary,defender: Dictionary) -> Dict
   attacker_first=has_initiative and not has_readiness
  var reach_bonus: int=1 if defender.get("reach",false) and has_flying(attacker) else 0
  var def_crypt_bonus: int=3 if defender.get("crypt_raider",false) and (is_undead(attacker) or has_type(attacker,CardData.CreatureType.ARTIFACT)) else 0
- var counter: int=maxi(0,defense_attack(defender)+reach_bonus+def_crypt_bonus)
+ var def_monster_bonus: int=1 if defender.get("monster_slayer",false) and has_type(attacker,CardData.CreatureType.MONSTER) else 0
+ var counter: int=maxi(0,defense_attack(defender)+reach_bonus+def_crypt_bonus+def_monster_bonus)
  var attacker_armor: int=maxi(0,int(attacker.get("armor",0)))
  var early_damage: int=maxi(0,counter-attacker_armor) if defender_first else 0
  var attack_stopped: bool=defender_first and early_damage>=int(attacker.health)
  var reaches_defender: bool=attacker.get("reach",false) and has_flying(defender)
  var atk_crypt_bonus: int=3 if attacker.get("crypt_raider",false) and (is_undead(defender) or has_type(defender,CardData.CreatureType.ARTIFACT)) else 0
- var attack_power: int=0 if attack_stopped else maxi(0,physical_attack(attacker,early_damage)+(1 if reaches_defender else 0)+atk_crypt_bonus)
+ var atk_monster_bonus: int=1 if attacker.get("monster_slayer",false) and has_type(defender,CardData.CreatureType.MONSTER) else 0
+ var attack_power: int=0 if attack_stopped else maxi(0,physical_attack(attacker,early_damage)+(1 if reaches_defender else 0)+atk_crypt_bonus+atk_monster_bonus)
  var absorbed: int=mini(attack_power,maxi(0,int(defender.get("armor",0))))
  var flight_reduction: int=mini(1,attack_power-absorbed) if has_flying(defender) and not reaches_defender and not has_flying(attacker) else 0
  var dealt: int=attack_power-absorbed-flight_reduction
@@ -2344,6 +2384,8 @@ func spawn_unit(side: int,key: String) -> Dictionary:
    if observer.health<=0 or bonus<=0:continue
    observer["turn_attack"]=int(observer.get("turn_attack",0))+bonus
    observer["pack_turn_attack"]=int(observer.get("pack_turn_attack",0))+bonus
+   if not last_action.has("pack_events"):last_action["pack_events"]=[]
+   last_action.pack_events.append({"side":side,"id":observer.id,"amount":bonus})
    log_event(GameLocale.text("Pack: %s gains +%d attack until end of turn.") % [GameLocale.text(observer.name),bonus],side)
  players[side].board.append(unit)
  refresh_auras()

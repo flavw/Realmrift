@@ -379,12 +379,13 @@ func update_hint_contents() -> void:
    hint_panel.hide()
   return
  for entry in entries:
-  var heading := Label.new()
-  heading.text = entry.name
-  heading.add_theme_font_size_override("font_size", 18)
-  heading.add_theme_color_override("font_color", Color("e9d09a"))
-  heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-  hint_body.add_child(heading)
+  if not entry.get("spell", false):
+   var heading := Label.new()
+   heading.text = entry.name
+   heading.add_theme_font_size_override("font_size", 18)
+   heading.add_theme_color_override("font_color", Color("e9d09a"))
+   heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+   hint_body.add_child(heading)
   var state := ability_state(entry)
   if state.kind != "neutral":
    var status := Label.new()

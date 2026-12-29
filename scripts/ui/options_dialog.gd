@@ -11,9 +11,8 @@ var music: Node
 var rules_action: Callable
 var content: VBoxContainer
 
-func configure(audio: Node,rules: Callable) -> void:
+func configure(audio: Node,_rules: Callable = Callable()) -> void:
  music=audio
- rules_action=rules
  name="OptionsDialog"
  refresh_content()
 
@@ -24,7 +23,7 @@ func refresh_content() -> void:
   remove_child(content)
   content.queue_free()
  content=VBoxContainer.new()
- content.custom_minimum_size=Vector2(548,396)
+ content.custom_minimum_size=Vector2(548,336)
  content.add_theme_constant_override("separation",14)
  add_child(content)
  var music_slider:=add_slider(content,GameLocale.text("Music"),"MusicVolume",music.music_volume)
@@ -44,12 +43,6 @@ func refresh_content() -> void:
   GameDisplaySettings.toggle(get_tree().root)
   display.text=display_text())
  content.add_child(display)
- var rules_button:=Button.new()
- rules_button.name="OptionsRules"
- rules_button.text=GameLocale.text("Rules")
- rules_button.custom_minimum_size.y=46
- rules_button.pressed.connect(func():hide();rules_action.call())
- content.add_child(rules_button)
 
 func add_language_selector() -> void:
  var row:=HBoxContainer.new()
