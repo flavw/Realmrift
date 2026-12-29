@@ -599,9 +599,14 @@ func redraw() -> void:
 		actions.add_child(ability_button("fury-icon", GameLocale.text("Fury +%d • 1 mana") % fury_amount, use_fury, can_act() and not spell.get("fury_used",false) and duel.players[0].mana >= 1))
 	if has_selection or casting >= 0 or summoning>=0:
 		actions.add_child(button(GameLocale.text("Cancel"), func(): selected = -1; casting = -1; summoning = -1; magic = false; healing = false; redraw()))
-	var pass_turn := button(GameLocale.text("End turn →"), end_turn, can_act())
+	var pass_turn := button(GameLocale.text("End turn"), end_turn, can_act())
 	pass_turn.name="EndTurn"
 	pass_turn.custom_minimum_size.x=168
+	pass_turn.icon = preload("res://assets/ui/end-turn-arrow-icon.svg")
+	pass_turn.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pass_turn.expand_icon = false
+	pass_turn.add_theme_constant_override("icon_max_width", 18)
+	pass_turn.add_theme_constant_override("h_separation", 8)
 	pass_turn.tooltip_text = GameLocale.text("End turn: Enter or numpad 0")
 	UiTheme.primary(pass_turn)
 	var remaining:=remaining_actions()
@@ -1229,7 +1234,7 @@ func context_for(unit: Dictionary, side: int, on_board: bool = true) -> Dictiona
 		for target_side in [side,1-side]:
 			for i in range(duel.players[target_side].board.size()):
 				if duel.can_heal(side,actor_index,i,target_side,true):quick_target=true
-	return {"weaken_attack":int(unit.get("weaken_attack",0)),"weaken_turns":int(unit.get("weaken_turns",0)),"crypt_sentence":unit.get("crypt_sentence",false),"mimic_sleeping":unit.get("mimic_sleeping",false),"farm_blessing_persistent":unit.get("farm_blessing_persistent",false),"farm_blessing":unit.get("farm_blessing",false),"iron_discipline_bonus":int(unit.get("iron_discipline_bonus",0)),"side":side,"on_board":on_board,"turn":duel.turn,"ready":unit.get("ready",false),"mana":duel.players[side].mana,"busy":busy,"winner":duel.winner,"max_health":unit.get("max_health",unit.get("health",1)),"magic_target":duel.has_magic_target(side,duel.players[side].board.find(unit)) if on_board else true,"heal_target":heal_target,"quick_heal_target":quick_target,"quick_heal_used":unit.get("quick_heal_used",false),"magic_bonus":duel.magic_bonus(side),"armor":unit.get("armor",0),"vigor":unit.get("vigor",false),"poison":unit.get("poison",0),"persistent_poison":unit.get("persistent_poison",0),"rooted":unit.get("rooted",false),"bleeding":unit.get("bleeding",0),"aura_attack":unit.get("aura_attack",0),"turn_attack":unit.get("turn_attack",0),"turn_flying":unit.get("turn_flying",false),"turn_swift":unit.get("turn_swift",false),"turn_impulsive":unit.get("turn_impulsive",false),"granted_impulsive":unit.get("granted_impulsive",false),"antimagic":unit.get("antimagic",0),"fury_used":unit.get("fury_used",false)}
+	return {"weaken_attack":int(unit.get("weaken_attack",0)),"weaken_turns":int(unit.get("weaken_turns",0)),"crypt_sentence":unit.get("crypt_sentence",false),"mimic_sleeping":unit.get("mimic_sleeping",false),"farm_blessing_persistent":unit.get("farm_blessing_persistent",false),"farm_blessing":unit.get("farm_blessing",false),"iron_discipline_bonus":int(unit.get("iron_discipline_bonus",0)),"side":side,"on_board":on_board,"turn":duel.turn,"ready":unit.get("ready",false),"mana":duel.players[side].mana,"busy":busy,"winner":duel.winner,"max_health":unit.get("max_health",unit.get("health",1)),"magic_target":duel.has_magic_target(side,duel.players[side].board.find(unit)) if on_board else true,"heal_target":heal_target,"quick_heal_target":quick_target,"quick_heal_used":unit.get("quick_heal_used",false),"magic_bonus":duel.magic_bonus(side),"armor":unit.get("armor",0),"vigor":unit.get("vigor",false),"poison":unit.get("poison",0),"persistent_poison":unit.get("persistent_poison",0),"rooted":unit.get("rooted",false),"bleeding":unit.get("bleeding",0),"aura_attack":unit.get("aura_attack",0),"turn_attack":unit.get("turn_attack",0),"turn_flying":unit.get("turn_flying",false),"turn_first_strike":unit.get("turn_first_strike",false),"turn_swift":unit.get("turn_swift",false),"turn_impulsive":unit.get("turn_impulsive",false),"granted_impulsive":unit.get("granted_impulsive",false),"antimagic":unit.get("antimagic",0),"fury_used":unit.get("fury_used",false)}
 
 func show_preview(data: CardData, health: int, owner: Control) -> void:
 	if busy or is_instance_valid(deck_editor) or not is_instance_valid(preview):

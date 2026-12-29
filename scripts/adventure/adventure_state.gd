@@ -191,6 +191,9 @@ func draft_options(exclude: Array=[]) -> Array:
   return absi(Match.CARD_DATA[a].cost-target)<absi(Match.CARD_DATA[b].cost-target))
  var faction_cards:=candidates.filter(func(key):return Match.CARD_DATA[key].faction==faction)
  var selected:=faction_cards.slice(0,2)
+ if is_wastes() and faction==CardData.Faction.LADINO and "crypt_raider" not in selected and "crypt_raider" not in exclude and "crypt_raider" in faction_cards and deck.count("crypt_raider")==0 and rng.randf()<0.25:
+  if selected.size()>=2:selected[1]="crypt_raider"
+  else:selected.append("crypt_raider")
  for key in candidates:
   if selected.size()>=3:break
   if key not in selected:selected.append(key)
@@ -240,7 +243,10 @@ func reward_options(enemy_faction: int,excluded: Array = []) -> Array:
   var eligible: Array=pools.get(origin,[]).filter(func(key):return key not in result)
   var fresh:=eligible.filter(func(key):return key not in excluded)
   var choices:=fresh if not fresh.is_empty() else eligible
-  if not choices.is_empty():result.append(choices[rng.randi_range(0,choices.size()-1)])
+  var cr_owned: int = deck.count("crypt_raider")
+  if is_wastes() and origin==CardData.Faction.LADINO and "crypt_raider" in choices and cr_owned < 2 and rng.randf()<(0.25 if cr_owned==0 else 0.125):
+   result.append("crypt_raider")
+  elif not choices.is_empty():result.append(choices[rng.randi_range(0,choices.size()-1)])
  return shuffled(result)
 
 func rerollable_powers() -> Array:

@@ -11,6 +11,8 @@ static var CARD_DATA = {
  "adventure_buried_king_phase2": preload("res://cards/adventure_buried_king_phase2.tres"),
  "tomb_guard": preload("res://cards/tomb_guard.tres"),
  "ray_of_enfeeblement": preload("res://cards/ray_of_enfeeblement.tres"),
+ "crypt_raider": preload("res://cards/crypt_raider.tres"),
+ "first_cut": preload("res://cards/first_cut.tres"),
  "dawn_goddess_statue": preload("res://cards/dawn_goddess_statue.tres"),
  "silas_undead_apostle": preload("res://cards/silas_undead_apostle.tres"),
  "silas_ally_zombie": preload("res://cards/silas_ally_zombie.tres"),
@@ -161,6 +163,7 @@ static func build_cards() -> Dictionary:
  return result
 var creature_boss_id := -1
 var buried_king_phase := 1
+var nadir_guard_used_turn := false
 var mimic_turns := 0
 var wastes_elite_turns := 0
 var wastes_elite_guardian_given := false
@@ -225,7 +228,7 @@ static func default_deck(style: int = 0) -> Array[String]:
   ]
  var recipes := [
   ["squire", "squire", "sentinel", "sentinel", "wall_smith", "vanguard_spearman", "warrior", "warrior", "wall_guard", "moon_herald", "iron_stance", "dwarf_smith", "wall_guard", "moon_herald", "bloodblade", "antimagic_guardian", "vanguard_bastion", "generous_peasant", "valeria_implacavel", "bloodblade"],
-  ["dusk_scout", "dusk_scout", "raven", "raven", "lightning_rogue", "lightning_rogue", "mist_alchemist", "mist_alchemist", "moon_herald", "messenger_hawk", "shadow_step", "shadow_step", "moon_herald", "venom_stalker", "secrets_dealer", "rooftop_leaper", "gate_watcher", "alley_ambush", "street_urchin", "venom_rooftop"],
+  ["street_urchin", "shadow_step", "shadow_step", "messenger_hawk", "moon_herald", "gate_watcher", "dusk_scout", "dusk_scout", "raven", "secrets_dealer", "first_cut", "first_cut", "mist_alchemist", "mist_alchemist", "rooftop_leaper", "alley_ambush", "crypt_raider", "crypt_raider", "venom_stalker", "lightning_rogue", "venom_rooftop", "venom_rooftop"],
   ["mage", "mage", "aether_summoner", "aether_summoner", "runic_familiar", "eclipse_channeler", "eclipse_channeler", "conductive_bolt", "conductive_bolt", "astral_flame", "squire", "grimoire_student", "runic_familiar", "astral_flame", "fire_mage", "fire_mage", "fireball", "magic_missiles", "magic_missiles", "wizard_apprentice"],
   ["cleric", "cleric", "dawn_goddess_statue", "dawn_goddess_statue", "dawn_oracle", "dawn_oracle", "luminary_healer", "moon_herald", "restoring_light", "moon_herald", "dawn_warden", "restoring_light", "lia_dawn_voice", "dawn_devotee", "dawn_devotee", "generous_peasant", "dawn_acolyte", "dawn_acolyte", "vigor_vow", "dawn_paladin", "generous_peasant", "dawn_paladin"],
   ["moon_herald", "bento_farmer", "generous_peasant", "generous_peasant", "farmer", "farmer", "wise_merchant", "wise_merchant", "harvest_ox", "harvest_ox", "peasant_uprising", "village_leader", "village_leader", "gate_watcher", "gallant_farmer", "squire", "messenger_hawk", "life_pilgrim", "life_pilgrim", "village_reconstruction"],
@@ -233,7 +236,7 @@ static func default_deck(style: int = 0) -> Array[String]:
  ]
  var result: Array[String] = []
  result.assign(recipes[clampi(style,0,recipes.size()-1)])
- var additions := [["iron_recruit","iron_recruit"],["secrets_dealer","rooftop_leaper"],["wizard_apprentice","fireball"],[],["village_reconstruction","village_wall"],["battle_howl","battle_howl"]]
+ var additions := [["iron_recruit","iron_recruit"],[],["wizard_apprentice","fireball"],[],["village_reconstruction","village_wall"],["battle_howl","battle_howl"]]
  # Some recipes already contain the maximum; select only legal additions.
  for key in additions[clampi(style,0,additions.size()-1)]:
   if result.count(key)<copy_limit(key):result.append(key)
@@ -375,7 +378,7 @@ func _init(player_deck: Array = [], ai_deck: Array = [], starting_side: int = 0,
  if is_creature_encounter():
   players[1].hand.clear();players[1].deck.clear()
   if is_mimic_boss():players[1].hand.assign(["wild_roots","wild_roots","wild_roots","horde_roar","horde_roar"])
-  elif is_buried_king():players[1].hand.assign(["restless_skeleton","zombie_helper","crypt_sentinel","profane_blight","sepulchral_tide","crypt_sentence","ray_of_enfeeblement","ray_of_enfeeblement","ray_of_enfeeblement"])
+  elif is_buried_king():players[1].hand.assign(["profane_blight","profane_blight","sepulchral_tide","sepulchral_tide","crypt_sentence","crypt_sentence","ray_of_enfeeblement","ray_of_enfeeblement","ray_of_enfeeblement","ray_of_enfeeblement"])
   var boss: Dictionary=spawn_unit(1,creature_boss_key())
   creature_boss_id=boss.id
   if is_mimic_boss():boss["mimic_sleeping"]=true
@@ -441,6 +444,7 @@ func begin_turn() -> void:
  var second_first_turn: bool=turn!=first_player and p.max_mana==0 and not (turn==1 and creature_boss_id>=0)
  p.max_mana = mini(10, p.max_mana + 1)
  if turn==1 and creature_boss_id>=0:
+  nadir_guard_used_turn=false
   p.max_mana=mini(boss_mana_cap(),mimic_turns)
   mimic_turns+=1
  if has_adventure_power("mana_flow") and p.max_mana == 1 and not (turn == 1 and creature_boss_id >= 0):
@@ -545,9 +549,7 @@ func begin_turn() -> void:
   if source.health<=0 or summon_key.is_empty():continue
   var is_nadir_guard: bool = source.id==creature_boss_id and is_buried_king()
   if is_nadir_guard:
-   var guard_cost: int = 3 if buried_king_phase>=2 else 2
-   if mimic_turns==1 or p.mana<guard_cost:continue
-   p.mana-=guard_cost
+   continue
   if summon_key=="crypt_zombie" and randf()<0.40:summon_key="crypt_zombie_female"
   var companion: Dictionary=spawn_unit(turn,summon_key)
   if companion.is_empty():
@@ -676,6 +678,7 @@ func end_turn(side: int) -> bool:
  for unit in players[side].board:
   unit["turn_attack"]=0
   unit["turn_flying"]=false
+  unit["turn_first_strike"]=false
   unit["turn_swift"]=false
   unit["turn_impulsive"]=false
  for unit in players[side].board:unit["bleeding"]=0;unit["rooted"]=false
@@ -1593,19 +1596,36 @@ func ai_step() -> bool:
   if g_idx >= 0 and play(1, g_idx):
    return true
  if is_buried_king():
-  if mimic_turns == 1:
+  if mimic_turns == 2:
    return false
+  # Prioritize expensive spells (e.g. Crypt Sentence cost 5, Sepulchral Tide cost 4) when mana allows.
+  var best_exp_idx: int = -1
+  var best_exp_cost: int = 3
+  var best_exp_choice: Dictionary = {}
+  for hi in range(p.hand.size()):
+   var hcard: Dictionary = CARDS[p.hand[hi]]
+   if hcard.get("card_type", 0) != CardData.CardType.SPELL: continue
+   var hcost: int = effective_spell_cost(1, hcard)
+   if hcost <= best_exp_cost or p.mana < hcost: continue
+   var hchoice: Dictionary = ai_spell_target(hi)
+   if not hchoice.is_empty():
+    best_exp_cost = hcost
+    best_exp_idx = hi
+    best_exp_choice = hchoice
+  if best_exp_idx >= 0 and cast(1, best_exp_idx, best_exp_choice.side, best_exp_choice.index):
+   return true
   if p.mana >= 2:
    var chill_idx: int = p.hand.find("ray_of_enfeeblement")
    if chill_idx >= 0:
     var best_t: int = -1
-    var best_atk: int = 2
+    var best_atk: int = -1
     for ti in range(enemy.board.size()):
      var eu: Dictionary = enemy.board[ti]
      if int(eu.get("weaken_turns", 0)) > 0: continue
+     if int(eu.get("cost", 0)) < 3: continue
      if not can_cast(1, chill_idx, 0, ti): continue
      var eatk: int = physical_attack(eu)
-     if eatk >= 3 and eatk > best_atk:
+     if eatk > best_atk:
       best_atk = eatk
       best_t = ti
     if best_t >= 0 and cast(1, chill_idx, 0, best_t):
@@ -1697,6 +1717,9 @@ func ai_step() -> bool:
     target=entry_target(1,card,target_owner)
    var choice: String=ai_rogue_choice(1,target) if card.entry_effect==CardData.EntryEffect.GRANT_ROGUE_CHOICE and target>=0 else (ai_smith_choice(1,target) if card.entry_effect==CardData.EntryEffect.GRANT_SMITH_CHOICE and target>=0 else "")
    if play(1,i,target,choice,target_owner if target>=0 else -1):return true
+ # Nadir optional Raise Guard ability: activated after higher-priority spells and hand plays.
+ if is_buried_king() and try_nadir_raise_guard():
+  return true
  # Fury is permanent and does not exhaust; do not sacrifice its user to bleeding.
  for i in range(p.board.size()):
   var unit: Dictionary=p.board[i]
@@ -1771,6 +1794,8 @@ func can_cast(side: int, hand_index: int, target_side: int, target: int) -> bool
    if target_side!=1-side or target<0 or target>=players[target_side].board.size():return false
    var victim_wk: Dictionary=players[target_side].board[target]
    return victim_wk.health>0 and not victim_wk.get("stealth",false) and not victim_wk.get("spell_immune",false)
+  CardData.SpellEffect.FIRST_CUT:
+   return target_side==side and target>=0 and target<players[side].board.size() and players[side].board[target].health>0 and not players[side].board[target].get("spell_immune",false)
   CardData.SpellEffect.CASTLE_TRAP,CardData.SpellEffect.VENOM_TRAP:
    return target_side==side and target==-1
   CardData.SpellEffect.GRANT_PACK:
@@ -1920,6 +1945,16 @@ func cast(side: int, hand_index: int, target_side: int, target: int,trap_choice:
    unit["weaken_turns"] = int(card.spell_secondary)
    last_action["amount"] = int(card.spell_value)
    log_event(GameLocale.text("%s casts %s on %s: −%d attack for %d turns.") % [side_name(side), GameLocale.text(card.name), GameLocale.text(unit.name), int(card.spell_value), int(card.spell_secondary)], side)
+  CardData.SpellEffect.FIRST_CUT:
+   unit["turn_attack"] = int(unit.get("turn_attack", 0)) + int(card.spell_value)
+   var gained_init: bool = false
+   if unit.get("slow", false):
+    unit["slow"] = false
+   else:
+    unit["turn_first_strike"] = true
+    gained_init = true
+   last_action["amount"] = int(card.spell_value)
+   log_event((GameLocale.text("%s casts %s on %s: +%d attack and Initiative this turn.") if gained_init else GameLocale.text("%s casts %s on %s: +%d attack this turn and removes Slow.")) % [side_name(side), GameLocale.text(card.name), GameLocale.text(unit.name), int(card.spell_value)], side)
   CardData.SpellEffect.CASTLE_TRAP:
    castle_traps[side].append({"remaining":trap_choice,"damage":int(card.spell_value)})
   CardData.SpellEffect.VENOM_TRAP:
@@ -2148,22 +2183,24 @@ static func physical_exchange(attacker: Dictionary,defender: Dictionary) -> Dict
  var defender_first: bool=slow_order and attacker_slow
  var attacker_first: bool=slow_order and defender_slow
  if not attacker_slow and not defender_slow:
-  var has_initiative: bool=attacker.get("first_strike",false)
+  var has_initiative: bool=bool(attacker.get("first_strike",false)) or bool(attacker.get("turn_first_strike",false))
   var has_readiness: bool=defender.get("first_counter",false)
   defender_first=has_readiness and not has_initiative
   attacker_first=has_initiative and not has_readiness
  var reach_bonus: int=1 if defender.get("reach",false) and has_flying(attacker) else 0
- var counter: int=maxi(0,defense_attack(defender)+reach_bonus)
+ var def_crypt_bonus: int=3 if defender.get("crypt_raider",false) and (is_undead(attacker) or has_type(attacker,CardData.CreatureType.ARTIFACT)) else 0
+ var counter: int=maxi(0,defense_attack(defender)+reach_bonus+def_crypt_bonus)
  var attacker_armor: int=maxi(0,int(attacker.get("armor",0)))
  var early_damage: int=maxi(0,counter-attacker_armor) if defender_first else 0
  var attack_stopped: bool=defender_first and early_damage>=int(attacker.health)
  var reaches_defender: bool=attacker.get("reach",false) and has_flying(defender)
- var attack_power: int=0 if attack_stopped else maxi(0,physical_attack(attacker,early_damage)+(1 if reaches_defender else 0))
+ var atk_crypt_bonus: int=3 if attacker.get("crypt_raider",false) and (is_undead(defender) or has_type(defender,CardData.CreatureType.ARTIFACT)) else 0
+ var attack_power: int=0 if attack_stopped else maxi(0,physical_attack(attacker,early_damage)+(1 if reaches_defender else 0)+atk_crypt_bonus)
  var absorbed: int=mini(attack_power,maxi(0,int(defender.get("armor",0))))
  var flight_reduction: int=mini(1,attack_power-absorbed) if has_flying(defender) and not reaches_defender and not has_flying(attacker) else 0
  var dealt: int=attack_power-absorbed-flight_reduction
  if attacker_first:
-  counter=0 if dealt>=int(defender.health) else maxi(0,physical_attack(defender,dealt)+reach_bonus)
+  counter=0 if dealt>=int(defender.health) else maxi(0,physical_attack(defender,dealt)+reach_bonus+def_crypt_bonus)
  var overflow: int=maxi(0,dealt-int(defender.health)) if attacker.get("trample",false) else 0
  var counter_absorbed: int=mini(counter,attacker_armor)
  return {"dealt":dealt-overflow,"overflow":overflow,"absorbed":absorbed,"flight_reduction":flight_reduction,"counter":counter,"counter_absorbed":counter_absorbed,"received":counter-counter_absorbed,"attack_stopped":attack_stopped,"defender_first":defender_first,"slow_order":slow_order}
@@ -2464,6 +2501,34 @@ func is_mimic_boss() -> bool:
 func is_buried_king() -> bool:
  return adventure_rules.get("encounter","")=="buried_king"
 
+func try_nadir_raise_guard() -> bool:
+ if nadir_guard_used_turn or mimic_turns == 2:
+  return false
+ var p: Dictionary = players[1]
+ var guard_cost: int = 3 if buried_king_phase >= 2 else 2
+ if p.mana < guard_cost or p.board.size() >= MAX_BOARD:
+  return false
+ var source: Dictionary = {}
+ for u in p.board:
+  if u.id == creature_boss_id and u.health > 0:
+   source = u
+   break
+ if source.is_empty():
+  return false
+ var summon_key: String = String(source.get("turn_summon_key", ""))
+ if summon_key.is_empty():
+  return false
+ nadir_guard_used_turn = true
+ p.mana -= guard_cost
+ if summon_key == "crypt_zombie" and randf() < 0.40:
+  summon_key = "crypt_zombie_female"
+ var companion: Dictionary = spawn_unit(1, summon_key)
+ if companion.is_empty():
+  return false
+ last_action = {"kind": "turn_summon", "side": 1, "attacker": source.id, "dead": [], "turn_summons": [{"side": 1, "id": companion.id, "key": summon_key, "source": source.id}]}
+ log_event(GameLocale.text("Raise Guard: %s summons %s.") % [GameLocale.text(source.name), GameLocale.text(companion.name)], 1)
+ return true
+
 func is_raider_encounter() -> bool:
  return adventure_rules.get("enabled",false) and adventure_rules.get("encounter","")=="wastes_raiders"
 
@@ -2474,7 +2539,7 @@ func is_creature_encounter() -> bool:
  return adventure_rules.get("encounter","") in ["mimic","black_dragon","buried_king"]
 
 func boss_mana_cap() -> int:
- return 3 if is_mimic_boss() else 5 if is_dragon_boss() else 4
+ return 3 if is_mimic_boss() else 6 if is_buried_king() else 5 if is_dragon_boss() else 4
 
 func trigger_buried_king_phase2() -> void:
  buried_king_phase=2

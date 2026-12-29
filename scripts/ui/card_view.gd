@@ -467,6 +467,8 @@ func view_entries() -> Array[Dictionary]:
   entries.append({"name":GameLocale.text("Temporary bonus"),"icon":"fury-icon","runtime":true,"description":GameLocale.text("Gains +%d attack until end of turn.") % int(ability_context.turn_attack)})
  if ability_context.get("turn_flying",false) and not card_data.flying:
   entries.append({"name":GameLocale.text("Temporary Flying"),"icon":"flying-icon","runtime":true,"description":GameLocale.text("Ignores Block until end of turn.")})
+ if ability_context.get("turn_first_strike",false) and not card_data.first_strike:
+  entries.append({"name":GameLocale.text("Temporary Initiative"),"icon":"first-strike-icon","runtime":true,"description":GameLocale.text("Strikes before the defender's counterattack until end of turn.")})
  if ability_context.get("granted_impulsive",false) and not card_data.impulsive:
   entries.append({"name":GameLocale.text("Reckless"),"icon":"impulsive-icon","runtime":true,"description":GameLocale.text("Attacks automatically at the end of your turn if able.")})
  if ability_context.get("turn_impulsive",false) and not card_data.impulsive and not ability_context.get("granted_impulsive",false):

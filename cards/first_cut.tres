@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/card_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/first_cut.webp" id="2"]
+
+[resource]
+script = ExtResource("1")
+cost = 2
+attack = 0
+health = 0
+artwork = ExtResource("2")
+artwork_focus = Vector2(0.5, 0.35)
+card_type = 1
+faction = 3
+lore = "The duel ends before the lantern hits the cobblestones."
+spell_effect = 25
+spell_value = 3
+title = "First Cut"
